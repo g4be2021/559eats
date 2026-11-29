@@ -94,8 +94,8 @@ module.exports = async (req, res) => {
       const [truck] = (await db(`restaurants?id=eq.${id}&select=id,name`)) || [];
       if (!truck) return res.status(404).json({ error: 'Truck not found.' });
       const msg = b.lang === 'es'
-        ? `559eats: Hola, soy Gabe. Aqui esta el link para reclamar ${truck.name} en el mapa (gratis): ${url} Responda STOP para no recibir mas mensajes.`
-        : `559eats: Hi, it's Gabe. Here's the link to claim ${truck.name} on the map (free): ${url} Reply STOP to opt out.`;
+        ? `559eats: Hola, soy Gabe. Aqui esta el link para reclamar ${truck.name} en el mapa (gratis): ${url} Preguntas? Llameme al 559-666-4402. Responda STOP para no recibir mas mensajes.`
+        : `559eats: Hi, it's Gabe. Here's the link to claim ${truck.name} on the map (free): ${url} Questions? Call me at 559-666-4402. Reply STOP to opt out.`;
       const r = await sendSms(digits, msg);
       await db('sms_log', 'POST', [{ restaurant_id: id, direction: 'outbound', message: msg, phone: digits, status: r.ok ? 'sent' : 'failed', kind: 'claim_link_requested', provider_id: r.id, error: r.ok ? null : r.error }]).catch(() => {});
       if (!r.ok) return res.status(502).json({ error: `Text not sent: ${r.error}. Until Vonage approves the campaign, use Copy text or Email instead.` });
