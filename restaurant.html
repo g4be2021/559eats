@@ -89,7 +89,7 @@
         <button type="submit" class="act primary" id="rptSend">Send</button>
       </form><div class="rpt-done" id="rptDone" hidden>Thanks! We'll check it and fix the listing.</div></div></div>
     <div class="sec" id="infoSec"></div>
-    <div class="claim" id="claim">Is this your truck? <a href="/login.html">Owner sign in</a> or <a href="/contact">claim this listing</a> to update your hours, location and menu.</div>
+    <div class="claim" id="claim">Is this your truck? <a href="/login.html">Owner sign in</a> or <a href="/claim" id="claimLink">claim this listing</a> to update your hours, location and menu.</div>
     <div class="sec" style="margin-top:18px" id="nearbySec"><h2>More trucks</h2><div class="nearby" id="nearby"></div></div>
   </aside>
 </div>
@@ -116,6 +116,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
     get(`photos?restaurant_id=eq.${id}&select=url,is_primary,sort_order&order=is_primary.desc,sort_order.asc&limit=24`),
   ]);
   const d=rows[0]; if(!d) return notFound(); Truck.trackView(d.id,'page');
+  const cl=document.getElementById('claimLink'); if(cl) cl.href='/claim?truck='+d.id;
   const st=Truck.status(d,hours), live=Truck.liveSpot(d), pos=Truck.position(d), icon=Truck.cuisineIcon(d.cuisine_type);
 
   document.title=`${d.name} · ${d.cuisine_type||'Food truck'} in ${d.neighborhood||'Fresno'} · 559eats`;
