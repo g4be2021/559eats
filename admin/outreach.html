@@ -99,6 +99,7 @@
     <span class="stat">In conversation: <strong id="st-talking">-</strong></span>
     <span class="stat">Approved: <strong id="st-approved">-</strong></span>
     <span class="stat">Needs you: <strong id="st-human">-</strong></span>
+    <span class="stat">🚩 AI flagged: <strong id="st-flagged">-</strong></span>
     <span class="stat">Met, not signed up: <strong id="st-met">-</strong></span>
     <button class="add-btn" onclick="showMetForm()">+ Truck I met</button>
     <a href="/admin" style="font-size:13px;color:#c0392b">Back to admin</a>
@@ -121,7 +122,7 @@
 let prospects = [];
 let selectedId = null;
 let filter = 'all';
-const FILTERS = { all: 'All', met: 'Met in person', awaiting_owner: 'Waiting on you', needs_human: 'Needs you', review: 'In review', collecting: 'Talking', approved: 'Approved', denied: 'Denied', pending: 'Not texted', opted_out: 'Opted out' };
+const FILTERS = { all: 'All', flagged: '🚩 AI flagged', met: 'Met in person', awaiting_owner: 'Waiting on you', needs_human: 'Needs you', review: 'In review', collecting: 'Talking', approved: 'Approved', denied: 'Denied', pending: 'Not texted', opted_out: 'Opted out' };
 
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -153,6 +154,7 @@ function renderFilters() {
 
 function visible() {
   if (filter === 'all') return prospects;
+  if (filter === 'flagged') return prospects.filter(isFlagged);
   if (filter === 'collecting') return prospects.filter((p) => ['contacted', 'responded', 'collecting'].includes(p.status));
   return prospects.filter((p) => p.status === filter);
 }
@@ -166,7 +168,9 @@ function renderList() {
     : '<p style="padding:16px;color:#aaa;font-size:14px">Nothing here</p>';
 }
 
+const isFlagged = (p) => p.status === 'needs_human' && p.ai_decision === 'deny';
 function updateStats() {
+  document.getElementById('st-flagged').textContent = prospects.filter(isFlagged).length;
   document.getElementById('st-total').textContent = prospects.length;
   document.getElementById('st-talking').textContent = prospects.filter((p) => ['contacted', 'responded', 'collecting', 'review'].includes(p.status)).length;
   document.getElementById('st-approved').textContent = prospects.filter((p) => p.status === 'approved').length;
@@ -340,7 +344,10 @@ function renderDetail() {
       <p>${esc(showPhone(p.phone) || 'no number')} · Status: <span class="badge badge-${esc(p.status)}">${esc(p.status)}</span> · Source: ${esc(p.source || '')}</p></div>
     <div class="tabs2"><button class="${view === 'info' ? 'on' : ''}" onclick="view='info';renderDetail()">Details & texts</button><button class="${view === 'activity' ? 'on' : ''}" onclick="view='activity';renderDetail()">Activity</button></div>
     ${view === 'activity' ? '<div class="box"><h3>Activity (only admins see this)</h3><div id="activity"></div></div>' : `
-    ${p.ai_decision ? `<div class="box"><h3>AI decision</h3><strong>${esc(p.ai_decision)}</strong>: ${esc(p.ai_reason || '')}</div>` : (p.ai_reason ? `<div class="box"><h3>Note</h3>${esc(p.ai_reason)}</div>` : '')}
+    ${isFlagged(p) ? `<div class="box" style="border:2px solid #b91c1c"><h3 style="color:#b91c1c">🚩 AI flagged this signup</h3><p style="margin-bottom:12px">${esc(p.ai_reason || '')}</p>
+      <button class="act" style="background:#065f46" onclick="overrideAI('${p.id}','force_approve')">✅ Approve anyway (goes live + texts them)</button>
+      <button class="act secondary" onclick="overrideAI('${p.id}','deny')">🚫 Deny (no text sent)</button></div>`
+    : p.ai_decision ? `<div class="box"><h3>AI decision</h3><strong>${esc(p.ai_decision)}</strong>: ${esc(p.ai_reason || '')}</div>` : (p.ai_reason ? `<div class="box"><h3>Note</h3>${esc(p.ai_reason)}</div>` : '')}
     ${metBox(p)}
     ${rows.length ? `<div class="box"><h3>What we have</h3><dl>${rows.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></div>` : ''}
     <div>
@@ -366,6 +373,19 @@ async function sendIntro(id) {
     const d = await bridge({ action: 'outreach', prospect_ids: [id] });
     const r = (d.results || [])[0];
     showToast(r && r.ok ? 'Intro text sent' : 'Not sent: ' + ((r && r.err) || d.error || 'unknown'));
+  } catch (e) { showToast(e.message); }
+  await loadProspects();
+}
+
+async function overrideAI(id, action) {
+  const p = prospects.find((x) => x.id === id);
+  const name = (p && (p.collected_data?.business_name || p.name)) || 'this signup';
+  const ask = action === 'force_approve' ? `Put ${name} live on the map and text them that they're live?` : `Deny ${name}? They won't get a text.`;
+  if (!confirm(ask)) return;
+  try {
+    const d = await bridge({ action, prospect_id: id });
+    if (d.error) throw new Error(d.error);
+    showToast(action === 'force_approve' ? (d.texted ? '✅ Live on the map. They got the "you\'re live" text.' : '✅ Live on the map.') : 'Denied. No text sent.');
   } catch (e) { showToast(e.message); }
   await loadProspects();
 }
