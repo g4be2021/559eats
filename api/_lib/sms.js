@@ -25,6 +25,19 @@ async function sendSms(to, text) {
   const provider = (process.env.SMS_PROVIDER || 'vonage').toLowerCase();
 
   try {
+    // Preferred path: send through the Supabase vendor-sms function, which reads the current
+    // Vonage keys from Vault. That way a key rotation only has to happen in one place.
+    if (provider === 'vonage' && process.env.VENDOR_SMS_ADMIN_SECRET) {
+      const res = await fetch('https://wlpugteoycouvvnhamnm.supabase.co/functions/v1/vendor-sms/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-secret': process.env.VENDOR_SMS_ADMIN_SECRET },
+        body: JSON.stringify({ to: dst, text }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) return result(true, data.id);
+      if (res.status !== 401 && res.status !== 404) return result(false, null, data.err || data.error || `send error ${res.status}`);
+      // 401/404: fall back to direct Vonage below
+    }
     if (provider === 'vonage') {
       const vFrom = process.env.VONAGE_FROM;
       if (!vFrom || !process.env.VONAGE_API_KEY) return result(false, null, 'Vonage is not configured');
