@@ -4,6 +4,13 @@
 // (no accents, ñ, ¿ or ¡). If not, the whole heading stays in English so it never renders broken.
 (function () {
   var ES = {
+"Bike cart": "Triciclo",
+"Bike carts": "Triciclos",
+"Pop-ups": "Pop-ups",
+"Pushcart (elotes, raspados, hot dogs)": "Carrito (elotes, raspados, hot dogs)",
+"Bike cart (paletas, ice cream, coffee)": "Triciclo (paletas, nieve, café)",
+"Canopy / puesto (same spot most days)": "Toldo / puesto (mismo lugar casi diario)",
+"Pop-up (breweries, markets, events)": "Pop-up (cervecerías, mercados, eventos)",
 "What do you sell from?": "¿Desde dónde vende?",
 "Vendor type": "Tipo de negocio",
 "Trailer": "Tráiler",
