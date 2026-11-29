@@ -21,6 +21,9 @@ module.exports = async (req, res) => {
   } else if (b.action === 'review' && b.prospect_id) {
     route = 'review';
     payload = { prospect_id: b.prospect_id };
+  } else if (b.action === 'live' && b.restaurant_id) {
+    route = 'live';
+    payload = { restaurant_id: String(b.restaurant_id) };
   } else if (b.action === 'test' && b.to) {
     route = 'outreach';
     payload = { test_to: b.to };
