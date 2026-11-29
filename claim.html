@@ -71,7 +71,8 @@
     .google-btn:hover { background:#f8f9fa; }
     .or { display:flex; align-items:center; gap:10px; color:var(--ink-faint); font-size:12px; margin:1.25rem 0; }
     .or::before, .or::after { content:''; flex:1; border-top:1px solid var(--card-border); }
-  </style>
+  .opt{background:#faf7f4;border:1.5px solid #e8e0da;border-radius:12px;padding:14px;margin-top:6px}.opt-h{font-weight:700;font-size:.95rem}
+</style>
 <link rel="preload" href="/fonts/MatchaBoom.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/brand.css">
 </head>
 <body>
@@ -88,6 +89,28 @@
     <input type="email" id="email" placeholder="you@email.com" />
     <button class="submit-btn" id="email-btn" onclick="sendLink()">Email me a sign-in link</button>
     <div class="success-box" id="sent">Check your email and tap the link. It brings you right back here to finish.</div>
+  </div>
+
+  <div id="req-box" style="display:none">
+    <h1 id="req-title">Claim your truck</h1>
+    <p class="subtitle">It's free. Pick whichever is easier for you.</p>
+    <div class="opt">
+      <div class="opt-h">Fastest: text us</div>
+      <p class="subtitle" style="margin:4px 0 0">From the phone number on your listing, text JOIN to (757) 970-3964. Then you can text your hours or where you're parked any time and your page updates.</p>
+      <a class="submit-btn" href="sms:+17579703964?&body=JOIN" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Text JOIN now</a>
+    </div>
+    <div class="or">or</div>
+    <div class="opt-h" style="margin-bottom:6px">Send a claim request</div>
+    <label for="rq-name">Your name</label>
+    <input id="rq-name" autocomplete="name" />
+    <label for="rq-phone">Your cell</label>
+    <input id="rq-phone" type="tel" autocomplete="tel" placeholder="(559) 555-1234" />
+    <label for="rq-email">Your email</label>
+    <input id="rq-email" type="email" autocomplete="email" placeholder="you@email.com" />
+    <label for="rq-proof">How can we confirm it's yours? (optional)</label>
+    <input id="rq-proof" placeholder="Instagram, business name on your permit, etc." />
+    <button class="submit-btn" id="rq-btn" onclick="sendRequest()">Send claim request</button>
+    <div class="success-box" id="rq-done">Got it! We'll check it and get back to you within a day. Questions? Call 559-666-4402.</div>
   </div>
 
   <div id="working" class="subtitle" style="display:none">Linking your account...</div>
@@ -131,9 +154,37 @@ async function sendLink() {
 }
 $('email').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendLink(); });
 
+// Public "claim this listing" (from a truck page): request form, reviewed by an admin
+let reqTruck = null;
+async function showRequest(id) {
+  const r = await fetch(SUPABASE_URL + '/rest/v1/restaurants?id=eq.' + id + '&select=id,name&limit=1', { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } }).catch(() => null);
+  const rows = r && r.ok ? await r.json() : [];
+  $('loading').style.display = 'none';
+  if (!rows[0]) return err('Truck not found.');
+  reqTruck = rows[0];
+  $('req-title').textContent = ''; $('req-title').appendChild(document.createElement('span')).textContent = 'Claim'; $('req-title').append(' '); $('req-title').appendChild(nameSpan(reqTruck.name));
+  $('req-box').style.display = 'block';
+}
+async function sendRequest() {
+  const name = $('rq-name').value.trim(), phone = $('rq-phone').value.trim(), email = $('rq-email').value.trim();
+  $('err').style.display = 'none';
+  if (!name) return err('Add your name.');
+  if (String(phone).replace(/\D/g, '').length < 10) return err('Add a 10-digit cell number.');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err('Enter a valid email.');
+  $('rq-btn').disabled = true; $('rq-btn').textContent = 'Sending...';
+  try {
+    const r = await fetch('/api/claim-request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ restaurant_id: reqTruck.id, owner_name: name, owner_phone: phone, owner_email: email, business_proof: $('rq-proof').value.trim() || null }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Could not send. Please try again.');
+    $('rq-done').style.display = 'block'; $('rq-btn').textContent = 'Sent';
+  } catch (e) { err(e.message); $('rq-btn').disabled = false; $('rq-btn').textContent = 'Send claim request'; }
+}
+
 (async () => {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('error_description')) { $('loading').style.display = 'none'; err(h.get('error_description').replace(/\+/g, ' ')); }
+  const truckId = new URLSearchParams(location.search).get('truck') || '';
+  if (!t && /^[0-9a-f-]{36}$/i.test(truckId)) return showRequest(truckId);
   if (!t) { $('loading').style.display = 'none'; return err('This link is missing its code. Ask us for a new one at gabe@559eats.com.'); }
   if (h.get('access_token')) { history.replaceState(null, '', location.pathname + location.search); return finish(h.get('access_token'), h.get('refresh_token')); }
   const r = await fetch('/api/claim-link?t=' + encodeURIComponent(t));
