@@ -76,6 +76,21 @@
     return '🚚';
   }
 
+  // Vendor shapes for map pins: truck, trailer, stand (canopy), cart (elotero / raspado)
+  const VENDOR_TYPES = { truck: 'Food truck', trailer: 'Trailer', stand: 'Canopy / stand', cart: 'Cart' };
+  const D = '#2d1a14', O = '#E8512A', W = '#ffffff';
+  const VSVG = {
+    truck: `<path d="M3 9.5h12.5v8.5H3z" fill="${D}"/><path d="M15.5 11.5h3.2l2.3 3v3.5h-5.5z" fill="${D}"/><path d="M16.6 12.4h1.8l1.4 2h-3.2z" fill="${W}"/><path d="M4.6 11.2h7.6v3.4H4.6z" fill="${W}"/><path d="M3.6 10.2h9.2l-.9 1.4H4.5z" fill="${O}"/><circle cx="6.5" cy="18.4" r="1.9" fill="${D}" stroke="${W}" stroke-width="1"/><circle cx="17.3" cy="18.4" r="1.9" fill="${D}" stroke="${W}" stroke-width="1"/>`,
+    trailer: `<path d="M4 8.5h12a3 3 0 0 1 3 3v6H4z" fill="${D}"/><path d="M19 15.7h3" stroke="${D}" stroke-width="1.6" stroke-linecap="round"/><path d="M6 10.6h8v3.6H6z" fill="${W}"/><path d="M5.2 9.5h9.6l-1 1.4H6.2z" fill="${O}"/><circle cx="11" cy="18.3" r="2" fill="${D}" stroke="${W}" stroke-width="1"/>`,
+    stand: `<path d="M2.5 9.2 12 4.5l9.5 4.7z" fill="${O}"/><path d="M2.5 9.2h19v1.4c-1.6 1.3-3.2 1.3-4.75 0-1.6 1.3-3.2 1.3-4.75 0-1.6 1.3-3.2 1.3-4.75 0-1.6 1.3-3.2 1.3-4.75 0z" fill="${D}"/><path d="M4.3 11v8.3M19.7 11v8.3" stroke="${D}" stroke-width="1.5"/><path d="M6.5 14.6h11v2.2h-11z" fill="${D}"/>`,
+    cart: `<path d="M12 3.6c-4.2 0-7 2.1-7.6 4.6h15.2C19 5.7 16.2 3.6 12 3.6z" fill="${O}"/><path d="M12 8.2v4" stroke="${D}" stroke-width="1.4"/><path d="M5.5 12.2h12v5H5.5z" fill="${D}"/><path d="M7 13.5h9v1.4H7z" fill="${W}"/><path d="M17.5 13.2l2.8-1.4" stroke="${D}" stroke-width="1.6" stroke-linecap="round"/><circle cx="8.2" cy="18.6" r="1.8" fill="${D}" stroke="${W}" stroke-width="1"/><circle cx="15" cy="18.6" r="1.8" fill="${D}" stroke="${W}" stroke-width="1"/>`,
+  };
+  const vendorType = (r) => (r && VSVG[r.vendor_type]) ? r.vendor_type : 'truck';
+  function vendorIcon(type, size) {
+    const t = VSVG[type] ? type : 'truck';
+    return `<svg viewBox="0 0 24 24" width="${size || 24}" height="${size || 24}" aria-hidden="true" focusable="false">${VSVG[t]}</svg>`;
+  }
+
   function directionsLinks(lat, lng, label) {
     const q = `${lat},${lng}`;
     return {
@@ -142,5 +157,5 @@
       }).catch(() => {});
     } catch (e) {}
   }
-  window.Truck = { tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, cuisineIcon, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
+  window.Truck = { tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
 })();

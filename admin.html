@@ -378,6 +378,10 @@
           <input class="form-input" id="edit-name" type="text" placeholder="Restaurant or truck name"/>
         </div>
         <div class="form-group">
+          <label class="form-label" for="edit-vtype">Vendor type</label>
+          <select class="form-select" id="edit-vtype"><option value="truck">Food truck</option><option value="trailer">Trailer</option><option value="stand">Canopy / stand</option><option value="cart">Cart (elotes, raspados)</option></select>
+        </div>
+        <div class="form-group">
           <label class="form-label">Cuisine type</label>
           <select class="form-select" id="edit-cuisine">
             <option value="">Select cuisine...</option>
@@ -839,6 +843,7 @@
     document.getElementById('edit-name').value = r.name || '';
     document.getElementById('modal-subtitle').textContent = r.address || '';
     document.getElementById('edit-cuisine').value = r.cuisine_type || '';
+    document.getElementById('edit-vtype').value = r.vendor_type || 'truck';
     document.getElementById('edit-neighborhood').value = r.neighborhood || '';
     document.getElementById('edit-status').value = r.status || 'approved';
     document.getElementById('edit-phone').value = r.phone || '';
@@ -1065,6 +1070,7 @@
       await api(`restaurants?id=eq.${id}`, 'PATCH', {
         name,
         cuisine_type: document.getElementById('edit-cuisine').value || null,
+        vendor_type: document.getElementById('edit-vtype').value || 'truck',
         neighborhood: document.getElementById('edit-neighborhood').value || null,
         status,
         is_active: status === 'approved',

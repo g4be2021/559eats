@@ -216,6 +216,10 @@
       <div class="form-grid">
         <div class="form-group"><label>Truck name</label><input type="text" id="f-name" placeholder="Your truck name" /></div>
         <div class="form-group">
+          <label for="f-vtype">What do you sell from?</label>
+          <select id="f-vtype"><option value="truck">Food truck</option><option value="trailer">Trailer</option><option value="stand">Canopy / stand</option><option value="cart">Cart (elotes, raspados)</option></select>
+        </div>
+        <div class="form-group">
           <label>Cuisine type</label>
           <select id="f-cuisine">
             <option value="">Select cuisine</option>
@@ -477,6 +481,7 @@
     // Populate listing
     document.getElementById('f-name').value = restaurant.name || '';
     document.getElementById('f-cuisine').value = restaurant.cuisine_type || '';
+    document.getElementById('f-vtype').value = restaurant.vendor_type || 'truck';
     document.getElementById('f-neighborhood').value = restaurant.neighborhood || '';
     document.getElementById('f-phone').value = restaurant.phone || '';
     document.getElementById('f-address').value = restaurant.address || '';
@@ -610,6 +615,7 @@
     await api(`restaurants?id=eq.${restaurant.id}`, 'PATCH', {
       name: document.getElementById('f-name').value,
       cuisine_type: document.getElementById('f-cuisine').value,
+      vendor_type: document.getElementById('f-vtype').value || 'truck',
       neighborhood: document.getElementById('f-neighborhood').value,
       phone: document.getElementById('f-phone').value,
       address: document.getElementById('f-address').value,
