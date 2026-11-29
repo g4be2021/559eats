@@ -98,7 +98,7 @@ module.exports = async (req, res) => {
         : `559eats: Hi, it's Gabe! Here's your link to claim ${truck.name} on the map (free): ${url}\n\nNo time for that? Just text this number your hours or where you're parked today and we'll update the map for you. Questions? Call me at 559-666-4402. Reply STOP to opt out.`;
       const r = await sendSms(digits, msg);
       await db('sms_log', 'POST', [{ restaurant_id: id, direction: 'outbound', message: msg, phone: digits, status: r.ok ? 'sent' : 'failed', kind: 'claim_link_requested', provider_id: r.id, error: r.ok ? null : r.error }]).catch(() => {});
-      if (!r.ok) return res.status(502).json({ error: `Text not sent: ${r.error}. Until Vonage approves the campaign, use Copy text or Email instead.` });
+      if (!r.ok) return res.status(502).json({ error: `Text not sent: ${r.error}. Try again, or use Copy text instead.` });
       // Link this number to the truck so replies are treated as updates from that truck (hours, today's spot)
       try {
         const e164 = '+1' + digits;
