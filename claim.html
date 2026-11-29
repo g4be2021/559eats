@@ -101,7 +101,9 @@ const SUPABASE_URL = 'https://wlpugteoycouvvnhamnm.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndscHVndGVveWNvdXZ2bmhhbW5tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MzY3MjksImV4cCI6MjA5MTQxMjcyOX0.RndK-tL1KG7Yg23JxtMqRlv5rECd6ppJubwNwoM2d5g';
 const $ = (id) => document.getElementById(id);
 const t = new URLSearchParams(location.search).get('t') || '';
-const back = location.origin + '/claim?t=' + encodeURIComponent(t);
+const isEs = () => document.documentElement.lang === 'es';
+const backUrl = () => location.origin + '/claim?t=' + encodeURIComponent(t) + (isEs() ? '&lang=es' : '');
+const nameSpan = (n) => { const s = document.createElement('strong'); s.setAttribute('data-notr', ''); s.textContent = n; return s; };
 
 function err(m) { $('err').textContent = m; $('err').style.display = 'block'; }
 
@@ -113,7 +115,7 @@ async function finish(access_token, refresh_token) {
     $('working').style.display = 'none';
     if (!r.ok || !d.success) return err(d.error || 'Could not claim. Please try again.');
     localStorage.setItem('559eats_session', JSON.stringify({ access_token, refresh_token }));
-    $('done').innerHTML = '✅ <strong>' + d.name.replace(/[<>&]/g, '') + '</strong> is yours. Taking you to your dashboard...';
+    $('done').textContent = '✅ '; $('done').appendChild(nameSpan(d.name)); $('done').appendChild(document.createElement('span')).textContent = ' is yours. Taking you to your dashboard...';
     $('done').style.display = 'block';
     setTimeout(() => location.href = '/dashboard.html', 1500);
   } catch (e) { $('working').style.display = 'none'; err('Network error. Please try again.'); }
@@ -123,7 +125,7 @@ async function sendLink() {
   const email = $('email').value.trim();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err('Enter a valid email.');
   $('email-btn').disabled = true; $('email-btn').textContent = 'Sending...'; $('err').style.display = 'none';
-  const r = await fetch(SUPABASE_URL + '/auth/v1/otp', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify({ email, create_user: true, options: { emailRedirectTo: back } }) }).catch(() => null);
+  const r = await fetch(SUPABASE_URL + '/auth/v1/otp', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify({ email, create_user: true, options: { emailRedirectTo: backUrl() } }) }).catch(() => null);
   if (r && r.ok) { $('sent').style.display = 'block'; $('email-btn').textContent = 'Sent'; }
   else { const d = r ? await r.json().catch(() => ({})) : {}; err(d.msg || d.error_description || 'Could not send. Try Continue with Google instead.'); $('email-btn').disabled = false; $('email-btn').textContent = 'Email me a sign-in link'; }
 }
@@ -138,9 +140,10 @@ $('email').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendLink(
   const d = await r.json().catch(() => ({}));
   $('loading').style.display = 'none';
   if (!r.ok) return err(d.error || 'This claim link did not work.');
-  $('title').textContent = 'Claim ' + d.name;
-  if (d.claimed) $('sub').textContent = d.name + ' already has an owner login. If that is you, sign in below to open your dashboard.';
-  $('google-btn').href = SUPABASE_URL + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(back);
+  $('title').textContent = ''; $('title').appendChild(document.createElement('span')).textContent = 'Claim'; $('title').append(' '); $('title').appendChild(nameSpan(d.name));
+  if (d.claimed) { $('sub').textContent = ''; $('sub').appendChild(nameSpan(d.name)); $('sub').appendChild(document.createElement('span')).textContent = ' already has an owner login. If that is you, sign in below to open your dashboard.'; }
+  $('google-btn').href = '#';
+  $('google-btn').addEventListener('click', (e) => { e.preventDefault(); location.href = SUPABASE_URL + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(backUrl()); });
   $('claim-box').style.display = 'block';
 })();
 </script>

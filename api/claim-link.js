@@ -94,7 +94,7 @@ module.exports = async (req, res) => {
       const [truck] = (await db(`restaurants?id=eq.${id}&select=id,name`)) || [];
       if (!truck) return res.status(404).json({ error: 'Truck not found.' });
       const msg = b.lang === 'es'
-        ? `559eats: ¡Hola, soy Gabe! Aquí está el link para reclamar ${truck.name} en el mapa (gratis): ${url}\n\n¿No tiene tiempo? Solo mándenos un mensaje a este número con su horario o dónde está estacionado hoy y nosotros actualizamos el mapa. ¿Preguntas? Llámeme al 559-666-4402. Responda STOP para cancelar.`
+        ? `559eats: ¡Hola, soy Gabe! Aquí está el link para reclamar ${truck.name} en el mapa (gratis): ${url}&lang=es\n\n¿No tiene tiempo? Solo mándenos un mensaje a este número con su horario o dónde está estacionado hoy y nosotros actualizamos el mapa. ¿Preguntas? Llámeme al 559-666-4402. Responda STOP para cancelar.`
         : `559eats: Hi, it's Gabe! Here's your link to claim ${truck.name} on the map (free): ${url}\n\nNo time for that? Just text this number your hours or where you're parked today and we'll update the map for you. Questions? Call me at 559-666-4402. Reply STOP to opt out.`;
       const r = await sendSms(digits, msg);
       await db('sms_log', 'POST', [{ restaurant_id: id, direction: 'outbound', message: msg, phone: digits, status: r.ok ? 'sent' : 'failed', kind: 'claim_link_requested', provider_id: r.id, error: r.ok ? null : r.error }]).catch(() => {});
