@@ -807,8 +807,8 @@
     document.getElementById('pending-body').innerHTML = pending.length === 0
       ? '<tr><td colspan="5" style="text-align:center;color:var(--ink-muted);padding:2rem">No pending listings 🎉</td></tr>'
       : pending.map(r=>`<tr>
-          <td><strong>${esc(r.name)}</strong></td>
-          <td>${r.is_food_truck?'<span class="badge badge-truck">Food truck</span>':'Restaurant'}</td>
+          <td><strong>${esc(r.name)}</strong>${(() => { const n = Array.isArray(r.admin_notes) ? r.admin_notes[r.admin_notes.length - 1] : null; return n && n.note ? `<div style="font-size:12px;color:var(--ink-muted);margin-top:4px;max-width:420px">${esc(n.by === 'ai-reviewer' ? '🤖 ' : '')}${esc(n.note)}</div>` : ''; })()}</td>
+          <td>${r.is_food_truck?'<span class="badge badge-truck">' + esc((window.Truck && Truck.VENDOR_TYPES[r.vendor_type]) || 'Food truck') + '</span>':'Restaurant'}</td>
           <td>${esc(r.neighborhood)||'—'}</td>
           <td style="color:var(--ink-muted)">${new Date(r.created_at).toLocaleDateString()}</td>
           <td>
@@ -1067,6 +1067,7 @@
     const lng = parseFloat(document.getElementById('edit-lng').value) || null;
 
     try {
+      const wasApproved = ((window.allRows || []).find(x => x.id === id) || {}).status === 'approved';
       await api(`restaurants?id=eq.${id}`, 'PATCH', {
         name,
         cuisine_type: document.getElementById('edit-cuisine').value || null,
@@ -1089,6 +1090,7 @@
           return { is_featured: true, sponsor_tier: t, sponsored_until: until };
         })(),
       });
+      if (status === 'approved' && !wasApproved) notifyLive(id);
       await saveEditHours(id);
       showToast(`✅ ${name} saved`);
       closeEdit();
@@ -1101,9 +1103,19 @@
 
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEdit(); });
 
+  // Tell a vendor who signed up by text that their listing is live (no-op for listings not from SMS)
+  async function notifyLive(id) {
+    try {
+      const r = await fetch('/api/vendor-sms', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sessionStorage.getItem('559eats-admin-token') || '') }, body: JSON.stringify({ action: 'live', restaurant_id: id }) });
+      const j = await r.json().catch(() => ({}));
+      if (j.texted) showToast('📱 Vendor texted that they are live');
+    } catch (e) { console.warn('live text failed', e); }
+  }
+
   async function setStatus(id, status) {
     await api(`restaurants?id=eq.${id}`, 'PATCH', { status, is_active: status==='approved' });
     showToast(`✅ Listing ${status}`);
+    if (status === 'approved') notifyLive(id);
     loadListings();
   }
 
