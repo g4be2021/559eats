@@ -61,6 +61,15 @@
   .msg-time { font-size: 11px; opacity: .65; margin-top: 4px; }
   .approve-btn { margin-top: 20px; padding: 10px 24px; background: #065f46; color: #fff; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: 600; }
   .approve-btn:hover { background: #047857; }
+  .badge-met { background: #e0f2fe; color: #0369a1; }
+  .badge-awaiting_owner { background: #dcfce7; color: #166534; }
+  .met-form label { display: block; font-size: 13px; color: #555; margin: 10px 0 4px; }
+  .met-form input, .met-form textarea { width: 100%; padding: 9px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; font-family: inherit; }
+  .met-form textarea { min-height: 70px; }
+  .met-form .hint { font-size: 12px; color: #888; margin-top: 4px; }
+  .add-btn { width: auto; padding: 8px 16px; font-size: 14px; background: #0369a1; }
+  .add-btn:hover { background: #075985; }
+  .stale { color: #b45309; font-weight: 600; }
   #toast { position: fixed; bottom: 24px; right: 24px; background: #222; color: #fff; padding: 12px 20px; border-radius: 8px; font-size: 14px; display: none; z-index: 999; }
 </style>
 </head>
@@ -83,6 +92,8 @@
     <span class="stat">In conversation: <strong id="st-talking">-</strong></span>
     <span class="stat">Approved: <strong id="st-approved">-</strong></span>
     <span class="stat">Needs you: <strong id="st-human">-</strong></span>
+    <span class="stat">Met, not signed up: <strong id="st-met">-</strong></span>
+    <button class="add-btn" onclick="showMetForm()">+ Truck I met</button>
     <a href="/admin" style="font-size:13px;color:#c0392b">Back to admin</a>
   </div>
   <div class="main">
@@ -103,7 +114,7 @@
 let prospects = [];
 let selectedId = null;
 let filter = 'all';
-const FILTERS = { all: 'All', needs_human: 'Needs you', review: 'In review', collecting: 'Talking', approved: 'Approved', denied: 'Denied', pending: 'Not texted', opted_out: 'Opted out' };
+const FILTERS = { all: 'All', met: 'Met in person', awaiting_owner: 'Waiting on you', needs_human: 'Needs you', review: 'In review', collecting: 'Talking', approved: 'Approved', denied: 'Denied', pending: 'Not texted', opted_out: 'Opted out' };
 
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -142,7 +153,7 @@ function renderList() {
   document.getElementById('prospect-list').innerHTML = list.length ? list.map((p) =>
     `<div class="prospect ${selectedId === p.id ? 'active' : ''}" onclick="selectProspect('${p.id}')">
       <div class="prospect-name">${esc(p.name || p.collected_data?.business_name || p.phone)} <span class="badge badge-${esc(p.status)}">${esc(p.status)}</span></div>
-      <div class="prospect-phone">${esc(p.phone)} · ${esc(p.source || '')}</div></div>`).join('')
+      <div class="prospect-phone">${esc(showPhone(p.phone) || 'no number')} · ${esc(p.source || '')}${metLine(p)}</div></div>`).join('')
     : '<p style="padding:16px;color:#aaa;font-size:14px">Nothing here</p>';
 }
 
@@ -151,6 +162,108 @@ function updateStats() {
   document.getElementById('st-talking').textContent = prospects.filter((p) => ['contacted', 'responded', 'collecting', 'review'].includes(p.status)).length;
   document.getElementById('st-approved').textContent = prospects.filter((p) => p.status === 'approved').length;
   document.getElementById('st-human').textContent = prospects.filter((p) => p.status === 'needs_human').length;
+  document.getElementById('st-met').textContent = prospects.filter((p) => p.status === 'met').length;
+}
+
+// ---------- Trucks met in person ----------
+const showPhone = (ph) => (String(ph || '').startsWith('none-') ? '' : ph);
+function daysAgo(iso) { return Math.floor((Date.now() - new Date(iso).getTime()) / 86400000); }
+function metLine(p) {
+  const m = p.collected_data?.met;
+  if (!m) return '';
+  const d = daysAgo(m.at);
+  const txt = d === 0 ? 'met today' : `met ${d} day${d === 1 ? '' : 's'} ago`;
+  return p.status === 'met' && d >= 3 ? ` · <span class="stale">${txt}, follow up</span>` : ` · ${txt}`;
+}
+function normPhone(v) {
+  const d = String(v || '').replace(/\D/g, '');
+  if (d.length === 10) return '+1' + d;
+  if (d.length === 11 && d[0] === '1') return '+' + d;
+  return null;
+}
+function showMetForm() {
+  selectedId = null; renderList();
+  document.getElementById('detail').innerHTML = `
+    <div class="detail-header"><h2>Truck I met</h2><p>Log a truck you talked to. If they text JOIN from the number you enter here, their signup links to this entry on its own.</p></div>
+    <div class="box met-form">
+      <label>Truck name *</label><input id="m-name" placeholder="Tacos El Guero">
+      <label>Phone they will text from</label><input id="m-phone" type="tel" placeholder="(559) 555-1234">
+      <div class="hint">Optional. This does not text them. You still cannot text them first.</div>
+      <label>Where you met them</label><input id="m-where" placeholder="Blackstone & Shields, Saturday night">
+      <label>Instagram or website</label><input id="m-social" placeholder="@tacoselguero">
+      <label>Notes</label><textarea id="m-notes" placeholder="Talked to the owner's son. Said they'd sign up Monday. Interested in catering."></textarea>
+      <div style="margin-top:14px"><button class="act" onclick="saveMet()">Save</button><button class="act secondary" onclick="document.getElementById('detail').innerHTML='<div class=detail-empty>Select a vendor to see the conversation</div>'">Cancel</button></div>
+    </div>`;
+  document.getElementById('m-name').focus();
+}
+async function saveMet() {
+  const val = (id) => document.getElementById(id).value.trim();
+  const name = val('m-name');
+  if (!name) return showToast('Add the truck name');
+  const rawPhone = val('m-phone');
+  const phone = rawPhone ? normPhone(rawPhone) : null;
+  if (rawPhone && !phone) return showToast('That phone number looks off');
+  const met = { at: new Date().toISOString(), where: val('m-where'), notes: val('m-notes'), by: (Admin.info() || {}).name || '' };
+  const social = val('m-social');
+  if (phone) {
+    const ex = (await Admin.api('prospects?select=*&phone=eq.' + encodeURIComponent(phone))) || [];
+    if (ex.length) {
+      const p = ex[0];
+      const cd = { ...(p.collected_data || {}), met, ...(social && !p.collected_data?.social ? { social } : {}) };
+      await Admin.api('prospects?id=eq.' + p.id, 'PATCH', { collected_data: cd, name: p.name || name, updated_at: new Date().toISOString() });
+      showToast('That number was already in the list. Added your notes to it.');
+      selectedId = p.id; return loadProspects();
+    }
+  }
+  const row = {
+    phone: phone || 'none-' + Math.random().toString(36).slice(2, 10), name, source: 'in_person', status: 'met',
+    collected_data: { met, ...(social ? { social } : {}) },
+  };
+  const res = await Admin.fetch('prospects', { method: 'POST', body: JSON.stringify(row) });
+  if (!res.ok) return showToast('Could not save: ' + (await res.text()).slice(0, 120));
+  const saved = await res.json().catch(() => null);
+  showToast('Saved ' + name);
+  selectedId = saved && saved[0] ? saved[0].id : null;
+  await loadProspects();
+}
+async function setMetStatus(id, status) {
+  await Admin.api('prospects?id=eq.' + id, 'PATCH', { status, updated_at: new Date().toISOString() });
+  await loadProspects();
+}
+async function addPhone(id) {
+  const raw = prompt('Phone number they will text from:');
+  if (!raw) return;
+  const phone = normPhone(raw);
+  if (!phone) return showToast('That phone number looks off');
+  const ex = (await Admin.api('prospects?select=id&phone=eq.' + encodeURIComponent(phone))) || [];
+  if (ex.length) return showToast('That number is already in the list');
+  await Admin.api('prospects?id=eq.' + id, 'PATCH', { phone, updated_at: new Date().toISOString() });
+  await loadProspects();
+}
+async function addNote(id) {
+  const p = prospects.find((x) => x.id === id);
+  const note = document.getElementById('m-addnote').value.trim();
+  if (!p || !note) return;
+  const met = { ...(p.collected_data?.met || { at: p.created_at }) };
+  met.followups = [...(met.followups || []), { at: new Date().toISOString(), note }];
+  await Admin.api('prospects?id=eq.' + id, 'PATCH', { collected_data: { ...(p.collected_data || {}), met }, updated_at: new Date().toISOString() });
+  await loadProspects();
+}
+function metBox(p) {
+  const m = p.collected_data?.met;
+  if (!m) return '';
+  const fu = (m.followups || []).map((f) => `<dt>${esc(new Date(f.at).toLocaleDateString())}</dt><dd>${esc(f.note)}</dd>`).join('');
+  return `<div class="box"><h3>Met in person</h3><dl>
+      <dt>When</dt><dd>${esc(new Date(m.at).toLocaleString())}${m.by ? ' by ' + esc(m.by) : ''}</dd>
+      ${m.where ? `<dt>Where</dt><dd>${esc(m.where)}</dd>` : ''}
+      ${m.notes ? `<dt>Notes</dt><dd>${esc(m.notes)}</dd>` : ''}${fu}</dl>
+      <div class="met-form" style="margin-top:10px"><input id="m-addnote" placeholder="Add a follow-up note (e.g. stopped by again, said next week)"></div>
+      <div style="margin-top:8px">
+        <button class="act" onclick="addNote('${p.id}')">Add note</button>
+        ${!showPhone(p.phone) ? `<button class="act secondary" onclick="addPhone('${p.id}')">Add phone number</button>` : ''}
+        ${p.status === 'met' ? `<button class="act secondary" onclick="setMetStatus('${p.id}','not_interested')">Not interested</button>` : ''}
+        ${p.status === 'not_interested' ? `<button class="act secondary" onclick="setMetStatus('${p.id}','met')">Move back to met</button>` : ''}
+      </div></div>`;
 }
 
 function selectProspect(id) { selectedId = id; renderList(); renderDetail(); }
@@ -180,8 +293,9 @@ function renderDetail() {
   const canReview = ['review', 'needs_human', 'collecting', 'denied'].includes(p.status) && (c.business_name || p.name);
   document.getElementById('detail').innerHTML =
     `<div class="detail-header"><h2>${esc(c.business_name || p.name || 'Unknown')}</h2>
-      <p>${esc(p.phone)} · Status: <span class="badge badge-${esc(p.status)}">${esc(p.status)}</span> · Source: ${esc(p.source || '')}</p></div>
+      <p>${esc(showPhone(p.phone) || 'no number')} · Status: <span class="badge badge-${esc(p.status)}">${esc(p.status)}</span> · Source: ${esc(p.source || '')}</p></div>
     ${p.ai_decision ? `<div class="box"><h3>AI decision</h3><strong>${esc(p.ai_decision)}</strong>: ${esc(p.ai_reason || '')}</div>` : (p.ai_reason ? `<div class="box"><h3>Note</h3>${esc(p.ai_reason)}</div>` : '')}
+    ${metBox(p)}
     ${rows.length ? `<div class="box"><h3>What we have</h3><dl>${rows.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></div>` : ''}
     <div>
       ${canText ? `<button class="act" onclick="sendIntro('${p.id}')">Send intro text</button>` : ''}
