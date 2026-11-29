@@ -137,7 +137,7 @@ module.exports = async (req, res) => {
       const link = `${url}${b.lang === 'es' ? '&lang=es' : ''}`;
       const en = `559eats: Hi, it's Gabe! Here's your link to claim ${truck.name} on the map (free): ${link}\n\nNo time for that? Just text this number your hours or where you're parked today and we'll update the map for you. Questions? Call me at 559-666-4402. Reply STOP to opt out.`;
       const esText = `En español: ¡Hola, soy Gabe! Con el link de arriba puede reclamar ${truck.name} en el mapa (gratis). ¿No tiene tiempo? Solo mándenos un mensaje a este número con su horario o dónde está estacionado hoy y nosotros actualizamos el mapa. ¿Preguntas? 559-666-4402.`;
-      const msg = b.lang === 'es' ? `${en}\n\n${esText}` : en;
+      const msg = b.lang === 'es' ? `${en}\n\n${esText}` : `${en} ¿Prefiere español? Responda en español y le atendemos.`;
       const r = await sendSms(digits, msg);
       await db('sms_log', 'POST', [{ restaurant_id: id, direction: 'outbound', message: msg, phone: digits, status: r.ok ? 'sent' : 'failed', kind: 'claim_link_requested', provider_id: r.id, error: r.ok ? null : r.error }]).catch(() => {});
       if (!r.ok) return res.status(502).json({ error: `Text not sent: ${r.error}. Try again, or use Copy text instead.` });
@@ -173,7 +173,7 @@ module.exports = async (req, res) => {
       const spotEn = truck.address || 'no spot yet';
       const en = `559eats: Hi, it's Gabe! Thanks for talking with me. Here's what we have for ${truck.name}:\nHours: ${hrsEn}\nSpot: ${spotEn}\n\nIs that right? Reply YES, or text any changes and we'll fix it. You can also claim your page here: ${url}\nQuestions? 559-666-4402. Reply STOP to opt out.`;
       const esText = `En español: Esto es lo que tenemos de ${truck.name}:\nHorario: ${hrs}\nUbicación: ${spot}\n¿Está bien? Conteste SÍ, o mándenos cualquier cambio y lo arreglamos. Puede reclamar su página con el link de arriba.`;
-      const msg = es ? `${en}\n\n${esText}` : en;
+      const msg = es ? `${en}\n\n${esText}` : `${en} ¿Prefiere español? Responda en español y le atendemos.`;
       const r = await sendSms(digits, msg);
       await db('sms_log', 'POST', [{ restaurant_id: id, direction: 'outbound', message: msg, phone: digits, status: r.ok ? 'sent' : 'failed', kind: 'confirm_details', provider_id: r.id, error: r.ok ? null : r.error }]).catch(() => {});
       if (!r.ok) return res.status(502).json({ error: `Text not sent: ${r.error}. Try again, or use Copy text instead.` });
