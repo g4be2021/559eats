@@ -93,6 +93,7 @@
         <div class="pills">
           <label><input type="radio" name="lang" value="en" checked> English</label>
           <label><input type="radio" name="lang" value="es"> Español</label>
+          <label><input type="radio" name="lang" value="pa"> Punjabi</label>
         </div>
         <label class="consent"><input type="checkbox" id="f-consent"> They said I can text them about their listing. <span style="font-weight:400;color:#666">(Only check if they said yes.)</span></label>
       </div>
@@ -209,11 +210,11 @@ async function save() {
       if (ex.length) {
         const p = ex[0];
         const status = consent && ['met', 'pending'].includes(p.status) ? 'pending' : p.status;
-        await Admin.api('prospects?id=eq.' + p.id, 'PATCH', { collected_data: { ...(p.collected_data || {}), ...cd }, name: p.name || biz, status, uses_spanish: lang === 'es', updated_at: now });
+        await Admin.api('prospects?id=eq.' + p.id, 'PATCH', { collected_data: { ...(p.collected_data || {}), ...cd }, name: p.name || biz, status, uses_spanish: lang === 'es', language: lang, updated_at: now });
         return done(p.id, { ...p, status, outreach_count: p.outreach_count }, consent, true);
       }
     }
-    const row = { phone: phone || 'none-' + Math.random().toString(36).slice(2, 10), name: biz, source: 'in_person', status: consent ? 'pending' : 'met', uses_spanish: lang === 'es', collected_data: cd };
+    const row = { phone: phone || 'none-' + Math.random().toString(36).slice(2, 10), name: biz, source: 'in_person', status: consent ? 'pending' : 'met', uses_spanish: lang === 'es', language: lang, collected_data: cd };
     const res = await Admin.fetch('prospects', { method: 'POST', body: JSON.stringify(row) });
     if (!res.ok) throw new Error('Could not save: ' + (await res.text()).slice(0, 140));
     const saved = await res.json();
