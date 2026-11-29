@@ -101,7 +101,7 @@
     <span class="stat">Needs you: <strong id="st-human">-</strong></span>
     <span class="stat">🚩 AI flagged: <strong id="st-flagged">-</strong></span>
     <span class="stat">Met, not signed up: <strong id="st-met">-</strong></span>
-    <button class="add-btn" onclick="showMetForm()">+ Truck I met</button>
+    <a class="add-btn" href="/admin/met" style="text-decoration:none;color:#fff;border-radius:8px;display:inline-block">+ Truck I met</a>
     <a href="/admin" style="font-size:13px;color:#c0392b">Back to admin</a>
   </div>
   <div class="main">
@@ -121,7 +121,7 @@
 <script>
 let prospects = [];
 let selectedId = null;
-let filter = 'all';
+let filter = new URLSearchParams(location.search).get('f') || 'all';
 const FILTERS = { all: 'All', flagged: '🚩 AI flagged', met: 'Met in person', awaiting_owner: 'Waiting on you', needs_human: 'Needs you', review: 'In review', collecting: 'Talking', approved: 'Approved', denied: 'Denied', pending: 'Not texted', opted_out: 'Opted out' };
 
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -155,6 +155,7 @@ function renderFilters() {
 function visible() {
   if (filter === 'all') return prospects;
   if (filter === 'flagged') return prospects.filter(isFlagged);
+  if (filter === 'met') return prospects.filter(isMet);
   if (filter === 'collecting') return prospects.filter((p) => ['contacted', 'responded', 'collecting'].includes(p.status));
   return prospects.filter((p) => p.status === filter);
 }
@@ -168,6 +169,7 @@ function renderList() {
     : '<p style="padding:16px;color:#aaa;font-size:14px">Nothing here</p>';
 }
 
+const isMet = (p) => !!p.collected_data?.met && ['met', 'pending'].includes(p.status);
 const isFlagged = (p) => p.status === 'needs_human' && p.ai_decision === 'deny';
 function updateStats() {
   document.getElementById('st-flagged').textContent = prospects.filter(isFlagged).length;
@@ -175,7 +177,7 @@ function updateStats() {
   document.getElementById('st-talking').textContent = prospects.filter((p) => ['contacted', 'responded', 'collecting', 'review'].includes(p.status)).length;
   document.getElementById('st-approved').textContent = prospects.filter((p) => p.status === 'approved').length;
   document.getElementById('st-human').textContent = prospects.filter((p) => p.status === 'needs_human').length;
-  document.getElementById('st-met').textContent = prospects.filter((p) => p.status === 'met').length;
+  document.getElementById('st-met').textContent = prospects.filter(isMet).length;
 }
 
 // ---------- Trucks met in person ----------
@@ -185,8 +187,9 @@ function metLine(p) {
   const m = p.collected_data?.met;
   if (!m) return '';
   const d = daysAgo(m.at);
-  const txt = d === 0 ? 'met today' : `met ${d} day${d === 1 ? '' : 's'} ago`;
-  return p.status === 'met' && d >= 3 ? ` · <span class="stale">${txt}, follow up</span>` : ` · ${txt}`;
+  const txt = (m.interest === 'hot' ? '🔥 ' : m.interest === 'cold' ? '🧊 ' : '') + (d === 0 ? 'met today' : `met ${d} day${d === 1 ? '' : 's'} ago`);
+  const due = m.follow_up ? new Date(m.follow_up) <= new Date() : d >= 3;
+  return isMet(p) && due ? ` · <span class="stale">${txt}, follow up</span>` : ` · ${txt}`;
 }
 function normPhone(v) {
   const d = String(v || '').replace(/\D/g, '');
@@ -268,6 +271,11 @@ function metBox(p) {
   const fu = (m.followups || []).map((f) => `<dt>${esc(new Date(f.at).toLocaleDateString())}</dt><dd>${esc(f.note)}</dd>`).join('');
   return `<div class="box"><h3>Met in person</h3><dl>
       <dt>When</dt><dd>${esc(new Date(m.at).toLocaleString())}${m.by ? ' by ' + esc(m.by) : ''}</dd>
+      ${p.collected_data?.contact_name ? `<dt>Talked to</dt><dd>${esc(p.collected_data.contact_name)}${p.collected_data.contact_role ? ' (' + esc(p.collected_data.contact_role) + ')' : ''}</dd>` : ''}
+      ${m.interest ? `<dt>Interest</dt><dd>${{ hot: '🔥 Very', warm: '🙂 Somewhat', cold: '🧊 Not really' }[m.interest] || esc(m.interest)}</dd>` : ''}
+      ${m.follow_up ? `<dt>Follow up</dt><dd>${esc(new Date(m.follow_up).toLocaleDateString())}</dd>` : ''}
+      ${m.gave_card != null ? `<dt>Gave card</dt><dd>${m.gave_card ? 'Yes' : 'No'}</dd>` : ''}
+      ${p.collected_data?.sms_consent?.given ? `<dt>Texting</dt><dd>OK to text (${esc(p.collected_data.sms_consent.how || 'consent recorded')})</dd>` : ''}
       ${m.where ? `<dt>Where</dt><dd>${esc(m.where)}</dd>` : ''}
       ${m.notes ? `<dt>Notes</dt><dd>${esc(m.notes)}</dd>` : ''}${fu}</dl>
       <div class="met-form" style="margin-top:10px"><input id="m-addnote" placeholder="Add a follow-up note (e.g. stopped by again, said next week)"></div>
@@ -335,7 +343,7 @@ function renderDetail() {
     ['Business', c.business_name || p.name], ['Food', c.food_type || app.food_type], ['Schedule', fmtSchedule(c.schedule) || c.schedule_notes],
     ['Location', c.street_address || c.cross_streets ? `${c.street_address || c.cross_streets}, ${c.city || ''}` : p.address],
     ['Moves around', c.location_changes == null ? '' : (c.location_changes ? 'Yes' : 'No')], ['Social', c.social || app.instagram],
-    ['Contact', c.contact_name || app.owner_name], ['Email', app.email], ['Notes', app.notes || c.location_notes],
+    ['Contact', c.contact_name || app.owner_name], ['Email', c.email || app.email], ['Usual hours', c.schedule_notes && !c.schedule?.length ? c.schedule_notes : ''], ['Notes', app.notes || c.location_notes],
   ].filter((r) => r[1]);
   const canText = p.status === 'pending' && !(p.outreach_count > 0);
   const canReview = ['review', 'needs_human', 'collecting', 'denied'].includes(p.status) && (c.business_name || p.name);
