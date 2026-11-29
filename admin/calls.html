@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>559eats - Call list</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; color: #222; }
+  button { font-family: inherit; cursor: pointer; }
+  #login { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+  #login-box { background: #fff; padding: 32px; border-radius: 12px; box-shadow: 0 2px 20px rgba(0,0,0,.1); width: 100%; max-width: 340px; }
+  #login-box h1 { font-size: 22px; margin-bottom: 6px; color: #c0392b; }
+  #login-box p { color: #666; font-size: 14px; margin-bottom: 18px; }
+  #login-box input { width: 100%; padding: 11px 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; margin-bottom: 12px; }
+  .btn { padding: 10px 16px; background: #c0392b; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; }
+  .btn:hover { background: #a93226; } .btn:disabled { background: #ccc; }
+  .btn.full { width: 100%; }
+  #app { display: none; }
+  .topbar { background: #fff; padding: 12px 18px; border-bottom: 1px solid #e5e5e5; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; }
+  .topbar h1 { font-size: 18px; color: #c0392b; margin-right: auto; }
+  .topbar a { font-size: 13px; color: #c0392b; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 18px 0; }
+  .stat { background: #fff; border: 1px solid #eee; border-radius: 10px; padding: 8px 12px; font-size: 12px; color: #666; }
+  .stat strong { display: block; font-size: 20px; color: #222; }
+  .main { display: grid; grid-template-columns: 380px 1fr; gap: 0; height: calc(100vh - 128px); margin-top: 12px; }
+  .side { background: #fff; border-right: 1px solid #e5e5e5; overflow-y: auto; }
+  .tools { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; position: sticky; top: 0; background: #fff; z-index: 2; }
+  .tools input { width: 100%; padding: 9px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; margin-bottom: 8px; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filters button { padding: 5px 10px; font-size: 12px; background: #f0f0f0; color: #444; border: none; border-radius: 99px; }
+  .filters button.on { background: #222; color: #fff; }
+  .row { padding: 12px 14px; border-bottom: 1px solid #f5f5f5; cursor: pointer; }
+  .row:hover { background: #fafafa; } .row.active { background: #fff5f5; border-left: 3px solid #c0392b; }
+  .row .nm { font-weight: 600; font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .row .sub { font-size: 12px; color: #888; margin-top: 3px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+  .s-new { background: #f0f0f0; color: #555; } .s-no_answer, .s-voicemail { background: #fef3c7; color: #92400e; }
+  .s-callback { background: #e0f2fe; color: #075985; } .s-link_sent { background: #ede9fe; color: #5b21b6; }
+  .s-claimed { background: #d1fae5; color: #065f46; } .s-not_interested, .s-wrong_number { background: #fee2e2; color: #991b1b; }
+  .s-nophone { background: #f5f5f5; color: #999; }
+  .due { color: #b45309; font-weight: 600; }
+  .detail { overflow-y: auto; padding: 20px; }
+  .empty { color: #aaa; text-align: center; margin-top: 80px; }
+  .card { background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .card h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #999; margin-bottom: 10px; }
+  .hd h2 { font-size: 22px; margin-bottom: 4px; } .hd p { color: #666; font-size: 14px; }
+  .call { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 12px 18px; background: #065f46; color: #fff; border-radius: 10px; font-size: 17px; font-weight: 700; text-decoration: none; }
+  .outs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .outs button { padding: 11px 10px; border: 1px solid #ddd; background: #fff; border-radius: 10px; font-size: 14px; text-align: left; }
+  .outs button:hover { border-color: #c0392b; }
+  .yes { border: 2px solid #5b21b6 !important; }
+  .field { margin-top: 10px; } .field label { font-size: 12px; color: #666; display: block; margin-bottom: 4px; }
+  .field input, .field textarea, .field select { width: 100%; padding: 9px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; font-family: inherit; }
+  .field textarea { min-height: 60px; }
+  .tl { list-style: none; border-left: 2px solid #eee; margin-left: 6px; }
+  .tl li { position: relative; padding: 0 0 12px 16px; font-size: 13px; }
+  .tl li::before { content: ''; position: absolute; left: -6px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #ccc; }
+  .tl .when { color: #999; font-size: 12px; } .tl .txt { color: #555; margin-top: 2px; white-space: pre-wrap; }
+  details.script summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  details.script p { font-size: 14px; line-height: 1.5; margin-top: 8px; color: #333; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 12px 18px; border-radius: 8px; font-size: 14px; display: none; z-index: 99; max-width: 90vw; }
+  .back { display: none; margin-bottom: 12px; background: none; border: none; color: #c0392b; font-size: 15px; }
+  @media (max-width: 800px) {
+    .main { grid-template-columns: 1fr; height: auto; }
+    .side { border-right: none; }
+    .detail { display: none; padding: 14px; }
+    body.show-detail .side { display: none; }
+    body.show-detail .detail { display: block; }
+    .back { display: inline-block; }
+  }
+</style>
+</head>
+<body>
+<div id="login">
+  <div id="login-box">
+    <h1>559eats Admin</h1>
+    <p>Call list</p>
+    <input type="password" id="pwd" placeholder="Your admin password">
+    <button class="btn full" onclick="doLogin()">Sign In</button>
+    <p id="login-err" style="color:#c0392b;margin-top:10px;display:none"></p>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <h1>📞 Call list</h1>
+    <a href="/admin/outreach.html">Vendors &amp; outreach</a>
+    <a href="/admin">Back to admin</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><strong id="st-due">-</strong>To call now</div>
+    <div class="stat"><strong id="st-today">-</strong>Calls today</div>
+    <div class="stat"><strong id="st-sent">-</strong>Link sent, not claimed</div>
+    <div class="stat"><strong id="st-claimed">-</strong>Claimed</div>
+    <div class="stat"><strong id="st-left">-</strong>Never called</div>
+  </div>
+  <div class="main">
+    <div class="side">
+      <div class="tools">
+        <input id="q" placeholder="Search truck, food or area" oninput="renderList()">
+        <div class="filters" id="filters"></div>
+      </div>
+      <div id="list"></div>
+    </div>
+    <div class="detail" id="detail"><div class="empty">Pick a truck to start calling</div></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="/admin-auth.js"></script>
+<script>
+const STATUS = {
+  new: 'Not called yet', no_answer: 'No answer', voicemail: 'Left voicemail', callback: 'Call back',
+  link_sent: 'Link sent', claimed: 'Claimed ✓', not_interested: 'Not interested', wrong_number: 'Wrong number', nophone: 'No phone',
+};
+const FILTERS = { due: 'To call now', new: 'Never called', followup: 'Follow-ups', link_sent: 'Link sent', claimed: 'Claimed', closed: 'Not interested / wrong #', nophone: 'No phone', all: 'All' };
+const DAY = 864e5;
+let trucks = [], acts = [], owners = [], filter = 'due', selected = null;
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const digits = (p) => String(p || '').replace(/\D/g, '').slice(-10);
+const fmtPhone = (p) => { const d = digits(p); return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : (p || ''); };
+const ago = (t) => { const d = Math.floor((Date.now() - new Date(t)) / DAY); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; };
+const me = () => (Admin.info() || {}).name || 'admin';
+
+async function doLogin() {
+  const err = document.getElementById('login-err');
+  try { await Admin.login(document.getElementById('pwd').value); start(); }
+  catch (e) { err.textContent = e.message; err.style.display = 'block'; }
+}
+document.getElementById('pwd').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+Admin.check().then((ok) => { if (ok) start(); });
+
+async function start() {
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  await load();
+  const h = location.hash.slice(1);
+  if (h && trucks.some((t) => t.id === h)) pick(h);
+}
+
+async function load() {
+  const [t, a, o] = await Promise.all([
+    Admin.api('restaurants?select=id,name,cuisine_type,neighborhood,address,phone,instagram,website,vendor_type,status&is_active=eq.true&order=name.asc&limit=2000'),
+    Admin.api('crm_activity?select=*&order=at.desc&limit=5000'),
+    Admin.api('owners?select=restaurant_id,email,created_at&limit=5000'),
+  ]);
+  trucks = t || []; acts = a || []; owners = o || [];
+  trucks.forEach(compute);
+  renderFilters(); renderList(); renderStats();
+  if (selected) renderDetail();
+}
+
+// Work out where each truck stands from its owner record and latest call
+function compute(t) {
+  const mine = acts.filter((a) => a.restaurant_id === t.id);
+  const own = owners.find((o) => o.restaurant_id === t.id);
+  const last = mine.find((a) => a.outcome !== 'note');
+  t._acts = mine;
+  t._attempts = mine.filter((a) => ['no_answer', 'voicemail', 'callback', 'link_sent', 'not_interested', 'wrong_number'].includes(a.outcome)).length;
+  t._last = mine[0] ? mine[0].at : null;
+  t._follow = last && last.follow_up_at ? new Date(last.follow_up_at) : null;
+  if (own) t._status = 'claimed';
+  else if (last) t._status = last.outcome;
+  else if (digits(t.phone).length !== 10) t._status = 'nophone';
+  else t._status = 'new';
+  t._closed = ['claimed', 'not_interested', 'wrong_number'].includes(t._status);
+  t._due = !t._closed && t._status !== 'nophone' && (t._status === 'new' || (t._follow && t._follow <= new Date()));
+}
+
+function inFilter(t) {
+  switch (filter) {
+    case 'due': return t._due;
+    case 'new': return t._status === 'new';
+    case 'followup': return ['no_answer', 'voicemail', 'callback'].includes(t._status);
+    case 'link_sent': return t._status === 'link_sent';
+    case 'claimed': return t._status === 'claimed';
+    case 'closed': return ['not_interested', 'wrong_number'].includes(t._status);
+    case 'nophone': return t._status === 'nophone';
+    default: return true;
+  }
+}
+
+function renderFilters() {
+  const count = (k) => { const f = filter; filter = k; const n = trucks.filter(inFilter).length; filter = f; return n; };
+  document.getElementById('filters').innerHTML = Object.entries(FILTERS).map(([k, v]) =>
+    `<button class="${filter === k ? 'on' : ''}" onclick="filter='${k}';renderFilters();renderList()">${v} (${count(k)})</button>`).join('');
+}
+
+function renderList() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  let list = trucks.filter(inFilter).filter((t) => !q || [t.name, t.cuisine_type, t.neighborhood].join(' ').toLowerCase().includes(q));
+  // follow-ups that are due come first, then never-called, then the rest by name
+  list.sort((a, b) => (b._due - a._due) || ((a._follow ? 0 : 1) - (b._follow ? 0 : 1)) || ((a._follow || 0) - (b._follow || 0)) || a.name.localeCompare(b.name));
+  document.getElementById('list').innerHTML = list.length ? list.map((t) => {
+    const sub = [t.cuisine_type, t.neighborhood].filter(Boolean).join(' · ');
+    const when = t._follow && !t._closed ? (t._follow <= new Date() ? '<span class="due">follow up now</span>' : 'follow up ' + t._follow.toLocaleDateString()) : '';
+    return `<div class="row ${selected === t.id ? 'active' : ''}" onclick="pick('${t.id}')">
+      <div class="nm">${esc(t.name)} <span class="pill s-${t._status}">${STATUS[t._status] || t._status}</span></div>
+      <div class="sub">${esc(sub)}</div>
+      <div class="sub">${esc(fmtPhone(t.phone) || 'no phone')}${t._attempts ? ' · ' + t._attempts + ' call' + (t._attempts > 1 ? 's' : '') : ''}${t._last ? ' · last ' + ago(t._last) : ''}${when ? ' · ' + when : ''}</div>
+    </div>`;
+  }).join('') : '<p style="padding:20px;color:#aaa;font-size:14px">Nothing here. Nice.</p>';
+}
+
+function renderStats() {
+  const today = new Date().toDateString();
+  document.getElementById('st-due').textContent = trucks.filter((t) => t._due).length;
+  document.getElementById('st-today').textContent = acts.filter((a) => a.outcome !== 'note' && new Date(a.at).toDateString() === today).length;
+  document.getElementById('st-sent').textContent = trucks.filter((t) => t._status === 'link_sent').length;
+  document.getElementById('st-claimed').textContent = trucks.filter((t) => t._status === 'claimed').length;
+  document.getElementById('st-left').textContent = trucks.filter((t) => t._status === 'new').length;
+}
+
+function pick(id) {
+  selected = id; history.replaceState(null, '', '#' + id);
+  document.body.classList.add('show-detail');
+  renderList(); renderDetail(); window.scrollTo(0, 0);
+}
+function backToList() { document.body.classList.remove('show-detail'); }
+
+async function renderDetail() {
+  const t = trucks.find((x) => x.id === selected);
+  if (!t) return;
+  const ph = digits(t.phone);
+  const own = owners.find((o) => o.restaurant_id === t.id);
+  const tomorrow10 = new Date(Date.now() + DAY); tomorrow10.setHours(10, 0, 0, 0);
+  const local = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  document.getElementById('detail').innerHTML = `
+    <button class="back" onclick="backToList()">‹ Back to list</button>
+    <div class="card hd">
+      <h2>${esc(t.name)}</h2>
+      <p>${esc([t.cuisine_type, t.neighborhood].filter(Boolean).join(' · '))}</p>
+      <p style="margin-top:4px"><span class="pill s-${t._status}">${STATUS[t._status]}</span>${t._attempts ? ` · ${t._attempts} call${t._attempts > 1 ? 's' : ''}` : ''}${own ? ` · claimed by ${esc(own.email)}` : ''}</p>
+      ${ph.length === 10 ? `<a class="call" href="tel:+1${ph}">📞 Call ${esc(fmtPhone(ph))}</a>` : '<p style="margin-top:10px;color:#991b1b">No phone number on file. Try their Instagram, or add a number in Admin > Listings.</p>'}
+      <p style="margin-top:10px;font-size:13px">
+        <a href="/truck/${esc(t.id)}" target="_blank">Their 559eats page</a>
+        ${t.instagram ? ` · <a href="https://instagram.com/${esc(String(t.instagram).replace(/^@|.*instagram\.com\//g, ''))}" target="_blank">Instagram</a>` : ''}
+      </p>
+    </div>
+
+    ${own ? '' : `<div class="card">
+      <h3>How did the call go?</h3>
+      <div class="outs">
+        <button class="yes" onclick="saidYes()">✅ Said yes, text the link</button>
+        <button onclick="logOutcome('no_answer')">📵 No answer</button>
+        <button onclick="logOutcome('voicemail')">📼 Left voicemail</button>
+        <button onclick="logOutcome('callback')">🕐 Call back later</button>
+        <button onclick="logOutcome('not_interested')">🙅 Not interested</button>
+        <button onclick="logOutcome('wrong_number')">❌ Wrong number</button>
+      </div>
+      <div class="field" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><label>Text the link to</label><input id="c-phone" type="tel" value="${esc(fmtPhone(ph))}"></div>
+        <div><label>Language</label><select id="c-lang"><option value="en">English</option><option value="es">Español</option></select></div>
+      </div>
+      <div class="field"><label>Call back on (for "Call back later")</label><input id="c-follow" type="datetime-local" value="${local(tomorrow10)}"></div>
+      <div class="field"><label>Notes (who you talked to, what they said)</label><textarea id="c-note" placeholder="Talked to Maria, the owner. Busy at lunch, call after 2."></textarea></div>
+      <div style="margin-top:8px"><button class="btn" onclick="logOutcome('note')" style="background:#444">Save note only</button></div>
+    </div>`}
+
+    <div class="card">
+      <details class="script"><summary>Script (English / Español)</summary>
+        <p><strong>EN:</strong> Hi, is this the owner of ${esc(t.name)}? This is Gabe with 559eats, a free food truck map for Fresno and Clovis. Your truck's already on it and people are looking it up. Can I text you a link so you can claim it and update your hours and where you're parked? It's free and takes 30 seconds. The text comes from a 757 number.</p>
+        <p><strong>ES:</strong> Hola, ¿hablo con el dueño de ${esc(t.name)}? Soy Gabe de 559eats, un mapa gratis de food trucks en Fresno y Clovis. Su negocio ya está en el mapa y la gente lo busca. ¿Le puedo mandar un link por mensaje para que lo reclame y ponga su horario y dónde se estaciona? Es gratis y toma 30 segundos. El mensaje llega de un número 757.</p>
+        <p><strong>Voicemail:</strong> Hi, this is Gabe with 559eats. ${esc(t.name)} is on our free food truck map and I'd like to help you claim it. Call or text me back at [your number]. Thanks!</p>
+      </details>
+    </div>
+
+    <div class="card"><h3>History</h3><div id="hist"><p style="color:#aaa">Loading...</p></div></div>`;
+  renderHistory(t);
+}
+
+async function renderHistory(t) {
+  const sms = (await Admin.api(`sms_log?select=direction,message,status,sent_at,kind&restaurant_id=eq.${t.id}&order=sent_at.desc&limit=50`)) || [];
+  const OUT = { no_answer: '📵 No answer', voicemail: '📼 Left voicemail', callback: '🕐 Call back later', link_sent: '✅ Said yes, link texted', not_interested: '🙅 Not interested', wrong_number: '❌ Wrong number', note: '📝 Note' };
+  const ev = [
+    ...t._acts.map((a) => ({ at: a.at, what: (OUT[a.outcome] || a.outcome) + (a.by ? ' · ' + a.by : '') + (a.follow_up_at && a.outcome !== 'note' ? ' · follow up ' + new Date(a.follow_up_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''), txt: a.note })),
+    ...sms.map((s) => ({ at: s.sent_at, what: (s.direction === 'inbound' ? '💬 They texted' : '📱 Text sent') + (s.status === 'failed' ? ' (FAILED)' : ''), txt: s.message })),
+  ];
+  const own = owners.find((o) => o.restaurant_id === t.id);
+  if (own) ev.push({ at: own.created_at, what: '🎉 Claimed by ' + own.email });
+  ev.sort((a, b) => new Date(b.at) - new Date(a.at));
+  document.getElementById('hist').innerHTML = ev.length ? '<ul class="tl">' + ev.map((e) =>
+    `<li><div class="when">${new Date(e.at).toLocaleString()}</div><div>${esc(e.what)}</div>${e.txt ? `<div class="txt">${esc(e.txt)}</div>` : ''}</li>`).join('') + '</ul>' : '<p style="color:#aaa;font-size:14px">No calls yet</p>';
+}
+
+async function save(outcome, followUp, note) {
+  const res = await Admin.fetch('crm_activity', { method: 'POST', body: JSON.stringify({ restaurant_id: selected, outcome, note: note || null, follow_up_at: followUp ? followUp.toISOString() : null, by: me() }) });
+  if (!res.ok) throw new Error('Could not save: ' + (await res.text()).slice(0, 120));
+}
+
+async function logOutcome(outcome) {
+  const note = document.getElementById('c-note').value.trim();
+  let follow = null;
+  if (outcome === 'no_answer' || outcome === 'voicemail') follow = new Date(Date.now() + 2 * DAY);
+  if (outcome === 'callback') {
+    const v = document.getElementById('c-follow').value;
+    if (!v) return toast('Pick when to call back');
+    follow = new Date(v);
+  }
+  if (outcome === 'note' && !note) return toast('Type a note first');
+  try {
+    await save(outcome, follow, note);
+    toast(outcome === 'note' ? 'Note saved' : 'Saved' + (follow ? '. Follow up ' + follow.toLocaleDateString() : ''));
+    await load();
+    if (outcome !== 'note' && window.innerWidth <= 800) backToList();
+  } catch (e) { toast(e.message); }
+}
+
+async function saidYes() {
+  const phone = digits(document.getElementById('c-phone').value);
+  if (phone.length !== 10) return toast('Enter their 10-digit cell number');
+  const lang = document.getElementById('c-lang').value;
+  const auth = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sessionStorage.getItem('559eats-admin-token') || '') };
+  try {
+    const mk = await fetch('/api/claim-link', { method: 'POST', headers: auth, body: JSON.stringify({ a: 'make', restaurant_id: selected }) });
+    const link = await mk.json();
+    if (!mk.ok) throw new Error(link.error || 'Could not make the link');
+    const tx = await fetch('/api/claim-link', { method: 'POST', headers: auth, body: JSON.stringify({ a: 'text', restaurant_id: selected, url: link.url, phone, consent: true, lang }) });
+    const d = await tx.json().catch(() => ({}));
+    if (!tx.ok) throw new Error(d.error || 'Text not sent');
+    const note = [document.getElementById('c-note').value.trim(), 'Texted claim link to ' + fmtPhone(phone)].filter(Boolean).join('\n');
+    await save('link_sent', new Date(Date.now() + 3 * DAY), note);
+    toast('📱 Link texted. I\'ll put them back on the list in 3 days if they haven\'t claimed.');
+    await load();
+  } catch (e) { toast(e.message); }
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.display = 'none'; }, 4000);
+}
+</script>
+</body>
+</html>
