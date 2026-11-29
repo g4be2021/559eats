@@ -45,6 +45,46 @@ async function db(path, method = 'GET', body) {
   return j;
 }
 
+// Save the owner's number as an approved contact for this truck, so their replies count as updates
+async function linkProspect(digits, id, name, es, msg) {
+  try {
+    const e164 = '+1' + digits;
+    const now = new Date().toISOString();
+    const consent = { given: true, at: now, by: 'admin', how: 'Owner agreed on a phone call to get texts' };
+    const turn = { role: 'agent', text: msg, at: now };
+    const [pr] = (await db(`prospects?phone=eq.${encodeURIComponent(e164)}&select=id,status,restaurant_id,collected_data,conversation`)) || [];
+    if (!pr) {
+      await db('prospects', 'POST', [{ phone: e164, name, source: 'phone_call', status: 'approved', restaurant_id: id, uses_spanish: es, collected_data: { sms_consent: consent }, conversation: [turn] }]);
+    } else if (pr.status !== 'opted_out' && (!pr.restaurant_id || pr.restaurant_id === id)) {
+      await db(`prospects?id=eq.${pr.id}`, 'PATCH', { status: 'approved', restaurant_id: id, uses_spanish: es, collected_data: { ...(pr.collected_data || {}), sms_consent: consent }, conversation: [...(pr.conversation || []), turn], updated_at: now });
+    }
+  } catch (e) { console.error('claim-link prospect link', e); }
+}
+
+// "Mon to Fri 7am to 2pm, Sat 8am to 12pm" (closed days left out)
+function summarizeHours(rows, es) {
+  const DAYS_EN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const SHORT = es ? ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const fmt = (t) => {
+    if (!t) return '';
+    let [h, m] = String(t).split(':').map(Number);
+    const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12;
+    return m ? `${h}:${String(m).padStart(2, '0')}${ap}` : `${h}${ap}`;
+  };
+  const by = DAYS_EN.map((d) => rows.find((r) => r.day_of_week === d));
+  const key = (r) => (!r || r.is_closed || !r.open_time) ? null : `${fmt(r.open_time)}${es ? ' a ' : ' to '}${fmt(r.close_time)}`;
+  const parts = [];
+  for (let i = 0; i < 7; i++) {
+    const k = key(by[i]);
+    if (!k) continue;
+    let j = i;
+    while (j + 1 < 7 && key(by[j + 1]) === k) j++;
+    parts.push(`${j > i ? SHORT[i] + (es ? ' a ' : ' to ') + SHORT[j] : SHORT[i]} ${k}`);
+    i = j;
+  }
+  return parts.length ? parts.join(', ') : (es ? 'sin horario todavía' : 'no hours yet');
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   let b = req.body || {};
@@ -100,17 +140,40 @@ module.exports = async (req, res) => {
       await db('sms_log', 'POST', [{ restaurant_id: id, direction: 'outbound', message: msg, phone: digits, status: r.ok ? 'sent' : 'failed', kind: 'claim_link_requested', provider_id: r.id, error: r.ok ? null : r.error }]).catch(() => {});
       if (!r.ok) return res.status(502).json({ error: `Text not sent: ${r.error}. Try again, or use Copy text instead.` });
       // Link this number to the truck so replies are treated as updates from that truck (hours, today's spot)
-      try {
-        const e164 = '+1' + digits;
-        const consent = { given: true, at: new Date().toISOString(), by: 'admin', how: 'Owner agreed on a phone call to get texts' };
-        const [pr] = (await db(`prospects?phone=eq.${encodeURIComponent(e164)}&select=id,status,restaurant_id,collected_data`)) || [];
-        if (!pr) {
-          await db('prospects', 'POST', [{ phone: e164, name: truck.name, source: 'phone_call', status: 'approved', restaurant_id: id, uses_spanish: b.lang === 'es', collected_data: { sms_consent: consent } }]);
-        } else if (pr.status !== 'opted_out' && (!pr.restaurant_id || pr.restaurant_id === id)) {
-          await db(`prospects?id=eq.${pr.id}`, 'PATCH', { status: 'approved', restaurant_id: id, collected_data: { ...(pr.collected_data || {}), sms_consent: consent }, updated_at: new Date().toISOString() });
-        }
-      } catch (e) { console.error('claim-link prospect link', e); }
+      await linkProspect(digits, id, truck.name, b.lang === 'es', msg);
       return res.json({ ok: true });
+    }
+
+    // Admin jotted hours/spot on a call: text them back to confirm (plus the claim link)
+    if (b.a === 'confirm') {
+      if (!isAdmin(req)) return res.status(401).json({ error: 'Admins only.' });
+      if (b.consent !== true) return res.status(400).json({ error: 'Only text owners who asked you to text them.' });
+      const id = String(b.restaurant_id || '');
+      if (!/^[0-9a-f-]{36}$/.test(id)) return res.status(400).json({ error: 'Missing truck.' });
+      const digits = String(b.phone || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+      if (digits.length !== 10) return res.status(400).json({ error: 'Enter a 10-digit cell number.' });
+      const ten = (x) => String(x || '').replace(/\D/g, '').slice(-10);
+      const opted = [
+        ...((await db('prospects?status=eq.opted_out&select=phone&limit=5000')) || []),
+        ...((await db('owners?sms_opt_out=is.true&select=phone&limit=5000')) || []),
+      ];
+      if (opted.some((o) => ten(o.phone) === digits)) return res.status(409).json({ error: 'This number replied STOP. Do not text it.' });
+      const [truck] = (await db(`restaurants?id=eq.${id}&select=id,name,address`)) || [];
+      if (!truck) return res.status(404).json({ error: 'Truck not found.' });
+      const hours = (await db(`hours?restaurant_id=eq.${id}&select=day_of_week,open_time,close_time,is_closed`)) || [];
+      const es = b.lang === 'es';
+      const hrs = summarizeHours(hours, es);
+      const t = sign({ k: 'claim', r: truck.id, n: crypto.randomBytes(4).toString('hex'), exp: Date.now() + DAYS * 864e5 });
+      const url = `${SITE}/claim?t=${t}${es ? '&lang=es' : ''}`;
+      const spot = truck.address || (es ? 'sin ubicación' : 'no spot yet');
+      const msg = es
+        ? `559eats: ¡Hola, soy Gabe! Gracias por la plática. Esto es lo que tenemos de ${truck.name}:\nHorario: ${hrs}\nUbicación: ${spot}\n\n¿Está bien? Conteste SÍ, o mándenos cualquier cambio y lo arreglamos. También puede reclamar su página aquí: ${url}\n¿Preguntas? 559-666-4402. Responda STOP para cancelar.`
+        : `559eats: Hi, it's Gabe! Thanks for talking with me. Here's what we have for ${truck.name}:\nHours: ${hrs}\nSpot: ${spot}\n\nIs that right? Reply YES, or text any changes and we'll fix it. You can also claim your page here: ${url}\nQuestions? 559-666-4402. Reply STOP to opt out.`;
+      const r = await sendSms(digits, msg);
+      await db('sms_log', 'POST', [{ restaurant_id: id, direction: 'outbound', message: msg, phone: digits, status: r.ok ? 'sent' : 'failed', kind: 'confirm_details', provider_id: r.id, error: r.ok ? null : r.error }]).catch(() => {});
+      if (!r.ok) return res.status(502).json({ error: `Text not sent: ${r.error}. Try again, or use Copy text instead.` });
+      await linkProspect(digits, id, truck.name, es, msg);
+      return res.json({ ok: true, message: msg });
     }
 
     // Owner uses a link after signing in (Google or email link)
