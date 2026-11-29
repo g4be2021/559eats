@@ -94,11 +94,22 @@ module.exports = async (req, res) => {
       const [truck] = (await db(`restaurants?id=eq.${id}&select=id,name`)) || [];
       if (!truck) return res.status(404).json({ error: 'Truck not found.' });
       const msg = b.lang === 'es'
-        ? `559eats: Hola, soy Gabe. Aqui esta el link para reclamar ${truck.name} en el mapa (gratis): ${url} Preguntas? Llameme al 559-666-4402. Responda STOP para no recibir mas mensajes.`
-        : `559eats: Hi, it's Gabe. Here's the link to claim ${truck.name} on the map (free): ${url} Questions? Call me at 559-666-4402. Reply STOP to opt out.`;
+        ? `559eats: ¡Hola, soy Gabe! Aquí está el link para reclamar ${truck.name} en el mapa (gratis): ${url}\n\n¿No tiene tiempo? Solo mándenos un mensaje a este número con su horario o dónde está estacionado hoy y nosotros actualizamos el mapa. ¿Preguntas? Llámeme al 559-666-4402. Responda STOP para cancelar.`
+        : `559eats: Hi, it's Gabe! Here's your link to claim ${truck.name} on the map (free): ${url}\n\nNo time for that? Just text this number your hours or where you're parked today and we'll update the map for you. Questions? Call me at 559-666-4402. Reply STOP to opt out.`;
       const r = await sendSms(digits, msg);
       await db('sms_log', 'POST', [{ restaurant_id: id, direction: 'outbound', message: msg, phone: digits, status: r.ok ? 'sent' : 'failed', kind: 'claim_link_requested', provider_id: r.id, error: r.ok ? null : r.error }]).catch(() => {});
       if (!r.ok) return res.status(502).json({ error: `Text not sent: ${r.error}. Until Vonage approves the campaign, use Copy text or Email instead.` });
+      // Link this number to the truck so replies are treated as updates from that truck (hours, today's spot)
+      try {
+        const e164 = '+1' + digits;
+        const consent = { given: true, at: new Date().toISOString(), by: 'admin', how: 'Owner agreed on a phone call to get texts' };
+        const [pr] = (await db(`prospects?phone=eq.${encodeURIComponent(e164)}&select=id,status,restaurant_id,collected_data`)) || [];
+        if (!pr) {
+          await db('prospects', 'POST', [{ phone: e164, name: truck.name, source: 'phone_call', status: 'approved', restaurant_id: id, uses_spanish: b.lang === 'es', collected_data: { sms_consent: consent } }]);
+        } else if (pr.status !== 'opted_out' && (!pr.restaurant_id || pr.restaurant_id === id)) {
+          await db(`prospects?id=eq.${pr.id}`, 'PATCH', { status: 'approved', restaurant_id: id, collected_data: { ...(pr.collected_data || {}), sms_consent: consent }, updated_at: new Date().toISOString() });
+        }
+      } catch (e) { console.error('claim-link prospect link', e); }
       return res.json({ ok: true });
     }
 
