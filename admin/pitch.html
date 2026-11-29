@@ -28,7 +28,7 @@
 <body>
 <div class="top"><h1>📸 Instagram pitch</h1><a href="/admin">← Admin</a></div>
 <div class="wrap">
-  <div class="lang"><button id="b-en" class="on" onclick="setLang('en')">English</button><button id="b-es" onclick="setLang('es')">Español</button></div>
+  <div class="lang"><button id="b-en" class="on" onclick="setLang('en')">English</button><button id="b-es" onclick="setLang('es')">Español</button><button id="b-pa" onclick="setLang('pa')">Punjabi</button></div>
   <div id="list"></div>
   <div class="card tips">
     <h2>Tips</h2>
@@ -55,12 +55,19 @@ const P = {
     { t: 'Seguimiento (no contestó)', w: 'Mándelo una vez, 3 o 4 días después.', m: "¡Hola! Nomás le recuerdo por si se le pasó. Su lugar en 559eats.com es gratis, nomás mande UNIRME al (757) 970-3964 cuando tenga chance. Si no le interesa, no hay problema 🙏" },
     { t: 'Dijo que sí', w: 'Contéstele cuando diga que le entra.', m: "¡Órale, qué bien! Nomás mande UNIRME al (757) 970-3964 desde el teléfono del truck y le va diciendo qué hacer. Yo reviso cada negocio, así que le llega un mensaje cuando ya esté en el mapa. ¡Gracias! 🙌" },
   ],
+  pa: [
+    { t: 'First message (new truck)', w: 'Romanized Punjabi. Have a friend check it before using.', m: "Sat Sri Akal ji! Main Gabe haan, main 559eats.com chalaunda haan, Fresno te Clovis de food trucks da free map. Saade naal local trucks di network vadh rahi hai, te main tuhada truck vi add karna chaunda haan.\n\nEh free hai, koi contract nahi. Je tusi ready ho, taan (757) 970-3964 te JOIN likh ke bhejo, oh tuhanu kujh sawaal puchega (2 minute lagde ne). Is ton baad tusi jado marzi apne hours ya ajj di jagah bhej sakde ho te map update ho jauga.\n\nKoi sawaal hove taan ithe puch lo 🙏" },
+    { t: 'First message (already listed)', w: 'Truck is already on the map but not claimed.', m: "Sat Sri Akal ji! Main Gabe haan, main 559eats.com chalaunda haan, Fresno te Clovis de food trucks da free map. Tuhada truck pehla hi saade map te hai, te main pakka karna chaunda haan ki tuhade hours te jagah theek ne.\n\nClaim karan layi (free), (757) 970-3964 te JOIN likh ke bhejo, ya 559eats.com te apna truck labh ke \"claim this listing\" daba deyo.\n\nKoi sawaal hove taan ithe puch lo 🙏" },
+    { t: 'Follow-up (no reply)', w: 'Send once, 3 or 4 days later.', m: "Sat Sri Akal ji, bas yaad karva reha si! 559eats.com te tuhadi jagah free hai, jado time mile (757) 970-3964 te JOIN bhej deyo. Je nahi chahida taan koi gal nahi 🙏" },
+    { t: 'They said yes', w: 'Reply when they say they are in.', m: "Bahut vadhia ji! Truck de phone ton (757) 970-3964 te JOIN bhej deyo, oh sab dass dega. Main har listing aap check karda haan, jado tusi map te aa jaoge tuhanu message aa jauga. Shukriya! 🙌" },
+  ],
 };
 let lang = localStorage.getItem('pitch_lang') || 'en';
 function setLang(l) { lang = l; localStorage.setItem('pitch_lang', l); render(); }
 function render() {
   document.getElementById('b-en').className = lang === 'en' ? 'on' : '';
   document.getElementById('b-es').className = lang === 'es' ? 'on' : '';
+  document.getElementById('b-pa').className = lang === 'pa' ? 'on' : '';
   const list = document.getElementById('list'); list.innerHTML = '';
   P[lang].forEach((p) => {
     const c = document.createElement('div'); c.className = 'card';
