@@ -760,6 +760,20 @@
   }
 
   // ── INBOX ──
+  const APP_STATUS = { pending: 'New, not texted yet', contacted: 'Texted, waiting on them', responded: 'Talking', collecting: 'Talking',
+    review: 'AI checking', awaiting_owner: 'Waiting on you', needs_human: 'Needs you', approved: 'Live', denied: 'Denied',
+    not_interested: 'Not interested', opted_out: 'Opted out', met: 'Met in person' };
+  async function textApplicant(id, btn) {
+    if (!confirm('This texts them a short message asking for their hours and where they park, so we can finish the listing. They agreed to texts on the form. Send it now?')) return;
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/vendor-sms', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sessionStorage.getItem('559eats-admin-token') || '') }, body: JSON.stringify({ action: 'outreach', prospect_ids: [id] }) });
+      const d = await r.json().catch(() => ({}));
+      const res = (d.results || [])[0];
+      showToast(res && res.ok ? '📱 Sent. Their replies show up in Vendors & outreach.' : 'Not sent: ' + ((res && (res.err || res.skipped)) || d.error || 'unknown'));
+    } catch (e) { showToast(e.message); }
+    loadInbox();
+  }
   async function loadInbox() {
     const [apps, msgs] = await Promise.all([
       api('prospects?source=eq.website_apply&order=created_at.desc&limit=200'),
@@ -774,7 +788,9 @@
         <td><strong>${esc(p.name)}</strong>${d.type ? `<div class="sub-detail">${esc(d.type)}</div>` : ''}</td>
         <td>${esc(d.owner_name)}<div class="sub-detail">📞 ${esc(p.phone)}${d.email ? '<br>✉️ ' + esc(d.email) : ''}</div></td>
         <td><div class="sub-detail">${[d.food_type, d.neighborhood, p.address, d.instagram].filter(Boolean).map(esc).join(' · ')}</div>${d.notes ? `<div class="sub-detail">${esc(d.notes)}</div>` : ''}</td>
-        <td><span class="badge badge-${esc(p.status)}">${esc(p.status)}</span></td>
+        <td><span class="badge badge-${esc(p.status)}">${esc(APP_STATUS[p.status] || p.status)}</span>
+          <div style="margin-top:6px"><a class="action-btn" style="display:inline-block;text-decoration:none;color:inherit" href="/admin/outreach.html#${esc(p.id)}">Open &amp; activity</a></div>
+          ${p.status === 'pending' && !(p.outreach_count > 0) && d.sms_consent ? `<div style="margin-top:6px"><button class="action-btn approve" onclick="textApplicant('${esc(p.id)}', this)">📱 Text to finish signup</button></div>` : ''}</td>
         <td style="color:var(--ink-muted)">${new Date(p.created_at).toLocaleDateString()}</td>
       </tr>`;
     }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--ink-muted);padding:2rem">No applications yet</td></tr>';
