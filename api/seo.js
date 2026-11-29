@@ -72,7 +72,7 @@ footer{background:#1a1310;color:rgba(255,255,255,.6);text-align:center;padding:2
 <div class="own">Own a food truck${key.includes('clovis') ? ' in Clovis' : ' in Fresno'}? <a href="/apply">List it free</a> and post your hours, menu and today's spot.</div>
 ${faqHtml}
 <div class="more">More: ${others}</div></div>
-<footer><a href="/apply">List your truck</a><a href="/catering">Book a truck</a><a href="/contact">Contact</a><a href="/terms">Terms &amp; Privacy</a></footer>
+<footer><a href="/apply">List your truck</a><a href="/catering">Book a truck</a><a href="/contact">Contact</a><a href="/terms">Terms &amp; Privacy</a><a href="https://www.instagram.com/gabe.559eats/" target="_blank" rel="noopener">Instagram</a></footer>
 <script src="/chat-widget.js" defer></script></body></html>`;
   res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=86400');
   return res.status(200).send(html);
