@@ -68,7 +68,7 @@ function chips(){
   const c={};trucks.forEach(t=>{const k=(t.neighborhood||'').trim();if(k)c[k]=(c[k]||0)+1;});
   const base=[['all','All'],['open','🟢 Open now'],['live','📍 Here today'],['photo','📷 Has photos'],['fav','❤ Saved']];
   const vt={};trucks.forEach(t=>{const v=t.vendor_type||'truck';if(v!=='truck')vt[v]=(vt[v]||0)+1;});
-  const types=Object.keys(vt).map(v=>['v:'+v,({trailer:'Trailers',stand:'Canopies & stands',cart:'Carts'})[v]]);
+  const types=Object.keys(vt).map(v=>['v:'+v,({trailer:'Trailers',cart:'Carts',bike:'Bike carts',stand:'Canopies & stands',popup:'Pop-ups'})[v]]);
   const areas=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k])=>['a:'+k,k]);
   document.getElementById('chips').innerHTML=[...base,...types,...areas].map(([k,l])=>`<button class="chip ${f.chip===k?'on':''}" data-k="${esc(k)}">${esc(l)}</button>`).join('');
 }
