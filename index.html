@@ -113,6 +113,12 @@
     .pop-actions a, .pop-actions button { text-align: center; text-decoration: none; font: inherit; font-size: .78rem; font-weight: 700; padding: 8px 6px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; color: var(--text); cursor: pointer; }
     .pop-actions .primary { background: var(--orange); border-color: var(--orange); color: #fff; }
     .legend { position: absolute; left: 12px; bottom: 22px; z-index: 500; background: rgba(255,255,255,.95); border-radius: 10px; padding: 8px 10px; font-size: .72rem; color: var(--muted); box-shadow: 0 2px 10px rgba(0,0,0,.12); display: flex; gap: 10px; }
+    .pin svg { display: block; }
+    .pin .cz { position: absolute; bottom: -6px; right: -6px; width: 19px; height: 19px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+    .pin.t3 .cz { width: 23px; height: 23px; font-size: 13px; }
+    .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.closed svg { width: 22px; height: 22px; }
+    .lg-shapes { display: flex; gap: 8px; align-items: center; border-left: 1px solid #e8e0da; padding-left: 10px; }
+    .lg-shapes span { display: inline-flex; align-items: center; gap: 2px; }
     .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2.5px solid; margin-right: 4px; vertical-align: -1px; }
     .map-area { position: relative; flex: 1; display: flex; }
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: .85rem; z-index: 2000; display: none; }
@@ -132,6 +138,7 @@
       .sidebar { position: absolute; left: 0; right: 0; bottom: 0; top: 64px; width: 100%; border-right: none; transform: translateY(100%); transition: transform .25s; z-index: 600; }
       body.list-view .sidebar { transform: translateY(0); }
       .view-toggle { display: block; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 900; background: var(--dark); color: #fff; border: none; border-radius: 999px; padding: 12px 22px; font: inherit; font-weight: 700; font-size: .9rem; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+      .lg-shapes { display: none !important; }
       .legend { top: 10px; bottom: auto; left: 10px; max-width: calc(100% - 70px); padding: 6px 9px; font-size: .68rem; line-height: 1.7; }
     }
 
@@ -182,7 +189,7 @@
     </aside>
     <div class="map-area">
       <div id="map"></div>
-      <div class="legend"><span><i style="border-color:var(--green)"></i>Open</span><span><i style="border-color:var(--live)"></i>Here now</span><span><i style="border-color:var(--closed)"></i>Closed</span><span><i style="border-color:#b9aea9;border-style:dashed"></i>No hours</span></div>
+      <div class="legend"><span><i style="border-color:var(--green)"></i>Open</span><span><i style="border-color:var(--live)"></i>Here now</span><span><i style="border-color:var(--closed)"></i>Closed</span><span><i style="border-color:#b9aea9;border-style:dashed"></i>No hours</span><span class="lg-shapes" id="lgShapes"></span></div>
     </div>
   </div>
   <button class="view-toggle" id="viewToggle">☰ List</button>
@@ -234,6 +241,7 @@
       r._live = Truck.liveSpot(r);
       r._pos = Truck.position(r);
       r._icon = Truck.cuisineIcon(r.cuisine_type);
+      r._vtype = Truck.vendorType(r);
       r._dist = me && r._pos ? Truck.distanceMiles(me, r._pos) : null;
       r._tier = Truck.tier(r);
       r._feat = r._tier > 0;
@@ -284,7 +292,7 @@
 
     function pinHtml(t) {
       const cls = t._live ? 'live' : t._status.state;
-      return `<div class="pin-wrap ${t._tier ? 't' + t._tier : ''}" data-id="${t.id}"><div class="pin ${cls} ${t._tier ? 't' + t._tier : ''}">${t._icon}${t._tier >= 2 || t._tier === 1 ? '<span class="star">★</span>' : ''}</div><div class="pin-label">${esc(t.name)}</div></div>`;
+      return `<div class="pin-wrap ${t._tier ? 't' + t._tier : ''}" data-id="${t.id}"><div class="pin ${cls} ${t._tier ? 't' + t._tier : ''}" title="${Truck.VENDOR_TYPES[t._vtype]}">${Truck.vendorIcon(t._vtype, t._tier === 3 ? 34 : t._tier === 2 ? 30 : 26)}<span class="cz">${t._icon}</span>${t._tier >= 2 || t._tier === 1 ? '<span class="star">★</span>' : ''}</div><div class="pin-label">${esc(t.name)}</div></div>`;
     }
 
     function popupHtml(t) {
@@ -483,7 +491,7 @@
 
     async function init() {
       try {
-        const cols = 'id,name,cuisine_type,neighborhood,address,latitude,longitude,phone,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,is_featured,sponsored_until,sponsor_tier';
+        const cols = 'id,name,cuisine_type,neighborhood,address,latitude,longitude,phone,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,is_featured,sponsored_until,sponsor_tier,vendor_type';
         const [r1, r2] = await Promise.all([
           fetch(`${SUPA}/rest/v1/restaurants?select=${cols}&is_active=eq.true&order=name.asc&limit=1000`, { headers: H }),
           fetch(`${SUPA}/rest/v1/hours?select=restaurant_id,day_of_week,open_time,close_time,is_closed&limit=10000`, { headers: H }),
@@ -509,5 +517,6 @@
     init();
   </script>
 <script src="/mobile-nav.js" defer></script><script src="/lang.js" defer></script><script src="/chat-widget.js" defer></script>
+<script>(function(){var el=document.getElementById('lgShapes');if(!el||!window.Truck)return;el.innerHTML=['truck','trailer','stand','cart'].map(function(t){return '<span title="'+Truck.VENDOR_TYPES[t]+'">'+Truck.vendorIcon(t,16)+'</span>';}).join('');})();</script>
 </body>
 </html>
