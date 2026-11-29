@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>559eats - Instagram pitch</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; color: #222; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 14px; }
+  .top { display: flex; align-items: center; gap: 12px; padding: 14px; max-width: 640px; margin: 0 auto; }
+  .top h1 { font-size: 20px; color: #c0392b; margin-right: auto; }
+  .top a { font-size: 13px; color: #c0392b; }
+  .lang { display: flex; gap: 8px; margin-bottom: 14px; }
+  .lang button { flex: 1; padding: 11px; border: 1px solid #ddd; border-radius: 99px; background: #fff; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .lang button.on { background: #222; color: #fff; border-color: #222; }
+  .card { background: #fff; border: 1px solid #eee; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  h2 { font-size: 15px; margin-bottom: 4px; }
+  .when { font-size: 13px; color: #888; margin-bottom: 10px; }
+  .msg { white-space: pre-wrap; font-size: 15px; line-height: 1.5; background: #faf7f4; border: 1px solid #eee; border-radius: 10px; padding: 12px; }
+  .copy { width: 100%; margin-top: 10px; padding: 13px; background: #c0392b; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .copy.done { background: #065f46; }
+  .tips { font-size: 14px; line-height: 1.6; color: #444; }
+  .tips li { margin-left: 18px; }
+</style>
+</head>
+<body>
+<div class="top"><h1>📸 Instagram pitch</h1><a href="/admin">← Admin</a></div>
+<div class="wrap">
+  <div class="lang"><button id="b-en" class="on" onclick="setLang('en')">English</button><button id="b-es" onclick="setLang('es')">Español</button></div>
+  <div id="list"></div>
+  <div class="card tips">
+    <h2>Tips</h2>
+    <ul>
+      <li>Follow them and like a couple posts before you DM.</li>
+      <li>Send it in the language their posts are in.</li>
+      <li>No reply after 3 or 4 days? Send the follow-up once, then leave it.</li>
+      <li>Log them in Admin › Met a truck so you remember who you messaged.</li>
+      <li>Don't promise customers or sales.</li>
+    </ul>
+  </div>
+</div>
+<script>
+const P = {
+  en: [
+    { t: 'First message (new truck)', w: 'Truck is not on 559eats yet.', m: "Hey! I'm Gabe, I run 559eats.com, a free map of food trucks around Fresno and Clovis. We've got a growing network of local trucks on it and I'd love to add yours.\n\nIt's free, no contract. If you're down, just text JOIN to (757) 970-3964 and it'll ask a few quick questions (about 2 min). After that you can text your hours or where you're parked anytime and the map updates.\n\nAny questions, ask me here 🌮" },
+    { t: 'First message (already listed)', w: 'Truck is already on the map but not claimed.', m: "Hey! I'm Gabe, I run 559eats.com, a free map of food trucks around Fresno and Clovis. Your truck is already part of our growing network on there, and I want to make sure your hours and spot are right.\n\nTo claim it (free), text JOIN to (757) 970-3964, or find your truck on 559eats.com and tap \"claim this listing.\" Once it's yours you can text updates anytime and the map changes.\n\nAny questions, ask me here 🌮" },
+    { t: 'Follow-up (no reply)', w: 'Send once, 3 or 4 days later.', m: "Hey, just bumping this in case it got buried! Your spot on 559eats.com is free, just text JOIN to (757) 970-3964 whenever you get a sec. No worries if it's not for you 🙏" },
+    { t: 'They said yes', w: 'Reply when they say they are in.', m: "Awesome! Just text JOIN to (757) 970-3964 from the truck's phone and it'll walk you through it. I check every listing myself, so you'll get a text once you're live. Thanks! 🙌" },
+  ],
+  es: [
+    { t: 'Primer mensaje (truck nuevo)', w: 'El truck todavía no está en 559eats.', m: "¡Qué onda! Soy Gabe, tengo 559eats.com, un mapa gratis de food trucks en Fresno y Clovis. Ya somos una red de trucks locales que va creciendo y me gustaría agregar el suyo.\n\nEs gratis, sin contrato. Si le interesa, nomás mande UNIRME al (757) 970-3964 y le hace unas preguntas rápidas (como 2 min). Después puede mandar su horario o dónde anda estacionado cuando quiera y el mapa se actualiza.\n\nCualquier pregunta, aquí ando 🌮" },
+    { t: 'Primer mensaje (ya está en el mapa)', w: 'El truck ya está en el mapa pero no lo han reclamado.', m: "¡Qué onda! Soy Gabe, tengo 559eats.com, un mapa gratis de food trucks en Fresno y Clovis. Su truck ya es parte de nuestra red que va creciendo, y quiero asegurarme que su horario y ubicación estén bien.\n\nPara reclamarlo (gratis), mande UNIRME al (757) 970-3964, o busque su truck en 559eats.com y pique \"claim this listing.\" Ya que sea suyo, puede mandar cambios por mensaje cuando quiera.\n\nCualquier pregunta, aquí ando 🌮" },
+    { t: 'Seguimiento (no contestó)', w: 'Mándelo una vez, 3 o 4 días después.', m: "¡Hola! Nomás le recuerdo por si se le pasó. Su lugar en 559eats.com es gratis, nomás mande UNIRME al (757) 970-3964 cuando tenga chance. Si no le interesa, no hay problema 🙏" },
+    { t: 'Dijo que sí', w: 'Contéstele cuando diga que le entra.', m: "¡Órale, qué bien! Nomás mande UNIRME al (757) 970-3964 desde el teléfono del truck y le va diciendo qué hacer. Yo reviso cada negocio, así que le llega un mensaje cuando ya esté en el mapa. ¡Gracias! 🙌" },
+  ],
+};
+let lang = localStorage.getItem('pitch_lang') || 'en';
+function setLang(l) { lang = l; localStorage.setItem('pitch_lang', l); render(); }
+function render() {
+  document.getElementById('b-en').className = lang === 'en' ? 'on' : '';
+  document.getElementById('b-es').className = lang === 'es' ? 'on' : '';
+  const list = document.getElementById('list'); list.innerHTML = '';
+  P[lang].forEach((p) => {
+    const c = document.createElement('div'); c.className = 'card';
+    const h = document.createElement('h2'); h.textContent = p.t;
+    const w = document.createElement('div'); w.className = 'when'; w.textContent = p.w;
+    const m = document.createElement('div'); m.className = 'msg'; m.textContent = p.m;
+    const b = document.createElement('button'); b.className = 'copy'; b.textContent = 'Copy';
+    b.onclick = async () => {
+      try { await navigator.clipboard.writeText(p.m); } catch (e) {
+        const ta = document.createElement('textarea'); ta.value = p.m; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      b.textContent = 'Copied ✓'; b.classList.add('done');
+      setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1500);
+    };
+    c.append(h, w, m, b); list.appendChild(c);
+  });
+}
+render();
+</script>
+</body>
+</html>
