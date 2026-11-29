@@ -70,6 +70,13 @@
   .add-btn { width: auto; padding: 8px 16px; font-size: 14px; background: #0369a1; }
   .add-btn:hover { background: #075985; }
   .stale { color: #b45309; font-weight: 600; }
+  .tl { list-style: none; border-left: 2px solid #eee; margin-left: 6px; }
+  .tl li { position: relative; padding: 0 0 12px 16px; font-size: 13px; }
+  .tl li::before { content: ''; position: absolute; left: -6px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #ccc; }
+  .tl li.k-in::before { background: #6b7280; } .tl li.k-out::before { background: #c0392b; }
+  .tl li.k-you::before { background: #065f46; } .tl li.k-sys::before { background: #0369a1; }
+  .tl .when { color: #999; font-size: 12px; } .tl .what { color: #222; } .tl .msgtxt { color: #555; margin-top: 2px; white-space: pre-wrap; }
+  .tabs2 { display: flex; gap: 6px; margin-bottom: 14px; } .tabs2 button { width: auto; padding: 6px 14px; font-size: 13px; background: #f0f0f0; color: #444; font-weight: 500; } .tabs2 button.on { background: #222; color: #fff; }
   #toast { position: fixed; bottom: 24px; right: 24px; background: #222; color: #fff; padding: 12px 20px; border-radius: 8px; font-size: 14px; display: none; z-index: 999; }
 </style>
 </head>
@@ -130,6 +137,8 @@ async function showApp() {
   document.getElementById('login').style.display = 'none';
   document.getElementById('app').style.display = 'flex';
   await loadProspects();
+  const h = location.hash.slice(1);
+  if (h && prospects.some((p) => p.id === h)) selectProspect(h);
 }
 
 async function loadProspects() {
@@ -266,7 +275,42 @@ function metBox(p) {
       </div></div>`;
 }
 
-function selectProspect(id) { selectedId = id; renderList(); renderDetail(); }
+let view = 'info';
+function selectProspect(id) { selectedId = id; view = 'info'; history.replaceState(null, '', '#' + id); renderList(); renderDetail(); }
+
+// ---------- Activity timeline (admin only) ----------
+const KIND = {
+  outreach: 'Intro text sent', opt_in_confirm: 'Sign-up welcome text', ai_reply: 'Assistant replied', vendor_reply: 'Vendor texted',
+  review_received: '"We got everything" text', review_live: '"You are live" text', help: 'Help text', opt_out_confirm: 'Opted out',
+  resubscribe: 'Opted back in', admin_alert: 'Alert to you', claim_link: 'Claim link text', checkin: 'Check-in text',
+};
+async function renderActivity(p) {
+  const el = document.getElementById('activity');
+  el.innerHTML = '<p style="color:#aaa">Loading...</p>';
+  const ev = [];
+  const add = (at, cls, what, txt) => at && ev.push({ at: new Date(at), cls, what, txt });
+  const c = p.collected_data || {};
+  add(p.created_at, 'k-sys', 'Added to the list (' + (p.source || 'unknown') + ')');
+  if (c.website_application) add(c.website_application.submitted_at, 'k-in', 'Applied on the website' + (c.website_application.sms_consent ? ', agreed to texts' : ', did NOT agree to texts'));
+  if (c.sms_consent && c.sms_consent.given) add(c.sms_consent.at, 'k-you', 'Consent to text recorded by admin');
+  if (c.met) { add(c.met.at, 'k-you', 'Met in person' + (c.met.by ? ' by ' + c.met.by : '') + (c.met.where ? ' at ' + c.met.where : ''), c.met.notes); (c.met.followups || []).forEach((f) => add(f.at, 'k-you', 'Follow-up note', f.note)); }
+  if (p.reviewed_at) add(p.reviewed_at, 'k-sys', 'AI review: ' + (p.ai_decision || 'flagged'), p.ai_reason);
+  const phoneOk = showPhone(p.phone);
+  const [logs, rest] = await Promise.all([
+    Admin.api('sms_log?select=direction,message,status,sent_at,kind,error&prospect_id=eq.' + p.id + '&order=sent_at.desc&limit=200'),
+    p.restaurant_id ? Admin.api('restaurants?select=id,name,status,is_active,created_at,updated_at,admin_notes&id=eq.' + p.restaurant_id) : null,
+  ]);
+  (logs || []).forEach((l) => add(l.sent_at, l.direction === 'inbound' ? 'k-in' : 'k-out',
+    (l.direction === 'inbound' ? 'Vendor texted' : (KIND[l.kind] || l.kind || 'Text sent')) + (l.status === 'failed' ? ' (FAILED: ' + (l.error || '') + ')' : ''), l.message));
+  const r = (rest || [])[0];
+  if (r) {
+    add(r.created_at, 'k-sys', 'Listing created (hidden until approved)');
+    (Array.isArray(r.admin_notes) ? r.admin_notes : []).forEach((n) => add(n.at, n.by === 'ai-reviewer' ? 'k-sys' : 'k-you', 'Note by ' + (n.by || 'admin'), n.note));
+  }
+  ev.sort((a, b) => b.at - a.at);
+  const now = r ? `<p style="margin-bottom:10px;font-size:13px">Listing: <strong>${esc(r.name)}</strong>, ${r.is_active ? '<span style="color:#065f46">live on the map</span>' : 'hidden'} (${esc(r.status)}) · <a href="/truck/${esc(r.id)}" target="_blank">open page</a></p>` : '';
+  el.innerHTML = now + (ev.length ? '<ul class="tl">' + ev.map((e) => `<li class="${e.cls}"><div class="when">${e.at.toLocaleString()}</div><div class="what">${esc(e.what)}</div>${e.txt ? `<div class="msgtxt">${esc(e.txt)}</div>` : ''}</li>`).join('') + '</ul>' : '<p style="color:#aaa">No activity yet</p>');
+}
 
 function fmtSchedule(s) {
   if (!Array.isArray(s) || !s.length) return '';
@@ -294,15 +338,19 @@ function renderDetail() {
   document.getElementById('detail').innerHTML =
     `<div class="detail-header"><h2>${esc(c.business_name || p.name || 'Unknown')}</h2>
       <p>${esc(showPhone(p.phone) || 'no number')} · Status: <span class="badge badge-${esc(p.status)}">${esc(p.status)}</span> · Source: ${esc(p.source || '')}</p></div>
+    <div class="tabs2"><button class="${view === 'info' ? 'on' : ''}" onclick="view='info';renderDetail()">Details & texts</button><button class="${view === 'activity' ? 'on' : ''}" onclick="view='activity';renderDetail()">Activity</button></div>
+    ${view === 'activity' ? '<div class="box"><h3>Activity (only admins see this)</h3><div id="activity"></div></div>' : `
     ${p.ai_decision ? `<div class="box"><h3>AI decision</h3><strong>${esc(p.ai_decision)}</strong>: ${esc(p.ai_reason || '')}</div>` : (p.ai_reason ? `<div class="box"><h3>Note</h3>${esc(p.ai_reason)}</div>` : '')}
     ${metBox(p)}
     ${rows.length ? `<div class="box"><h3>What we have</h3><dl>${rows.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></div>` : ''}
     <div>
-      ${canText ? `<button class="act" onclick="sendIntro('${p.id}')">Send intro text</button>` : ''}
+      ${canText && (app.sms_consent || c.sms_consent?.given) ? `<button class="act" onclick="sendIntro('${p.id}')">Text them to finish signing up</button>` : ''}
+      ${canText && !(app.sms_consent || c.sms_consent?.given) ? `<p style="font-size:13px;color:#991b1b;margin-bottom:8px">No permission to text this number. They need to text JOIN first.</p>` : ''}
       ${canReview ? `<button class="act secondary" onclick="rerunReview('${p.id}')">Run AI approval now</button>` : ''}
       ${p.restaurant_id ? `<a class="act" style="text-decoration:none;color:#fff;background:#065f46;border-radius:8px" href="/truck/${esc(p.restaurant_id)}" target="_blank">View live listing</a>` : ''}
     </div>
-    <div class="box"><h3>Conversation</h3><div class="thread">${msgs || '<p style="color:#aaa;font-size:14px">No messages yet</p>'}</div></div>`;
+    <div class="box"><h3>Conversation</h3><div class="thread">${msgs || '<p style="color:#aaa;font-size:14px">No messages yet</p>'}</div></div>`}`;
+  if (view === 'activity') renderActivity(p);
 }
 
 async function bridge(payload) {
@@ -313,7 +361,7 @@ async function bridge(payload) {
 }
 
 async function sendIntro(id) {
-  if (!confirm('Only text vendors who asked to be contacted or texted you first. Send the intro text now?')) return;
+  if (!confirm('This texts them a short message asking for their hours and where they park. They agreed to texts on the website. Send it now?')) return;
   try {
     const d = await bridge({ action: 'outreach', prospect_ids: [id] });
     const r = (d.results || [])[0];
