@@ -64,6 +64,11 @@
   .sc h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #c0392b; margin: 14px 0 4px; }
   .sc p { font-size: 15px; line-height: 1.5; margin: 4px 0; color: #222; } .sc .q { font-weight: 700; color: #444; margin-top: 8px; }
   .sc .tip { font-size: 13px; color: #666; font-style: italic; }
+  .hrs { display: grid; grid-template-columns: 52px 54px 1fr 1fr; gap: 6px 8px; align-items: center; font-size: 14px; margin-top: 8px; }
+  .hrs input[type=time] { padding: 7px 8px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; width: 100%; }
+  .hrs input[type=checkbox] { width: 20px; height: 20px; }
+  .hrs .hd2 { font-size: 11px; color: #999; text-transform: uppercase; }
+  .linkbtn { background: none; border: none; color: #c0392b; font-size: 13px; text-decoration: underline; padding: 0; }
   #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 12px 18px; border-radius: 8px; font-size: 14px; display: none; z-index: 99; max-width: 90vw; }
   .back { display: none; margin-bottom: 12px; background: none; border: none; color: #c0392b; font-size: 15px; }
   @media (max-width: 800px) {
@@ -288,6 +293,20 @@ async function renderDetail() {
       </p>
     </div>
 
+    <div class="card">
+      <h3>📝 Hours &amp; spot (jot it down while you talk)</h3>
+      <div class="field"><label>Usual spot (address or cross streets + city)</label><input id="d-addr" value="${esc(t.address || '')}" placeholder="Blackstone & Shields, Fresno"></div>
+      <div class="hrs" id="d-hours"><span class="hd2">Day</span><span class="hd2">Open?</span><span class="hd2">Opens</span><span class="hd2">Closes</span>
+        ${DAYS.map((d) => `<span>${d.slice(0, 3)}</span><input type="checkbox" id="h-${d}-on" aria-label="${d} open"><input type="time" id="h-${d}-o" aria-label="${d} opens"><input type="time" id="h-${d}-c" aria-label="${d} closes">`).join('')}
+      </div>
+      <p style="margin-top:8px"><button class="linkbtn" onclick="copyWeekdays()">Copy Monday to Tue through Fri</button></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn" style="background:#444" onclick="saveDetails(true)">Save to listing</button>
+        ${own ? '' : `<button class="btn" style="background:#5b21b6" onclick="saveAndConfirm()">💾 Save &amp; 📱 text them to confirm</button>`}
+      </div>
+      <p style="font-size:12px;color:#888;margin-top:8px">The text lists these hours and spot, asks them to reply YES or send changes, and includes their claim link. If they text a correction, their page updates on its own.</p>
+    </div>
+
     ${own ? '' : `<div class="card">
       <h3>How did the call go?</h3>
       <div class="outs">
@@ -316,6 +335,73 @@ async function renderDetail() {
 
     <div class="card"><h3>History</h3><div id="hist"><p style="color:#aaa">Loading...</p></div></div>`;
   renderHistory(t);
+  fillHours(t);
+}
+
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+async function fillHours(t) {
+  const rows = (await Admin.api(`hours?restaurant_id=eq.${t.id}&select=day_of_week,open_time,close_time,is_closed`)) || [];
+  DAYS.forEach((d) => {
+    const r = rows.find((x) => x.day_of_week === d);
+    const on = !!(r && !r.is_closed && r.open_time);
+    const el = (k) => document.getElementById(`h-${d}-${k}`);
+    if (!el('on')) return;
+    el('on').checked = on;
+    el('o').value = on ? String(r.open_time).slice(0, 5) : '';
+    el('c').value = on ? String(r.close_time || '').slice(0, 5) : '';
+  });
+}
+function copyWeekdays() {
+  const g = (d, k) => document.getElementById(`h-${d}-${k}`);
+  ['Tuesday', 'Wednesday', 'Thursday', 'Friday'].forEach((d) => {
+    g(d, 'on').checked = g('Monday', 'on').checked; g(d, 'o').value = g('Monday', 'o').value; g(d, 'c').value = g('Monday', 'c').value;
+  });
+}
+async function saveDetails(showToast) {
+  const t = trucks.find((x) => x.id === selected);
+  const rows = [];
+  for (const d of DAYS) {
+    const on = document.getElementById(`h-${d}-on`).checked;
+    const o = document.getElementById(`h-${d}-o`).value, c = document.getElementById(`h-${d}-c`).value;
+    if (on && (!o || !c)) { toast(`Add open and close times for ${d}, or uncheck it`); return false; }
+    rows.push({ restaurant_id: t.id, day_of_week: d, open_time: on ? o : null, close_time: on ? c : null, is_closed: !on });
+  }
+  const addr = document.getElementById('d-addr').value.trim();
+  const patch = { hours_source: 'phone', last_confirmed_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+  let moved = false;
+  if (addr && addr !== (t.address || '')) {
+    patch.address = addr;
+    try {
+      const g = await fetch('/api/geocode?address=' + encodeURIComponent(/,\s*(ca|california)\b/i.test(addr) ? addr : addr + ', CA'), { headers: { Authorization: 'Bearer ' + (sessionStorage.getItem('559eats-admin-token') || '') } }).then((r) => r.json());
+      const loc = g.results && g.results[0] && g.results[0].geometry.location;
+      if (loc && loc.lat > 35.7 && loc.lat < 37.6 && loc.lng > -121 && loc.lng < -118.7) { patch.latitude = loc.lat; patch.longitude = loc.lng; patch.address = g.results[0].formatted_address.replace(/, USA$/, ''); moved = true; }
+    } catch (e) { /* keep the typed address, pin stays where it was */ }
+  }
+  try {
+    await Admin.api(`restaurants?id=eq.${t.id}`, 'PATCH', patch);
+    await Admin.api(`hours?restaurant_id=eq.${t.id}`, 'DELETE');
+    const res = await Admin.fetch('hours', { method: 'POST', body: JSON.stringify(rows) });
+    if (!res.ok) throw new Error('Hours did not save: ' + (await res.text()).slice(0, 100));
+    await save('note', null, 'Updated hours' + (patch.address ? ' and spot (' + patch.address + ')' : '') + ' from the call');
+    if (patch.address) t.address = patch.address;
+    if (showToast) toast(patch.address && !moved ? 'Saved. Could not find that spot on the map, so the pin did not move.' : 'Saved to their listing');
+    await load();
+    return true;
+  } catch (e) { toast(e.message); return false; }
+}
+async function saveAndConfirm() {
+  const phone = digits(document.getElementById('c-phone').value);
+  if (phone.length !== 10) return toast('Enter their 10-digit cell in "Text the link to" first');
+  if (!(await saveDetails(false))) return;
+  const auth = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sessionStorage.getItem('559eats-admin-token') || '') };
+  try {
+    const r = await fetch('/api/claim-link', { method: 'POST', headers: auth, body: JSON.stringify({ a: 'confirm', restaurant_id: selected, phone, consent: true, lang: document.getElementById('c-lang').value }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Text not sent');
+    await save('link_sent', new Date(Date.now() + 3 * DAY), 'Texted hours & spot to confirm, with claim link, to ' + fmtPhone(phone));
+    toast('📱 Sent. If they text back a change, their page updates on its own.');
+    await load();
+  } catch (e) { toast(e.message); }
 }
 
 async function renderHistory(t) {
