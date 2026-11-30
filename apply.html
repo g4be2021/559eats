@@ -67,6 +67,20 @@
   .success-box h4 { font-size:1.2rem; font-weight:700; color:#166534; margin-bottom:8px; }
   .success-box p { font-size:.9rem; color:#166534; }
   @media(max-width:768px){ .apply-wrap{grid-template-columns:1fr} .form-row{grid-template-columns:1fr} }
+  .why h2 { font-family:'Playfair Display',serif; font-size:1.75rem; font-weight:700; color:var(--text); margin-bottom:14px; }
+  .why p { color:var(--muted); font-size:1.02rem; line-height:1.7; margin-bottom:32px; }
+  .why a, .text-card a { color:var(--orange-dark); }
+  .text-card { text-align:center; padding:32px 28px; border:2px solid var(--orange); border-radius:20px; background:var(--orange-light); }
+  .text-card .tag { display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--orange-dark); margin-bottom:8px; }
+  .text-card h3 { font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:700; margin-bottom:10px; color:var(--text); }
+  .text-card .big { font-size:1.25rem; font-weight:700; color:var(--text); margin-bottom:16px; }
+  .text-card .big a { color:var(--orange-dark); text-decoration:none; }
+  .btn-text { display:inline-block; background:var(--orange); color:#fff !important; text-decoration:none; padding:14px 32px; border-radius:999px; font-weight:700; font-size:1.05rem; margin-bottom:16px; }
+  .btn-text:hover { background:var(--orange-dark); }
+  .text-card .es { font-weight:600; color:var(--text); margin-bottom:10px; }
+  .text-card .fine { font-size:.78rem; color:var(--muted); max-width:520px; margin:0 auto; }
+  .or { display:flex; align-items:center; gap:14px; margin:36px 0; color:var(--muted); font-size:.9rem; font-weight:600; }
+  .or::before, .or::after { content:""; flex:1; height:1px; background:var(--border); }
 </style><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
 <link rel="preload" href="/fonts/MatchaBoom.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/brand.css">
 </head>
@@ -76,25 +90,25 @@
 <div class="page-hero">
   <span class="eyebrow">Free listing</span>
   <h1>Get your spot on the map</h1>
-  <p>Put your food truck on the 559eats map so Fresno and Central Valley locals can find you. It&rsquo;s free.</p>
+  <p>Put your food truck on the 559eats map so Fresno and Central Valley locals can find you. It&rsquo;s free, and signing up takes about 2 minutes.</p>
 </div>
-<div class="container">
-  <div class="apply-wrap">
-    <div class="apply-sidebar">
-      <h2>Why list on 559eats?</h2>
-      <p>559eats is a local map of Fresno and Central Valley food trucks. Your listing shows people what you serve, when you&rsquo;re open, and where to find you.</p>
-      <div class="perk"><div class="perk-icon">&#127381;</div><div><strong>Free forever</strong><span>Listing is free and we take no cut of your window sales. We charge 15% on catering jobs we book for you and you accept. Optional map glow from $1 a month. <a href="/pricing" style="color:var(--orange)">See pricing</a></span></div></div>
-      <div class="perk"><div class="perk-icon">&#128247;</div><div><strong>Photo-first profile</strong><span>Showcase your food with a full photo gallery customers can browse.</span></div></div>
-      <div class="perk"><div class="perk-icon">&#128205;</div><div><strong>Map &amp; search visibility</strong><span>Show up when locals search by neighborhood, cuisine, or category.</span></div></div>
-      <div class="perk"><div class="perk-icon">&#128241;</div><div><strong>SMS onboarding</strong><span>We&rsquo;ll text you to gather your info &mdash; no paperwork required.</span></div></div>
-      <div class="perk"><div class="perk-icon">&#127860;</div><div><strong>Catering leads</strong><span>Get discovered by event planners and corporate clients looking to book.</span></div></div>
-      <div style="margin-top:28px;padding:20px;border:2px solid var(--orange);border-radius:var(--card-radius);background:var(--orange-light)">
-        <strong style="display:block;font-size:1.05rem;margin-bottom:6px">Food truck owner? Text us instead.</strong>
-        <span style="display:block;font-size:1.1rem;font-weight:700;color:var(--orange-dark);margin-bottom:8px">Text JOIN to <a href="sms:+17579703964?&body=JOIN" style="color:inherit">(757) 970-3964</a></span>
-        <span style="display:block;font-size:.95rem;font-weight:600;color:var(--text);margin-bottom:8px">¿Habla español? Mande JOIN y conteste en español. Le atendemos en español.</span>
-        <span style="display:block;font-size:.8rem;color:var(--muted)">Our assistant will ask a few quick questions to list your truck for free. Message frequency varies. Msg and data rates may apply. Reply HELP for help, STOP to opt out. See our <a href="/sms-terms" style="color:var(--orange-dark)">SMS Terms and Privacy Policy</a>.</span>
-      </div>
-    </div>
+<div class="container" style="max-width:760px">
+  <div class="why">
+    <h2>Why join 559eats?</h2>
+    <p>559eats is a free map made just for food trucks in Fresno, Clovis and the Central Valley. Locals use it to see who&rsquo;s open near them, what they serve and where they&rsquo;re parked, without digging through restaurant listings. Your listing is free with no contract, and we never take a cut of your window sales. Once you&rsquo;re on, you can change your hours or today&rsquo;s spot just by texting us, and the map updates right away. You can also get catering requests from people planning events (we charge 15% only on jobs you accept, <a href="/pricing">see pricing</a>). We&rsquo;re a local team from Clovis building a growing network of 60+ food trucks.</p>
+  </div>
+
+  <div class="text-card">
+    <span class="tag">Easiest way</span>
+    <h3>Sign up by text</h3>
+    <p class="big">Text JOIN to <a href="sms:+17579703964?&body=JOIN">(757) 970-3964</a></p>
+    <a class="btn-text" href="sms:+17579703964?&body=JOIN">&#128241; Text JOIN now</a>
+    <p class="es">¿Habla español? Mande JOIN y conteste en español. Le atendemos en español.</p>
+    <p class="fine">Our assistant will ask a few quick questions to list your truck for free. Message frequency varies. Msg and data rates may apply. Reply HELP for help, STOP to opt out. See our <a href="/sms-terms">SMS Terms and Privacy Policy</a>.</p>
+  </div>
+
+  <div class="or"><span>or fill out the form</span></div>
+
     <div class="form-card">
       <h3>Tell us about your spot</h3>
       <div id="applyForm">
@@ -125,7 +139,6 @@
         <p>We&rsquo;ll be in touch via text within 1&ndash;2 business days to get your listing live.</p>
       </div>
     </div>
-  </div>
 </div>
 <footer>
   <div class="footer-links">
