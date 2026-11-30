@@ -1032,7 +1032,7 @@
   function claimMessage() {
     const v = (window.truckViews || {})[document.getElementById('edit-id').value];
     const seen = v && (v.p + v.m) > 1 ? ` ${v.p + v.m} people looked at it on 559eats this week.` : '';
-    return `Hi, this is Gabe with 559eats, the food truck map for Fresno and Clovis. ${claimInfo.name} is already on the map for free.${seen} Tap this link to claim it so you can post your hours, where you're parked today, your menu and photos. It takes about 30 seconds: ${claimInfo.url}`;
+    return `Hi, this is Gabriel with 559eats, the food truck map for Fresno and Clovis. ${claimInfo.name} is already on the map for free.${seen} Tap this link to claim it so you can post your hours, where you're parked today, your menu and photos. It takes about 30 seconds: ${claimInfo.url}`;
   }
   async function copyClaim(kind) {
     if (!claimInfo) return;
@@ -1057,7 +1057,7 @@
     if (!claimInfo) return;
     const to = document.getElementById('claim-email').value.trim();
     const subject = `Claim ${claimInfo.name} on 559eats (free)`;
-    const body = `Hi,\n\nThis is Gabe with 559eats, the food truck map for Fresno, Clovis and the Central Valley. ${claimInfo.name} is already listed on the map for free.\n\nClaim your listing here (about 30 seconds, sign in with Google or your email):\n${claimInfo.url}\n\nOnce it's yours you can post your hours, tap "I'm here now" to show where you're parked, add your menu and photos, and get catering requests from local events. Listing stays free.\n\nThanks,\nGabe\n559eats.com\n(757) 970-3964`;
+    const body = `Hi,\n\nThis is Gabriel with 559eats, the food truck map for Fresno, Clovis and the Central Valley. ${claimInfo.name} is already listed on the map for free.\n\nClaim your listing here (about 30 seconds, sign in with Google or your email):\n${claimInfo.url}\n\nOnce it's yours you can post your hours, tap "I'm here now" to show where you're parked, add your menu and photos, and get catering requests from local events. Listing stays free.\n\nThanks,\nGabriel\n559eats.com\n(757) 970-3964`;
     const url = 'https://mail.google.com/mail/?authuser=gabe@559eats.com&view=cm&fs=1' + (to ? '&to=' + encodeURIComponent(to) : '') + '&su=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     window.open(url, '_blank');
   }
