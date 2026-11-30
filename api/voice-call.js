@@ -27,11 +27,12 @@ module.exports = async (req, res) => {
   const d = a.custom_analysis_data || {};
   const from = toE164(c.from_number);
   const isVendor = d.caller_type === 'truck_owner' || !!d.truck_name;
+  const hours = d.hours || d.hours_update;
   const summary = clip(a.call_summary, 600);
   const info = {
     call_id: c.call_id, at: new Date().toISOString(), caller_type: clip(d.caller_type, 40),
     truck_name: clip(d.truck_name, 120), owner_name: clip(d.owner_name, 120), food_type: clip(d.food_type, 120),
-    usual_location: clip(d.usual_location, 300), hours: clip(d.hours, 300), callback_ok: d.callback_ok === true,
+    usual_location: clip(d.usual_location, 300), hours: clip(hours, 300), callback_ok: d.callback_ok === true,
     summary, transcript: clip(c.transcript, 6000),
   };
 
