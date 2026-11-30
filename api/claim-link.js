@@ -134,16 +134,18 @@ module.exports = async (req, res) => {
       const [truck] = (await db(`restaurants?id=eq.${id}&select=id,name`)) || [];
       if (!truck) return res.status(404).json({ error: 'Truck not found.' });
       // English always comes first; picking Español adds the Spanish version below it
-      const link = `${url}${b.lang === 'es' ? '&lang=es' : ''}`;
+      const esLang = b.lang === 'es' || b.lang === 'es_only';
+      const link = `${url}${esLang ? '&lang=es' : ''}`;
       const en = `559eats: Hi, it's Gabe! Here's your link to claim ${truck.name} on the map (free): ${link}\n\nNo time for that? Just text this number your hours or where you're parked today and we'll update the map for you. Questions? Call me at 559-666-4402. Reply STOP to opt out.`;
       const esText = `En español: ¡Hola, soy Gabe! Con el link de arriba puede reclamar ${truck.name} en el mapa (gratis). ¿No tiene tiempo? Solo mándenos un mensaje a este número con su horario o dónde está estacionado hoy y nosotros actualizamos el mapa. ¿Preguntas? 559-666-4402.`;
       const paText = `Punjabi vich: Sat Sri Akal ji, main Gabe haan! Upar wale link naal tusi ${truck.name} nu map te claim kar sakde ho (free). Time nahi? Bas is number te apne hours ya ajj kithe khade ho bhej deyo, asi map update kar deyange. Koi sawaal? 559-666-4402.`;
-      const msg = b.lang === 'es' ? `${en}\n\n${esText}` : b.lang === 'pa' ? `${en}\n\n${paText}` : `${en} ¿Prefiere español? Responda en español y le atendemos.`;
+      const esOnly = `559eats: ¡Hola, soy Gabe! Aquí está su link para reclamar ${truck.name} en el mapa (gratis): ${link}\n\n¿No tiene tiempo? Solo mándenos un mensaje a este número con su horario o dónde está estacionado hoy y nosotros actualizamos el mapa. ¿Preguntas? Llámeme al 559-666-4402. Responda STOP para cancelar.`;
+      const msg = b.lang === 'es_only' ? esOnly : b.lang === 'es' ? `${en}\n\n${esText}` : b.lang === 'pa' ? `${en}\n\n${paText}` : `${en} ¿Prefiere español? Responda en español y le atendemos.`;
       const r = await sendSms(digits, msg);
       await db('sms_log', 'POST', [{ restaurant_id: id, direction: 'outbound', message: msg, phone: digits, status: r.ok ? 'sent' : 'failed', kind: 'claim_link_requested', provider_id: r.id, error: r.ok ? null : r.error }]).catch(() => {});
       if (!r.ok) return res.status(502).json({ error: `Text not sent: ${r.error}. Try again, or use Copy text instead.` });
       // Link this number to the truck so replies are treated as updates from that truck (hours, today's spot)
-      await linkProspect(digits, id, truck.name, b.lang === 'es', msg, ['en', 'es', 'pa'].includes(b.lang) ? b.lang : 'en');
+      await linkProspect(digits, id, truck.name, esLang, msg, esLang ? 'es' : b.lang === 'pa' ? 'pa' : 'en');
       return res.json({ ok: true });
     }
 
@@ -164,7 +166,7 @@ module.exports = async (req, res) => {
       const [truck] = (await db(`restaurants?id=eq.${id}&select=id,name,address`)) || [];
       if (!truck) return res.status(404).json({ error: 'Truck not found.' });
       const hours = (await db(`hours?restaurant_id=eq.${id}&select=day_of_week,open_time,close_time,is_closed`)) || [];
-      const es = b.lang === 'es';
+      const es = b.lang === 'es' || b.lang === 'es_only';
       const hrs = summarizeHours(hours, es);
       const t = sign({ k: 'claim', r: truck.id, n: crypto.randomBytes(4).toString('hex'), exp: Date.now() + DAYS * 864e5 });
       const url = `${SITE}/claim?t=${t}${es ? '&lang=es' : ''}`;
@@ -175,11 +177,12 @@ module.exports = async (req, res) => {
       const en = `559eats: Hi, it's Gabe! Thanks for talking with me. Here's what we have for ${truck.name}:\nHours: ${hrsEn}\nSpot: ${spotEn}\n\nIs that right? Reply YES, or text any changes and we'll fix it. You can also claim your page here: ${url}\nQuestions? 559-666-4402. Reply STOP to opt out.`;
       const esText = `En español: Esto es lo que tenemos de ${truck.name}:\nHorario: ${hrs}\nUbicación: ${spot}\n¿Está bien? Conteste SÍ, o mándenos cualquier cambio y lo arreglamos. Puede reclamar su página con el link de arriba.`;
       const paText = `Punjabi vich: Saade kol ${truck.name} di eh jaankari hai:\nHours: ${hrsEn}\nJagah: ${spotEn}\nKi eh theek hai? HAAN likh ke bhejo, ya jo badalna hai oh bhej deyo, asi theek kar deyange. Upar wale link naal tusi apna page claim kar sakde ho.`;
-      const msg = es ? `${en}\n\n${esText}` : b.lang === 'pa' ? `${en}\n\n${paText}` : `${en} ¿Prefiere español? Responda en español y le atendemos.`;
+      const esOnly = `559eats: ¡Hola, soy Gabe! Gracias por hablar conmigo. Esto es lo que tenemos de ${truck.name}:\nHorario: ${hrs}\nUbicación: ${spot}\n\n¿Está bien? Conteste SÍ, o mándenos cualquier cambio y lo arreglamos. También puede reclamar su página aquí: ${url}\n¿Preguntas? 559-666-4402. Responda STOP para cancelar.`;
+      const msg = b.lang === 'es_only' ? esOnly : es ? `${en}\n\n${esText}` : b.lang === 'pa' ? `${en}\n\n${paText}` : `${en} ¿Prefiere español? Responda en español y le atendemos.`;
       const r = await sendSms(digits, msg);
       await db('sms_log', 'POST', [{ restaurant_id: id, direction: 'outbound', message: msg, phone: digits, status: r.ok ? 'sent' : 'failed', kind: 'confirm_details', provider_id: r.id, error: r.ok ? null : r.error }]).catch(() => {});
       if (!r.ok) return res.status(502).json({ error: `Text not sent: ${r.error}. Try again, or use Copy text instead.` });
-      await linkProspect(digits, id, truck.name, es, msg, ['en', 'es', 'pa'].includes(b.lang) ? b.lang : 'en');
+      await linkProspect(digits, id, truck.name, es, msg, es ? 'es' : b.lang === 'pa' ? 'pa' : 'en');
       return res.json({ ok: true, message: msg });
     }
 
