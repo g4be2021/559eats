@@ -139,7 +139,25 @@ async function truckPage(req, res) {
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 <script>window.TRUCK_ID=${JSON.stringify(d.id)};</script>`;
 
+  // Put the real content in the HTML too, so search engines see the truck's details
+  // without running JavaScript (the page script fills the same spots again on load).
+  const t12 = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); if (!m) return ''; let h = +m[1]; const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + (m[2] !== '00' ? ':' + m[2] : '') + ap; };
+  const byDay = {}; (hours || []).forEach((h) => { byDay[String(h.day_of_week).toLowerCase()] = h; });
+  const hoursHtml = (hours && hours.length)
+    ? DAYS.map((day) => { const h = byDay[day.toLowerCase()]; const v = !h ? 'Not posted' : h.is_closed ? 'Closed' : `${t12(h.open_time)} – ${t12(h.close_time)}`; return `<div class="hours-row"><span>${day}</span><span>${esc(v)}</span></div>`; }).join('')
+    : '<span class="muted">Hours not posted yet. Owners can text or sign in to add them.</span>';
+  const menu = Array.isArray(d.menu) ? d.menu.filter((m) => m && m.name) : [];
+  const menuHtml = menu.map((m) => `<div class="menu-item"><div><div class="menu-name">${esc(m.name)}</div>${m.desc ? `<div class="menu-desc">${esc(m.desc)}</div>` : ''}</div><div class="menu-price">${esc(m.price || '')}</div></div>`).join('');
+  const aboutHtml = `${d.description ? esc(d.description) + '<br><br>' : ''}${esc(d.name)} is a ${esc(food.toLowerCase())} food truck in ${esc(area)}, CA.${d.address ? ` Usual spot: ${esc(d.address)}.` : ''}${d.phone ? ` Phone: ${esc(d.phone)}.` : ''}`;
+  const near = await get(`restaurants?select=id,name,cuisine_type,neighborhood&is_active=eq.true&status=eq.approved&id=neq.${d.id}&order=updated_at.desc&limit=8`);
+  const nearHtml = near.map((n) => `<a href="/truck/${n.id}">${esc(n.name)}</a>${n.cuisine_type ? ` <span class="muted">· ${esc(n.cuisine_type)}</span>` : ''}`).join('<br>');
+
   const html = tpl
+    .replace('<h1 id="rName">Loading&hellip;</h1>', `<h1 id="rName">${esc(d.name)}</h1>`)
+    .replace('<div class="muted" id="rDesc">Loading&hellip;</div>', `<div class="muted" id="rDesc">${aboutHtml}</div>`)
+    .replace('<div id="hours"><span class="muted">Loading&hellip;</span></div>', `<div id="hours">${hoursHtml}</div>`)
+    .replace('<div class="sec" id="menuSec" style="display:none"><h2>Menu</h2><div id="menu"></div></div>', menuHtml ? `<div class="sec" id="menuSec"><h2>Menu</h2><div id="menu">${menuHtml}</div></div>` : '<div class="sec" id="menuSec" style="display:none"><h2>Menu</h2><div id="menu"></div></div>')
+    .replace('<div class="nearby" id="nearby"></div>', `<div class="nearby" id="nearby">${nearHtml}</div>`)
     .replace(/<title[^>]*>[\s\S]*?<\/title>/, '')
     .replace(/<meta name="description"[^>]*>/, '')
     .replace('</head>', `${head}\n</head>`);
