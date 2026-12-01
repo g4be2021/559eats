@@ -175,7 +175,7 @@ const segVal = (id) => ($(id).querySelector('button.on') || {}).dataset?.v;
 
 async function load() {
   const [t, p, a, o, h] = await Promise.all([
-    Admin.api('restaurants?select=id,name,cuisine_type,neighborhood,address,phone,status,is_active,accepts,created_at,is_stale,admin_notes,home_based&order=name.asc&limit=3000'),
+    Admin.api('restaurants?select=id,name,cuisine_type,neighborhood,address,latitude,longitude,phone,status,is_active,accepts,created_at,is_stale,admin_notes,home_based&order=name.asc&limit=3000'),
     Admin.api('prospects?select=id,name,phone,status,source,language,uses_spanish,restaurant_id,collected_data,address,created_at,ai_reason&order=created_at.desc&limit=3000'),
     Admin.api('crm_activity?select=*&order=at.desc&limit=5000'),
     Admin.api('owners?select=restaurant_id&limit=5000'),
@@ -339,6 +339,7 @@ async function toggleHome(id, on) {
   if (on && !confirm('Hide this address from the site? It will be saved in the notes only. The pin shows only when they go live.')) return;
   const me = (Admin.info() || {}).name || 'admin', now = new Date().toISOString();
   const patch = on ? { home_based: true, admin_notes: [...(t.admin_notes || []), { by: me, at: now, note: `Sells from home. Hidden address: ${t.address || 'unknown'}` }] } : { home_based: false };
+  if (on && t.latitude && t.longitude) await Admin.api('private_locations?on_conflict=restaurant_id', 'POST', [{ restaurant_id: id, address: t.address || null, latitude: t.latitude, longitude: t.longitude, pickup_note: t.neighborhood || null }]);
   await Admin.api(`restaurants?id=eq.${id}`, 'PATCH', patch);
   toast(on ? '🏠 Address hidden' : 'Home mode off. Set their usual spot with Edit hours & spot.'); await load();
 }
@@ -426,6 +427,7 @@ async function saveMet() {
       admin_notes: [{ by: me, at: now, note: noteTxt }],
     }])) || [];
     if (!rest || !rest.id) throw new Error('Could not create the listing');
+    if (home) await Admin.api('private_locations', 'POST', [{ restaurant_id: rest.id, address: g.formatted, latitude: g.lat, longitude: g.lng, pickup_note: g.nb || null }]);
     if (days.length) await Admin.api('hours', 'POST', DAYS.map((d) => ({ restaurant_id: rest.id, day_of_week: d, open_time: days.includes(d) ? open : null, close_time: days.includes(d) ? close : null, is_closed: !days.includes(d) })));
     await Admin.api('crm_activity', 'POST', [{ restaurant_id: rest.id, outcome: 'met', note: noteTxt, by: me }]);
     if (ok) {

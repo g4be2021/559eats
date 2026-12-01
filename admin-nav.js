@@ -14,6 +14,7 @@
     ['🍽️', 'Catering', '/admin#catering'],
     ['📅', 'Reservations', '/admin#bookings'],
     ['🎪', 'Events', '/admin#events'],
+    ['👀', 'Vendor demo', '/dashboard?demo=1'],
     ['➕', 'Add listings', '/add-restaurants.html'],
     ['🔎', 'Find on Google', '/google-trucks.html'],
     ['📈', 'Analytics', '/analytics.html'],
