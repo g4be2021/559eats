@@ -80,7 +80,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const URLS = { map: `/?demo=1&embed=1&truck=${ID}`, page: `/restaurant?id=${ID}&demo=1&embed=1`, panel: '/dashboard?demo=1&embed=1' };
 const HINTS = {
   page: 'This is your page when a customer taps your pin: hours, where you are, directions, menu and photos.',
-  panel: 'This is what you use. Tap "I\'m here now" or change your hours, then look at the map: it updates right away.',
+  panel: 'This is what you use. Tap "I\'m open now" or post a special, then look at the map: it updates right away.',
 };
 const mapf = document.getElementById('mapf'), phonef = document.getElementById('phonef');
 let view = 'page';
