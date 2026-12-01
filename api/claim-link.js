@@ -130,8 +130,8 @@ module.exports = async (req, res) => {
       const name = (truck && truck.name) || 'your business';
       const es = b.lang ? (b.lang === 'es' || b.lang === 'es_only') : (pr.uses_spanish || pr.language === 'es');
       const msg = es
-        ? `559eats: ¡Hola! Para que sus clientes siempre lo encuentren, ¿qué días se pone en cada lugar y en qué horario? Por ejemplo: "Lunes y martes en Cedar y Jensen de 3 a 10:30". Con eso actualizamos el mapa de ${name}. Responda STOP para cancelar.`
-        : `559eats: Hi! So customers can always find you, which days are you at each spot, and what hours? For example: "Mon and Tue at Cedar & Jensen, 3 to 10:30". We'll update ${name}'s map pin from that. Reply STOP to opt out.`;
+        ? `559eats: ¡Hola! Para que sus clientes siempre lo encuentren, ¿qué días se pone en cada lugar y en qué horario? Por ejemplo: "Lunes y martes en Cedar y Jensen de 3 a 10:30". Con eso actualizamos el mapa de ${name}. También puede llamar a este número y se lo actualizamos. Responda STOP para cancelar.`
+        : `559eats: Hi! So customers can always find you, which days are you at each spot, and what hours? For example: "Mon and Tue at Cedar & Jensen, 3 to 10:30". We'll update ${name}'s map pin from that. You can also call this number to update it. Reply STOP to opt out.`;
       const r = await sendSms(pr.phone.replace(/^\+1/, ''), msg);
       await db('sms_log', 'POST', [{ restaurant_id: id, prospect_id: pr.id, direction: 'outbound', message: msg, phone: pr.phone, status: r.ok ? 'sent' : 'failed', kind: 'ask_schedule', provider_id: r.id, error: r.ok ? null : r.error }]).catch(() => {});
       if (!r.ok) return res.status(502).json({ error: `Text not sent: ${r.error}` });
@@ -162,10 +162,10 @@ module.exports = async (req, res) => {
       // English always comes first; picking Español adds the Spanish version below it
       const esLang = b.lang === 'es' || b.lang === 'es_only';
       const link = `${url}${esLang ? '&lang=es' : ''}`;
-      const en = `559eats: Hi, it's Gabriel! Here's your link to claim ${truck.name} on the map (free): ${link}\n\nNo time for that? Just text this number your hours or where you're parked today and we'll update the map for you. Questions? Call me at 559-666-4402. Reply STOP to opt out.`;
-      const esText = `En español: ¡Hola, soy Gabriel! Con el link de arriba puede reclamar ${truck.name} en el mapa (gratis). ¿No tiene tiempo? Solo mándenos un mensaje a este número con su horario o dónde está estacionado hoy y nosotros actualizamos el mapa. ¿Preguntas? 559-666-4402.`;
-      const paText = `Punjabi vich: Sat Sri Akal ji, main Gabriel haan! Upar wale link naal tusi ${truck.name} nu map te claim kar sakde ho (free). Time nahi? Bas is number te apne hours ya ajj kithe khade ho bhej deyo, asi map update kar deyange. Koi sawaal? 559-666-4402.`;
-      const esOnly = `559eats: ¡Hola, soy Gabriel! Aquí está su link para reclamar ${truck.name} en el mapa (gratis): ${link}\n\n¿No tiene tiempo? Solo mándenos un mensaje a este número con su horario o dónde está estacionado hoy y nosotros actualizamos el mapa. ¿Preguntas? Llámeme al 559-666-4402. Responda STOP para cancelar.`;
+      const en = `559eats: Hi, it's Gabriel! Here's your link to claim ${truck.name} on the map (free): ${link}\n\nNo time for that? Just text or call this number with your hours or where you're parked and we'll update the map for you. Questions? Call me at 559-666-4402. Reply STOP to opt out.`;
+      const esText = `En español: ¡Hola, soy Gabriel! Con el link de arriba puede reclamar ${truck.name} en el mapa (gratis). ¿No tiene tiempo? Solo mándenos un mensaje o llame a este número con su horario o dónde está estacionado y nosotros actualizamos el mapa. ¿Preguntas? 559-666-4402.`;
+      const paText = `Punjabi vich: Sat Sri Akal ji, main Gabriel haan! Upar wale link naal tusi ${truck.name} nu map te claim kar sakde ho (free). Time nahi? Bas is number te message ya call karke apne hours ya jagah dass deyo, asi map update kar deyange. Koi sawaal? 559-666-4402.`;
+      const esOnly = `559eats: ¡Hola, soy Gabriel! Aquí está su link para reclamar ${truck.name} en el mapa (gratis): ${link}\n\n¿No tiene tiempo? Solo mándenos un mensaje o llame a este número con su horario o dónde está estacionado y nosotros actualizamos el mapa. ¿Preguntas? Llámeme al 559-666-4402. Responda STOP para cancelar.`;
       const msg = b.lang === 'es_only' ? esOnly : b.lang === 'es' ? `${en}\n\n${esText}` : b.lang === 'pa' ? `${en}\n\n${paText}` : `${en} ¿Prefiere español? Responda en español y le atendemos.`;
       const r = await sendSms(digits, msg);
       await db('sms_log', 'POST', [{ restaurant_id: id, direction: 'outbound', message: msg, phone: digits, status: r.ok ? 'sent' : 'failed', kind: 'claim_link_requested', provider_id: r.id, error: r.ok ? null : r.error }]).catch(() => {});
@@ -200,10 +200,10 @@ module.exports = async (req, res) => {
       // English always comes first; picking Español adds the Spanish version below it
       const hrsEn = summarizeHours(hours, false);
       const spotEn = truck.address || 'no spot yet';
-      const en = `559eats: Hi, it's Gabriel! Thanks for talking with me. Here's what we have for ${truck.name}:\nHours: ${hrsEn}\nSpot: ${spotEn}\n\nIs that right? Reply YES, or text any changes and we'll fix it. You can also claim your page here: ${url}\nQuestions? 559-666-4402. Reply STOP to opt out.`;
-      const esText = `En español: Esto es lo que tenemos de ${truck.name}:\nHorario: ${hrs}\nUbicación: ${spot}\n¿Está bien? Conteste SÍ, o mándenos cualquier cambio y lo arreglamos. Puede reclamar su página con el link de arriba.`;
-      const paText = `Punjabi vich: Saade kol ${truck.name} di eh jaankari hai:\nHours: ${hrsEn}\nJagah: ${spotEn}\nKi eh theek hai? HAAN likh ke bhejo, ya jo badalna hai oh bhej deyo, asi theek kar deyange. Upar wale link naal tusi apna page claim kar sakde ho.`;
-      const esOnly = `559eats: ¡Hola, soy Gabriel! Gracias por hablar conmigo. Esto es lo que tenemos de ${truck.name}:\nHorario: ${hrs}\nUbicación: ${spot}\n\n¿Está bien? Conteste SÍ, o mándenos cualquier cambio y lo arreglamos. También puede reclamar su página aquí: ${url}\n¿Preguntas? 559-666-4402. Responda STOP para cancelar.`;
+      const en = `559eats: Hi, it's Gabriel! Thanks for talking with me. Here's what we have for ${truck.name}:\nHours: ${hrsEn}\nSpot: ${spotEn}\n\nIs that right? Reply YES, or text or call this number with any changes and we'll fix it. You can also claim your page here: ${url}\nQuestions? 559-666-4402. Reply STOP to opt out.`;
+      const esText = `En español: Esto es lo que tenemos de ${truck.name}:\nHorario: ${hrs}\nUbicación: ${spot}\n¿Está bien? Conteste SÍ, o mándenos un mensaje o llame con cualquier cambio y lo arreglamos. Puede reclamar su página con el link de arriba.`;
+      const paText = `Punjabi vich: Saade kol ${truck.name} di eh jaankari hai:\nHours: ${hrsEn}\nJagah: ${spotEn}\nKi eh theek hai? HAAN likh ke bhejo, ya jo badalna hai oh message ya call karke dass deyo, asi theek kar deyange. Upar wale link naal tusi apna page claim kar sakde ho.`;
+      const esOnly = `559eats: ¡Hola, soy Gabriel! Gracias por hablar conmigo. Esto es lo que tenemos de ${truck.name}:\nHorario: ${hrs}\nUbicación: ${spot}\n\n¿Está bien? Conteste SÍ, o mándenos un mensaje o llame con cualquier cambio y lo arreglamos. También puede reclamar su página aquí: ${url}\n¿Preguntas? 559-666-4402. Responda STOP para cancelar.`;
       const msg = b.lang === 'es_only' ? esOnly : es ? `${en}\n\n${esText}` : b.lang === 'pa' ? `${en}\n\n${paText}` : `${en} ¿Prefiere español? Responda en español y le atendemos.`;
       const r = await sendSms(digits, msg);
       await db('sms_log', 'POST', [{ restaurant_id: id, direction: 'outbound', message: msg, phone: digits, status: r.ok ? 'sent' : 'failed', kind: 'confirm_details', provider_id: r.id, error: r.ok ? null : r.error }]).catch(() => {});

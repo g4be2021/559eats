@@ -430,6 +430,7 @@
 "Thanks! Your rating is up.": "¡Gracias! Su calificación ya está publicada.",
 "on your pin on the map in the last 7 days.": "en su pin del mapa en los últimos 7 días.",
 "👆 Your truck is on the map. Post your hours and today's spot so people find you open.": "👆 Su truck ya está en el mapa. Ponga su horario y su lugar de hoy para que la gente lo encuentre abierto.",
+"something like \"here at Blackstone & Shields till 8\" or \"closed today\" and we'll update it for you. You can also call that number from your truck's phone to change your regular hours or spots.": "algo como \"aquí en Blackstone y Shields hasta las 8\" o \"cerrado hoy\" y nosotros lo actualizamos. También puede llamar a ese número desde el teléfono de su truck para cambiar su horario o sus lugares.",
 // Added Dec 2026: map, truck page, legal pages, vendor panel
 "559eats · Fresno & Central Valley Food Truck Map": "559eats · Mapa de food trucks en Fresno y el Valle Central",
 "Day map": "Mapa de día",
