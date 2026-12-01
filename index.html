@@ -390,9 +390,18 @@
     function renderMarkers(list) {
       pinIdx = 0;
       cluster.clearLayers(); premiumLayer.clearLayers(); markers = {};
+      // Trucks parked at the same spot get spread in a small ring so their pins don't sit on top of each other
+      const key = (p) => (Math.round(p[0] / 0.00025) + ':' + Math.round(p[1] / 0.0003));
+      const total = {}, seen = {};
+      list.forEach((t) => { if (t._pos) total[key(t._pos)] = (total[key(t._pos)] || 0) + 1; });
+      const spread = (p) => {
+        const k = key(p), n = total[k] || 1; if (n < 2) return p;
+        const i = seen[k] = (seen[k] || 0) + 1, a = (2 * Math.PI * (i - 1)) / n, r = 0.00022 + 0.00004 * n;
+        return [p[0] + r * Math.sin(a), p[1] + (r * Math.cos(a)) / Math.cos((p[0] * Math.PI) / 180)];
+      };
       list.forEach((t) => {
         if (!t._pos) return;
-        const m = L.marker(t._pos, { zIndexOffset: t._tier * 300 + (t._live ? 200 : t._status.state === 'open' ? 100 : 0), icon: L.divIcon({ className: '', html: pinHtml(t), iconSize: t._tier === 3 ? [52, 52] : t._tier === 2 ? [44, 44] : [40, 40], iconAnchor: t._tier === 3 ? [26, 26] : t._tier === 2 ? [22, 22] : [20, 20], popupAnchor: [0, -18] }), riseOnHover: true, title: t.name });
+        const m = L.marker(spread(t._pos), { zIndexOffset: t._tier * 300 + (t._live ? 200 : t._status.state === 'open' ? 100 : 0), icon: L.divIcon({ className: '', html: pinHtml(t), iconSize: t._tier === 3 ? [52, 52] : t._tier === 2 ? [44, 44] : [40, 40], iconAnchor: t._tier === 3 ? [26, 26] : t._tier === 2 ? [22, 22] : [20, 20], popupAnchor: [0, -18] }), riseOnHover: true, title: t.name });
         m._open = t._status.state === 'open';
         m.bindPopup(() => popupHtml(t), { maxWidth: 300, autoPanPaddingTopLeft: [20, 80] });
         m.on('popupopen', () => { select(t.id, false); loadPhoto(t); Truck.trackView(t.id, 'map'); history.replaceState(null, '', '?truck=' + t.id); });
