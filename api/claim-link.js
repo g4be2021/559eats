@@ -113,6 +113,32 @@ module.exports = async (req, res) => {
     }
 
     // Admin texts a claim link to an owner who asked for it on a call
+    // Ask a live vendor (who agreed to texts) which days they park at which spots.
+    // Their reply goes to the texting assistant, which updates their hours and usual spot.
+    if (b.a === 'ask_schedule') {
+      if (!isAdmin(req)) return res.status(401).json({ error: 'Admins only.' });
+      const id = String(b.restaurant_id || '');
+      if (!/^[0-9a-f-]{36}$/.test(id)) return res.status(400).json({ error: 'Missing truck.' });
+      const hour = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: 'America/Los_Angeles' }).format(new Date()));
+      if (hour < 9 || hour >= 19) return res.status(409).json({ error: 'Quiet hours. Only text between 9am and 7pm.' });
+      const [pr] = (await db(`prospects?restaurant_id=eq.${id}&select=id,phone,status,language,uses_spanish,collected_data,conversation&limit=1`)) || [];
+      if (!pr || !pr.phone) return res.status(404).json({ error: 'No texting contact for this truck.' });
+      const cd = pr.collected_data || {};
+      const consent = (cd.website_application && cd.website_application.sms_consent === true) || (cd.sms_consent && cd.sms_consent.given === true) || pr.status === 'approved';
+      if (pr.status === 'opted_out' || !consent) return res.status(409).json({ error: 'No permission to text this number.' });
+      const [truck] = (await db(`restaurants?id=eq.${id}&select=name`)) || [];
+      const name = (truck && truck.name) || 'your business';
+      const es = b.lang ? (b.lang === 'es' || b.lang === 'es_only') : (pr.uses_spanish || pr.language === 'es');
+      const msg = es
+        ? `559eats: ¡Hola! Para que sus clientes siempre lo encuentren, ¿qué días se pone en cada lugar y en qué horario? Por ejemplo: "Lunes y martes en Cedar y Jensen de 3 a 10:30". Con eso actualizamos el mapa de ${name}. Responda STOP para cancelar.`
+        : `559eats: Hi! So customers can always find you, which days are you at each spot, and what hours? For example: "Mon and Tue at Cedar & Jensen, 3 to 10:30". We'll update ${name}'s map pin from that. Reply STOP to opt out.`;
+      const r = await sendSms(pr.phone.replace(/^\+1/, ''), msg);
+      await db('sms_log', 'POST', [{ restaurant_id: id, prospect_id: pr.id, direction: 'outbound', message: msg, phone: pr.phone, status: r.ok ? 'sent' : 'failed', kind: 'ask_schedule', provider_id: r.id, error: r.ok ? null : r.error }]).catch(() => {});
+      if (!r.ok) return res.status(502).json({ error: `Text not sent: ${r.error}` });
+      await db(`prospects?id=eq.${pr.id}`, 'PATCH', { conversation: [...(pr.conversation || []), { role: 'agent', text: msg, at: new Date().toISOString() }], updated_at: new Date().toISOString() }).catch(() => {});
+      return res.status(200).json({ ok: true });
+    }
+
     if (b.a === 'text') {
       if (!isAdmin(req)) return res.status(401).json({ error: 'Admins only.' });
       if (b.consent !== true) return res.status(400).json({ error: 'Only text owners who asked you to text them the link.' });
