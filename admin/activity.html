@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>559eats - Live activity</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f6f4f0; color: #222; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; color: #c0392b; display: flex; align-items: center; gap: 10px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,.6); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
+  .sub { color: #777; font-size: 13px; margin: 4px 0 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chips button { border: 1px solid #ddd; background: #fff; border-radius: 99px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .chips button.on { background: #222; color: #fff; border-color: #222; }
+  .counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .count { background: #fff; border: 1px solid #ece8e3; border-radius: 12px; padding: 10px; text-align: center; }
+  .count b { display: block; font-size: 22px; color: #c0392b; } .count span { font-size: 12px; color: #777; }
+  .ev { background: #fff; border: 1px solid #ece8e3; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; gap: 12px; text-decoration: none; color: inherit; }
+  .ev.new { border-color: #c0392b; box-shadow: 0 0 0 2px #fde2dd; }
+  .ev .ic { font-size: 22px; line-height: 1; }
+  .ev .t { font-weight: 700; font-size: 15px; }
+  .ev .d { font-size: 13.5px; color: #444; margin-top: 3px; white-space: pre-wrap; word-break: break-word; }
+  .ev .m { font-size: 12px; color: #999; margin-top: 4px; }
+  .pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #eee; color: #555; margin-left: 6px; }
+  .pill.hot { background: #fde2dd; color: #9f1239; }
+  .empty { text-align: center; color: #aaa; padding: 50px; }
+  .bar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 13px; color: #666; flex-wrap: wrap; }
+  .bar button { border: 1px solid #ddd; background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
+  #login { max-width: 340px; margin: 80px auto; background: #fff; padding: 22px; border-radius: 14px; }
+  #login input { width: 100%; padding: 11px; font-size: 16px; border: 1px solid #ddd; border-radius: 10px; margin: 10px 0; }
+  #login button { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #c0392b; color: #fff; font-weight: 700; font-size: 15px; }
+  @media (max-width: 560px) { .counts { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div id="login" style="display:none">
+  <b style="color:#c0392b">559eats Admin</b>
+  <input type="password" id="pwd" placeholder="Your admin password">
+  <button onclick="doLogin()">Sign in</button>
+  <p id="err" style="color:#c0392b;margin-top:8px"></p>
+</div>
+<div class="wrap" id="app" style="display:none">
+  <h1><span class="dot"></span> Live activity</h1>
+  <div class="sub">Signups, vendors texting in, calls and claims as they happen. Updates every 20 seconds. Red outline = new since you last looked.</div>
+  <div class="counts" id="counts"></div>
+  <div class="chips" id="chips"></div>
+  <div class="bar"><span id="upd">Loading...</span><button onclick="markSeen()">Mark all seen</button><button id="nbtn" onclick="askNotify()">🔔 Pop-up alerts on this device</button></div>
+  <div id="feed"></div>
+</div>
+<script src="/admin-auth.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const fmtPhone = (v) => { const d = String(v || '').replace(/\D/g, '').slice(-10); return d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : (v || ''); };
+const ago = (t) => { const s = (Date.now() - new Date(t)) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.round(s/60) + 'm ago'; if (s < 86400) return Math.round(s/3600) + 'h ago'; return Math.round(s/86400) + 'd ago'; };
+const SEEN = '559eats-activity-seen';
+let seen = Number(localStorage.getItem(SEEN) || 0), filter = 'all', events = [], known = new Set(), first = true;
+const STATUS = { pending: 'New', responded: 'Texted us', collecting: 'Signing up', review: 'Finished, AI checking', awaiting_owner: 'Waiting for you to approve', needs_human: 'Needs you', approved: 'Live', denied: 'Denied', not_interested: 'Not interested', opted_out: 'Said STOP', contacted: 'We texted them' };
+const HOT = ['needs_human', 'awaiting_owner', 'review'];
+const FILTERS = { all: 'Everything', signup: 'Signups', text: 'Texts in', call: 'Calls', claim: 'Claims & catering', you: 'Needs you' };
+
+async function doLogin() { try { await Admin.login($('pwd').value); start(); } catch (e) { $('err').textContent = e.message; } }
+Admin.check().then((ok) => ok ? start() : ($('login').style.display = 'block'));
+function start() { $('login').style.display = 'none'; $('app').style.display = 'block'; load(); setInterval(load, 20000); updNotifyBtn(); }
+
+async function load() {
+  const since = new Date(Date.now() - 14 * 864e5).toISOString();
+  const [pr, sms, own, cat] = await Promise.all([
+    Admin.api(`prospects?select=id,name,phone,source,status,restaurant_id,created_at,updated_at,collected_data,ai_reason,language,uses_spanish&updated_at=gte.${since}&order=updated_at.desc&limit=300`),
+    Admin.api(`sms_log?select=id,message,phone,sent_at,prospect_id&direction=eq.inbound&sent_at=gte.${since}&order=sent_at.desc&limit=300`),
+    Admin.api(`owners?select=id,name,restaurant_id,created_at&created_at=gte.${since}&order=created_at.desc&limit=100`),
+    Admin.api(`catering_bookings?select=id,customer_name,event_date,guest_count,created_at,status&created_at=gte.${since}&order=created_at.desc&limit=100`),
+  ]).catch(() => [[], [], [], []]);
+  const pmap = Object.fromEntries((pr || []).map((p) => [p.id, p]));
+  const name = (p) => (p && (p.collected_data?.business_name || p.name)) || null;
+  const ev = [];
+  for (const p of pr || []) {
+    const n = name(p) || fmtPhone(p.phone), lang = p.language === 'es' || p.uses_spanish ? ' · Español' : '';
+    if (new Date(p.created_at) >= new Date(since) && p.source !== 'manual_seed') {
+      const src = { website_apply: ['📝', 'Applied on the website', 'signup'], inbound_sms: ['💬', 'New number texted the 757 line', 'signup'], phone_call: ['📞', 'Called the 757 line', 'call'], met_in_person: ['🤝', 'You met them', 'signup'], in_person: ['🤝', 'You met them', 'signup'] }[p.source] || ['✨', 'New lead', 'signup'];
+      const app = p.collected_data?.website_application || {};
+      ev.push({ id: 'p' + p.id, at: p.created_at, ic: src[0], cat: src[2], t: `${src[1]}: ${n}`, d: [fmtPhone(p.phone), app.food_type || p.collected_data?.food_type, app.neighborhood, app.notes].filter(Boolean).join(' · '), st: p.status, link: p.restaurant_id ? `/admin/crm` : `/admin/outreach.html#${p.id}`, lang });
+    }
+    if (HOT.includes(p.status) && Math.abs(new Date(p.updated_at) - new Date(p.created_at)) > 60000)
+      ev.push({ id: 's' + p.id + p.status, at: p.updated_at, ic: p.status === 'needs_human' ? '🙋' : '✅', cat: 'you', t: `${STATUS[p.status]}: ${n}`, d: p.ai_reason || '', st: p.status, link: `/admin/outreach.html#${p.id}`, lang });
+  }
+  for (const m of sms || []) {
+    const p = pmap[m.prospect_id];
+    ev.push({ id: 'm' + m.id, at: m.sent_at, ic: '📩', cat: 'text', t: `Text from ${name(p) || fmtPhone(m.phone)}`, d: m.message, st: p && p.status, link: p ? `/admin/outreach.html#${p.id}` : '/admin/outreach.html' });
+  }
+  for (const o of own || []) ev.push({ id: 'o' + o.id, at: o.created_at, ic: '🏷️', cat: 'claim', t: `Listing claimed${o.name ? ' by ' + o.name : ''}`, d: '', link: '/admin#claims' });
+  for (const c of cat || []) ev.push({ id: 'c' + c.id, at: c.created_at, ic: '🍽️', cat: 'claim', t: `Catering request from ${c.customer_name || 'a customer'}`, d: [c.event_date, c.guest_count && c.guest_count + ' people'].filter(Boolean).join(' · '), link: '/admin#catering' });
+  ev.sort((a, b) => new Date(b.at) - new Date(a.at));
+  const fresh = ev.filter((e) => !known.has(e.id) && new Date(e.at).getTime() > seen);
+  if (!first && fresh.length) notify(fresh);
+  ev.forEach((e) => known.add(e.id)); first = false; events = ev;
+  render();
+  $('upd').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+function render() {
+  const day = Date.now() - 864e5, wk = Date.now() - 7 * 864e5;
+  const c = (f) => events.filter(f).length;
+  $('counts').innerHTML = [
+    [c((e) => e.cat === 'signup' && new Date(e.at) > day), 'New leads today'],
+    [c((e) => e.cat === 'signup' && new Date(e.at) > wk), 'New leads, 7 days'],
+    [c((e) => e.cat === 'text' && new Date(e.at) > day), 'Texts in today'],
+    [new Set(events.filter((e) => e.cat === 'you').map((e) => e.id.slice(1, 37))).size, 'Need you'],
+  ].map(([n, l]) => `<div class="count"><b>${n}</b><span>${l}</span></div>`).join('');
+  $('chips').innerHTML = Object.entries(FILTERS).map(([k, v]) => `<button class="${filter === k ? 'on' : ''}" onclick="filter='${k}';render()">${v}</button>`).join('');
+  const list = events.filter((e) => filter === 'all' || e.cat === filter).slice(0, 150);
+  $('feed').innerHTML = list.length ? list.map((e) => `<a class="ev ${new Date(e.at).getTime() > seen ? 'new' : ''}" href="${e.link}">
+    <div class="ic">${e.ic}</div><div style="min-width:0">
+      <div class="t">${esc(e.t)}${e.st ? `<span class="pill ${HOT.includes(e.st) ? 'hot' : ''}">${esc(STATUS[e.st] || e.st)}</span>` : ''}</div>
+      ${e.d ? `<div class="d">${esc(String(e.d).slice(0, 220))}</div>` : ''}
+      <div class="m">${ago(e.at)} · ${new Date(e.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}${e.lang || ''}</div>
+    </div></a>`).join('') : '<div class="empty">Nothing yet.</div>';
+}
+function markSeen() { seen = Date.now(); localStorage.setItem(SEEN, String(seen)); render(); }
+function updNotifyBtn() { const b = $('nbtn'); if (!('Notification' in window)) b.style.display = 'none'; else if (Notification.permission === 'granted') b.textContent = '🔔 Pop-up alerts on'; }
+async function askNotify() { if ('Notification' in window) { await Notification.requestPermission(); updNotifyBtn(); } }
+function notify(fresh) {
+  document.title = `(${fresh.length}) 559eats - Live activity`;
+  if ('Notification' in window && Notification.permission === 'granted') fresh.slice(0, 3).forEach((e) => { try { new Notification(e.t, { body: String(e.d || '').slice(0, 120) }); } catch {} });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = '559eats - Live activity'; });
+</script>
+<script src="/admin-nav.js"></script>
+</body>
+</html>

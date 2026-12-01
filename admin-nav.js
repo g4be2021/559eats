@@ -1,6 +1,7 @@
 // Shared admin menu for every /admin/* page. Wraps onto extra lines instead of scrolling.
 (function () {
   const LINKS = [
+    ['🟢', 'Live activity', '/admin/activity'],
     ['📊', 'Dashboard', '/admin#business'],
     ['🚚', 'Trucks', '/admin/crm'],
     ['📥', 'Inbox', '/admin#inbox'],
