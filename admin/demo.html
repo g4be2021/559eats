@@ -19,8 +19,13 @@
   .row { display: flex; gap: 8px; }
   .row > * { flex: 1; }
   .days { display: flex; flex-wrap: wrap; gap: 6px; }
-  .days button { flex: 1 0 12%; padding: 10px 4px; border: 1px solid #ddd; border-radius: 99px; background: #fff; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
-  .days button.on { background: #222; color: #fff; border-color: #222; }
+  .days button { flex: 1 0 12%; padding: 8px 4px; border: 2px solid #e5e1dc; border-radius: 12px; background: #f3f1ee; color: #a39a93; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; line-height: 1.2; }
+  .days button small { display: block; font-size: 11px; font-weight: 700; text-decoration: none; }
+  .days button span { text-decoration: line-through; }
+  .days button.on { background: #e7f6ec; color: #136c34; border-color: #1f9d55; }
+  .days button.on span { text-decoration: none; }
+  .daysum { font-size: 14px; margin-top: 8px; line-height: 1.5; }
+  .daysum b.g { color: #136c34; } .daysum b.r { color: #9b2c2c; }
   .go { width: 100%; margin-top: 16px; padding: 15px; background: #c0392b; color: #fff; border: none; border-radius: 12px; font-size: 17px; font-weight: 800; cursor: pointer; font-family: inherit; }
   .go:disabled { opacity: .6; }
   .alt { display: flex; gap: 8px; margin-top: 10px; }
@@ -43,6 +48,7 @@
     </div>
     <label>Days open</label>
     <div class="days" id="days"></div>
+    <div class="daysum" id="daysum"></div>
     <div class="row">
       <div><label for="open">Opens</label><input id="open" type="time" value="17:00"></div>
       <div><label for="close">Closes</label><input id="close" type="time" value="22:00"></div>
@@ -68,7 +74,9 @@ const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 const on = new Set(['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
 const $ = (id) => document.getElementById(id);
 function drawDays() {
-  $('days').innerHTML = DAYS.map((d) => `<button type="button" class="${on.has(d) ? 'on' : ''}" onclick="toggle('${d}')">${d.slice(0, 3)}</button>`).join('');
+  $('days').innerHTML = DAYS.map((d) => `<button type="button" class="${on.has(d) ? 'on' : ''}" onclick="toggle('${d}')" aria-pressed="${on.has(d)}"><span>${d.slice(0, 3)}</span><small>${on.has(d) ? '✓ Open' : 'Closed'}</small></button>`).join('');
+  const open = DAYS.filter((d) => on.has(d)).map((d) => d.slice(0, 3)), shut = DAYS.filter((d) => !on.has(d)).map((d) => d.slice(0, 3));
+  $('daysum').innerHTML = (open.length ? `<b class="g">Open:</b> ${open.join(', ')}` : '<b class="r">Pick the days they open.</b>') + (shut.length && open.length ? ` &nbsp;·&nbsp; <b class="r">Closed:</b> ${shut.join(', ')}` : '') + '<br><span style="color:#888;font-size:13px">Tap a day to switch it.</span>';
 }
 function toggle(d) { on.has(d) ? on.delete(d) : on.add(d); drawDays(); }
 drawDays();
