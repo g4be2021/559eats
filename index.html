@@ -295,9 +295,10 @@
       r._status = Truck.status(r, hours);
       r._live = Truck.liveSpot(r);
       r._pos = Truck.position(r);
+      r._spot = (Truck.sameTimeSpots(r)[0] || {}).label || null;
       r._icon = Truck.cuisineIcon(r.cuisine_type);
       r._vtype = Truck.vendorType(r);
-      r._dist = me && r._pos ? Truck.distanceMiles(me, r._pos) : null;
+      r._dist = me && r._pos ? Math.min(Truck.distanceMiles(me, r._pos), ...Truck.sameTimeSpots(r).map((x) => Truck.distanceMiles(me, [x.latitude, x.longitude]))) : null;
       r._tier = Truck.tier(r);
       r._feat = r._tier > 0;
       return r;
@@ -362,6 +363,7 @@
           <span class="pill ${pillCls}">${esc(s.label)}</span>
           ${t._live && t._live.note ? `<div class="pop-line">📍 <strong>Today:</strong> ${esc(t._live.note)}</div>` : ''}
           ${s.todayText && !t._live ? `<div class="pop-line">🕒 Today: ${esc(s.todayText)}</div>` : ''}
+          ${t._spot && !t._live ? `<div class="pop-line">📍 ${esc(t._spot)}</div>` : ''}
           ${t.special && Truck.future(t.special_until) ? `<div class="pop-special">⭐ ${esc(t.special)}</div>` : ''}
           <div class="pop-actions">
             ${d ? `<a class="primary" href="${d.google}" target="_blank" rel="noopener">Directions</a>` : ''}
@@ -396,6 +398,17 @@
         m.on('popupopen', () => { select(t.id, false); loadPhoto(t); Truck.trackView(t.id, 'map'); history.replaceState(null, '', '?truck=' + t.id); });
         m.on('popupclose', () => { if (selected === t.id) select(null, false); history.replaceState(null, '', location.pathname); });
         (t._tier === 3 ? premiumLayer : cluster).addLayer(m); markers[t.id] = m;
+        // More than one spot open at the same time: one pin per extra spot
+        Truck.sameTimeSpots(t).slice(1).forEach((sp) => {
+          const open = Truck.currentStop(t) != null;
+          const x = Object.assign({}, t, { _pos: [sp.latitude, sp.longitude], _spot: sp.label, _live: open ? { lat: sp.latitude, lng: sp.longitude, note: sp.label, scheduled: true } : null });
+          x._dist = me ? Truck.distanceMiles(me, x._pos) : null;
+          const e = L.marker(x._pos, { zIndexOffset: t._tier * 300 + (open ? 200 : 0), icon: L.divIcon({ className: '', html: pinHtml(x), iconSize: t._tier === 3 ? [52, 52] : t._tier === 2 ? [44, 44] : [40, 40], iconAnchor: t._tier === 3 ? [26, 26] : t._tier === 2 ? [22, 22] : [20, 20], popupAnchor: [0, -18] }), riseOnHover: true, title: t.name + ' · ' + sp.label });
+          e._open = m._open;
+          e.bindPopup(() => popupHtml(x), { maxWidth: 300, autoPanPaddingTopLeft: [20, 80] });
+          e.on('popupopen', () => { select(t.id, false); loadPhoto(t); Truck.trackView(t.id, 'map'); });
+          (t._tier === 3 ? premiumLayer : cluster).addLayer(e);
+        });
       });
     }
 
