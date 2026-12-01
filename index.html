@@ -549,11 +549,14 @@
     async function init() {
       try {
         const cols = 'id,name,cuisine_type,neighborhood,address,latitude,longitude,phone,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,is_featured,sponsored_until,sponsor_tier,vendor_type,home_based';
-        const [r1, r2] = await Promise.all([
+        const [r1, r2, r3] = await Promise.all([
           fetch(`${SUPA}/rest/v1/restaurants?select=${cols}&is_active=eq.true&order=name.asc&limit=1000`, { headers: H }),
           fetch(`${SUPA}/rest/v1/hours?select=restaurant_id,day_of_week,open_time,close_time,is_closed&limit=10000`, { headers: H }),
+          fetch(`${SUPA}/rest/v1/stops?select=restaurant_id,day_of_week,on_date,start_time,end_time,label,latitude,longitude&or=(on_date.is.null,on_date.gte.${new Date(Date.now()-864e5).toISOString().slice(0,10)})&limit=5000`, { headers: H }),
         ]);
         trucks = await r1.json(); hours = r2.ok ? await r2.json() : [];
+        const stops = r3.ok ? await r3.json() : [];
+        if (Array.isArray(trucks)) trucks.forEach((t) => { t.stops = stops.filter((x) => x.restaurant_id === t.id); });
         if (!Array.isArray(trucks)) throw new Error('bad data');
         buildChips(); render(); labelZoom();
         const pts = trucks.map((t) => t._pos).filter(Boolean);

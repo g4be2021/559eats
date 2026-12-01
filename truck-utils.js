@@ -20,17 +20,59 @@
   }
   const future = (ts) => ts && new Date(ts).getTime() > Date.now();
 
-  // Live "here now" location if the owner posted one that hasn't expired
+  // ── Scheduled stops (planned spots by weekday or by date) ──
+  const todayISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());
+  function laAt(dateStr, hhmm) {
+    const [y, mo, d] = dateStr.split('-').map(Number), [h, mi] = String(hhmm).split(':').map(Number);
+    const g = new Date(Date.UTC(y, mo - 1, d, h, mi || 0));
+    const local = new Date(g.toLocaleString('en-US', { timeZone: TZ }));
+    const asUtc = new Date(g.toLocaleString('en-US', { timeZone: 'UTC' }));
+    return new Date(g.getTime() + (asUtc - local));
+  }
+  function stopsOn(r, dateStr, dayName) {
+    const all = (r && r.stops) || [];
+    const dated = all.filter((x) => x.on_date === dateStr);
+    const list = dated.length ? dated : all.filter((x) => !x.on_date && x.day_of_week === dayName);
+    return list.slice().sort((a, b) => toMin(a.start_time) - toMin(b.start_time));
+  }
+  function stopsToday(r) { return stopsOn(r, todayISO(), nowLocal().day); }
+  function currentStop(r) {
+    const m = nowLocal().minutes;
+    return stopsToday(r).find((x) => m >= toMin(x.start_time) && m < toMin(x.end_time)) || null;
+  }
+  function nextStop(r) {
+    const m = nowLocal().minutes;
+    return stopsToday(r).find((x) => toMin(x.start_time) > m) || null;
+  }
+  // Stops for the next N days, for the truck page
+  function upcomingStops(r, n) {
+    const out = [];
+    for (let i = 0; i < (n || 7); i++) {
+      const dt = new Date(Date.now() + i * 864e5);
+      const ds = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(dt);
+      const day = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long' }).format(dt);
+      const list = stopsOn(r, ds, day);
+      if (list.length) out.push({ date: ds, day, label: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : day, stops: list });
+    }
+    return out;
+  }
+
+  // Live "here now" location: posted by the owner, or a scheduled stop happening right now
   function liveSpot(r) {
     if (r && r.today_lat && r.today_lng && future(r.today_until)) {
       return { lat: r.today_lat, lng: r.today_lng, note: r.today_spot || '', until: r.today_until };
     }
+    if (r && r.open_override === 'closed' && future(r.open_override_until)) return null;
+    const st = currentStop(r);
+    if (st) return { lat: st.latitude, lng: st.longitude, note: st.label, until: laAt(todayISO(), st.end_time).toISOString(), scheduled: true };
     return null;
   }
-  // Where to put the pin: live spot first, then the usual spot
+  // Where to put the pin: live spot, then where they're headed next today, then the usual spot
   function position(r) {
     const live = liveSpot(r);
     if (live) return [live.lat, live.lng];
+    const nx = nextStop(r);
+    if (nx) return [nx.latitude, nx.longitude];
     if (r.latitude && r.longitude) return [r.latitude, r.longitude];
     return null;
   }
@@ -51,8 +93,11 @@
     const live = liveSpot(r);
     if (live) {
       const until = new Date(live.until).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
-      return { state: 'open', label: `Here now · until ${until}`, todayText };
+      return { state: 'open', label: live.scheduled ? `At ${live.note} · until ${until}` : `Here now · until ${until}`, todayText };
     }
+    const nx = nextStop(r);
+    if (nx) return { state: 'closed', label: `Next: ${fmtTime(nx.start_time)} at ${nx.label}`, todayText };
+    if (stopsToday(r).length) return { state: 'closed', label: 'Done for today', todayText };
     if (r && r.home_based) return { state: 'closed', label: '🏠 Sells from home · not selling right now', todayText };
     if (!rows.length) return { state: 'unknown', label: 'Hours not posted', todayText };
     if (!today || today.is_closed) return { state: 'closed', label: 'Closed today', todayText };
@@ -160,5 +205,5 @@
       }).catch(() => {});
     } catch (e) {}
   }
-  window.Truck = { tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
+  window.Truck = { tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, stopsToday, currentStop, nextStop, upcomingStops, laAt, todayISO, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
 })();

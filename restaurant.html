@@ -76,6 +76,7 @@
   <main>
     <div id="special"></div>
     <div class="sec" id="todaySec" style="display:none"><h2>📍 Where we are today</h2><div id="todayText"></div><div id="miniMap"></div></div>
+    <div class="sec" id="schedSec" style="display:none"><h2>📅 Where to find us this week</h2><div id="sched"></div></div>
     <div class="sec" id="aboutSec"><h2>About</h2><div class="muted" id="rDesc">Loading&hellip;</div></div>
     <div class="sec" id="menuSec" style="display:none"><h2>Menu</h2><div id="menu"></div></div>
     <div class="sec" id="photoSec" style="display:none"><h2>Photos</h2><div class="gallery" id="gallery"></div></div>
@@ -110,18 +111,21 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
   const id=new URLSearchParams(location.search).get('id')||window.TRUCK_ID||(location.pathname.match(/\/truck\/([0-9a-f-]{36})/)||[])[1];
   if(!id||!/^[0-9a-f-]{36}$/i.test(id)) return notFound();
   const cols='id,name,cuisine_type,neighborhood,address,latitude,longitude,phone,website,description,is_food_truck,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,menu,instagram,facebook,accepts,is_featured,sponsored_until,sponsor_tier,hours_source,vendor_type,home_based';
-  const [rows,hours,photos]=await Promise.all([
+  const [rows,hours,photos,stops]=await Promise.all([
     get(`restaurants?id=eq.${id}&select=${cols}&limit=1`),
     get(`hours?restaurant_id=eq.${id}&select=restaurant_id,day_of_week,open_time,close_time,is_closed`),
     get(`photos?restaurant_id=eq.${id}&select=url,is_primary,sort_order&order=is_primary.desc,sort_order.asc&limit=24`),
+    get(`stops?restaurant_id=eq.${id}&select=restaurant_id,day_of_week,on_date,start_time,end_time,label,latitude,longitude&limit=200`),
   ]);
-  const d=rows[0]; if(!d) return notFound(); Truck.trackView(d.id,'page');
+  const d=rows[0]; if(!d) return notFound(); d.stops=Array.isArray(stops)?stops:[]; Truck.trackView(d.id,'page');
   const cl=document.getElementById('claimLink'); if(cl) cl.href='/claim?truck='+d.id;
   const st=Truck.status(d,hours), live=Truck.liveSpot(d), pos=Truck.position(d), icon=Truck.cuisineIcon(d.cuisine_type);
 
   document.title=`${d.name} · ${d.cuisine_type||'Food truck'} in ${d.neighborhood||'Fresno'} · 559eats`;
   document.getElementById('metaDesc').content=`${d.name}: ${d.cuisine_type||'food truck'} in ${d.neighborhood||'the Fresno area'}. Hours, today's location, menu and directions on 559eats.`;
   document.getElementById('rName').textContent=d.name;
+  const up=Truck.upcomingStops(d,7);
+  if(up.length){document.getElementById('schedSec').style.display='block';document.getElementById('sched').innerHTML=up.map(g=>`<div style="margin-bottom:10px"><div style="font-weight:700">${esc(g.label)}</div>${g.stops.map(x=>{const dir=Truck.directionsLinks(x.latitude,x.longitude,x.label);return `<div class="hours-row"><span>${esc(Truck.fmtTime(x.start_time))} – ${esc(Truck.fmtTime(x.end_time))}</span><span><a href="${dir.google}" target="_blank" rel="noopener">${esc(x.label)}</a></span></div>`;}).join('')}</div>`).join('');}
   document.getElementById('heroEmoji').textContent=icon;
   if(photos.length){const h=document.getElementById('hero');h.style.backgroundImage=`url("${photos[0].url.replace(/"/g,'%22')}")`;document.getElementById('heroEmoji').style.display='none';}
   document.getElementById('tags').innerHTML=[
@@ -157,7 +161,9 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
     document.getElementById('todayText').innerHTML=`<strong>${esc(live.note||'Parked now')}</strong><div class="muted" style="font-size:.88rem;margin-top:2px">Here until ${esc(until)}</div>`;
   }
   if(pos){
-    if(!live){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='📍 Usual spot';document.getElementById('todayText').innerHTML=`<span class="muted">${esc(d.address||d.neighborhood||'')}</span><div class="muted" style="font-size:.8rem;margin-top:4px">Trucks move. Check the status above before you head out.</div>`;}
+    const nx=!live&&Truck.nextStop(d);
+    if(nx){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='📍 Next spot today';document.getElementById('todayText').innerHTML=`<strong>${esc(nx.label)}</strong><div class="muted" style="font-size:.88rem;margin-top:2px">${esc(Truck.fmtTime(nx.start_time))} – ${esc(Truck.fmtTime(nx.end_time))}</div>`;}
+    else if(!live){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='📍 Usual spot';document.getElementById('todayText').innerHTML=`<span class="muted">${esc(d.address||d.neighborhood||'')}</span><div class="muted" style="font-size:.8rem;margin-top:4px">Trucks move. Check the status above before you head out.</div>`;}
     const mm=L.map('miniMap',{scrollWheelZoom:false,dragging:!L.Browser.mobile}).setView(pos,15);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19}).addTo(mm);
     L.marker(pos,{icon:L.divIcon({className:'',html:`<div style="width:42px;height:42px;border-radius:50%;background:#fff;border:3px solid ${live?'#2563eb':st.state==='open'?'#1f9d55':st.state==='closed'?'#dc2626':'#b9aea9'};display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 3px 10px rgba(0,0,0,.25)">${icon}</div>`,iconSize:[42,42],iconAnchor:[21,21]})}).addTo(mm);
