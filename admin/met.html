@@ -244,7 +244,7 @@ function done(id, p, consent, existed) {
 async function textNow() {
   const b = document.getElementById('text-btn'); b.disabled = true;
   try {
-    const r = await fetch('/api/vendor-sms', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sessionStorage.getItem('559eats-admin-token') || '') }, body: JSON.stringify({ action: 'outreach', prospect_ids: [savedId] }) });
+    const r = await fetch('/api/vendor-sms', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ((localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token')) || '') }, body: JSON.stringify({ action: 'outreach', prospect_ids: [savedId] }) });
     const d = await r.json().catch(() => ({}));
     const res = (d.results || [])[0];
     if (res && res.ok) { toast('📱 Sent. Their replies show up in Vendors & outreach.'); b.style.display = 'none'; }

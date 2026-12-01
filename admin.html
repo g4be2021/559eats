@@ -226,6 +226,7 @@
     <button class="tab-btn" onclick="switchTab('inbox',this)" id="inbox-tab-btn">📥 Inbox</button>
     <button class="tab-btn" onclick="switchTab('events',this)">🎪 Events</button>
     <a class="tab-btn" href="/admin/calls.html" style="text-decoration:none">📞 Call list</a>
+    <a class="tab-btn" href="/admin/crm" style="text-decoration:none;font-weight:800">🚚 Trucks (new)</a>
     <a class="tab-btn" href="/admin/met" style="text-decoration:none">🤝 Met a truck</a>
     <a class="tab-btn" href="/admin/pitch" style="text-decoration:none">📸 IG pitch</a>
     <a class="tab-btn" href="/admin/outreach.html" id="outreach-tab-btn" style="text-decoration:none">💬 Vendors &amp; outreach</a>
@@ -747,7 +748,7 @@
     const old = allEvents.find(x => x.id === v('ev-id'));
     if (row.address && (!old || old.address !== row.address || old.latitude == null)) {
       try {
-        const r = await fetch(`/api/geocode?address=${encodeURIComponent(row.address + ', CA')}`, { headers: { Authorization: 'Bearer ' + (sessionStorage.getItem('559eats-admin-token') || '') } });
+        const r = await fetch(`/api/geocode?address=${encodeURIComponent(row.address + ', CA')}`, { headers: { Authorization: 'Bearer ' + ((localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token')) || '') } });
         const g = await r.json(); const loc = g.results && g.results[0] && g.results[0].geometry.location;
         if (loc) { row.latitude = loc.lat; row.longitude = loc.lng; }
       } catch {}
@@ -770,7 +771,7 @@
     if (!confirm('This texts them a short message asking for their hours and where they park, so we can finish the listing. They agreed to texts on the form. Send it now?')) return;
     btn.disabled = true;
     try {
-      const r = await fetch('/api/vendor-sms', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sessionStorage.getItem('559eats-admin-token') || '') }, body: JSON.stringify({ action: 'outreach', prospect_ids: [id] }) });
+      const r = await fetch('/api/vendor-sms', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ((localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token')) || '') }, body: JSON.stringify({ action: 'outreach', prospect_ids: [id] }) });
       const d = await r.json().catch(() => ({}));
       const res = (d.results || [])[0];
       showToast(res && res.ok ? '📱 Sent. Their replies show up in Vendors & outreach.' : 'Not sent: ' + ((res && (res.err || res.skipped)) || d.error || 'unknown'));
@@ -964,7 +965,7 @@
     const btn = document.getElementById('edit-lookup-btn');
     btn.textContent = 'Looking up...'; btn.disabled = true;
     try {
-      const res = await fetch(`/api/geocode?address=${encodeURIComponent(address)}`, { headers: { Authorization: 'Bearer ' + (sessionStorage.getItem('559eats-admin-token') || '') } });
+      const res = await fetch(`/api/geocode?address=${encodeURIComponent(address)}`, { headers: { Authorization: 'Bearer ' + ((localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token')) || '') } });
       const data = await res.json();
       if (data.results && data.results[0]) {
         const result = data.results[0];
@@ -1019,7 +1020,7 @@
   async function makeClaimLink() {
     const id = document.getElementById('edit-id').value;
     try {
-      const r = await fetch('/api/claim-link', { method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+(sessionStorage.getItem('559eats-admin-token')||'')}, body: JSON.stringify({ a:'make', restaurant_id:id }) });
+      const r = await fetch('/api/claim-link', { method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+((localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token'))||'')}, body: JSON.stringify({ a:'make', restaurant_id:id }) });
       const d = await r.json().catch(()=>({}));
       if (!r.ok) throw new Error(d.error || 'Could not make link');
       claimInfo = d;
@@ -1045,7 +1046,7 @@
     if (!document.getElementById('claim-consent').checked) return showToast('Check the box: only text owners who asked for the link');
     btn.disabled = true; const old = btn.textContent; btn.textContent = 'Sending...';
     try {
-      const r = await fetch('/api/claim-link', { method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+(sessionStorage.getItem('559eats-admin-token')||'')}, body: JSON.stringify({ a:'text', restaurant_id: document.getElementById('edit-id').value, url: claimInfo.url, phone, consent: true, lang: document.getElementById('claim-lang').value }) });
+      const r = await fetch('/api/claim-link', { method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+((localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token'))||'')}, body: JSON.stringify({ a:'text', restaurant_id: document.getElementById('edit-id').value, url: claimInfo.url, phone, consent: true, lang: document.getElementById('claim-lang').value }) });
       const d = await r.json().catch(()=>({}));
       if (!r.ok) throw new Error(d.error || 'Text not sent');
       showToast('✅ Text sent');
@@ -1129,7 +1130,7 @@
   // Tell a vendor who signed up by text that their listing is live (no-op for listings not from SMS)
   async function notifyLive(id) {
     try {
-      const r = await fetch('/api/vendor-sms', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sessionStorage.getItem('559eats-admin-token') || '') }, body: JSON.stringify({ action: 'live', restaurant_id: id }) });
+      const r = await fetch('/api/vendor-sms', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ((localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token')) || '') }, body: JSON.stringify({ action: 'live', restaurant_id: id }) });
       const j = await r.json().catch(() => ({}));
       if (j.texted) showToast('📱 Vendor texted that they are live');
     } catch (e) { console.warn('live text failed', e); }
@@ -1230,7 +1231,7 @@
     return Object.entries(restaurantMap).sort((a,b)=>String(a[1]).localeCompare(String(b[1]))).map(([id,name])=>`<option value="${id}">${esc(name)}</option>`).join('');
   }
   async function cateringAction(body) {
-    const r = await fetch('/api/catering-booking', { method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+(sessionStorage.getItem('559eats-admin-token')||'')}, body: JSON.stringify(body) });
+    const r = await fetch('/api/catering-booking', { method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+((localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token'))||'')}, body: JSON.stringify(body) });
     const d = await r.json().catch(()=>({}));
     if (!r.ok) throw new Error(d.error || 'Request failed');
     return d;
@@ -1297,7 +1298,7 @@
     el.style.display='block'; el.textContent='📱 Sending check-in texts...';
     el.style.background='#EAF3DE'; el.style.borderColor='#97C459'; el.style.color='#27500A';
     try {
-      const res = await fetch('/api/sms-checkin',{method:'POST',headers:{Authorization:'Bearer '+(sessionStorage.getItem('559eats-admin-token')||'')}});
+      const res = await fetch('/api/sms-checkin',{method:'POST',headers:{Authorization:'Bearer '+((localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token'))||'')}});
       const data = await res.json();
       el.textContent=`✅ Done! Sent ${data.sent} of ${data.total} SMS check-ins.`;
     } catch(e) {

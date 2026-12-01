@@ -3,17 +3,23 @@
 (function () {
   const TOKEN = '559eats-admin-token';
   const INFO = '559eats-admin-info';
+  // Stay signed in on this device (30 days) instead of per tab, so scheduled work doesn't stall
+  const store = {
+    getItem(k) { try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch { return null; } },
+    setItem(k, v) { try { localStorage.setItem(k, v); sessionStorage.setItem(k, v); } catch {} },
+    removeItem(k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch {} },
+  };
 
   async function call(payload, withToken) {
     const headers = { 'Content-Type': 'application/json' };
-    if (withToken) headers.Authorization = 'Bearer ' + (sessionStorage.getItem(TOKEN) || '');
+    if (withToken) headers.Authorization = 'Bearer ' + (store.getItem(TOKEN) || '');
     return fetch('/api/admin', { method: 'POST', headers, body: JSON.stringify(payload) });
   }
 
   window.Admin = {
-    isSignedIn() { return !!sessionStorage.getItem(TOKEN); },
+    isSignedIn() { return !!store.getItem(TOKEN); },
     info() {
-      try { return JSON.parse(sessionStorage.getItem(INFO)); } catch { return null; }
+      try { return JSON.parse(store.getItem(INFO)); } catch { return null; }
     },
     async list() {
       const r = await call({ action: 'admins' });
@@ -24,8 +30,8 @@
       const r = await call({ action: 'login', password, name });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'Sign in failed');
-      sessionStorage.setItem(TOKEN, j.token);
-      sessionStorage.setItem(INFO, JSON.stringify(j.admin));
+      store.setItem(TOKEN, j.token);
+      store.setItem(INFO, JSON.stringify(j.admin));
       return j.admin;
     },
     async check() {
@@ -35,8 +41,8 @@
       return true;
     },
     logout() {
-      sessionStorage.removeItem(TOKEN);
-      sessionStorage.removeItem(INFO);
+      store.removeItem(TOKEN);
+      store.removeItem(INFO);
     },
     // Drop-in for fetch(`${SUPABASE_URL}/rest/v1/<table>`, { method, body }) on admin pages.
     // Returns the real Response, so res.ok / res.text() / res.json() keep working.
