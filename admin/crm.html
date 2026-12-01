@@ -146,7 +146,7 @@
 <script>
 const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const DAY_SHORT = { Monday:'Mon', Tuesday:'Tue', Wednesday:'Wed', Thursday:'Thu', Friday:'Fri', Saturday:'Sat', Sunday:'Sun' };
-const FILTERS = { todo: 'To do', signup: 'New signups', live: 'Not contacted', follow: 'Follow up', link: 'Link sent', claimed: 'Claimed', all: 'All' };
+const FILTERS = { todo: 'To do', lead: 'Leads', signup: 'New signups', live: 'Not contacted', follow: 'Follow up', link: 'Link sent', claimed: 'Claimed', all: 'All' };
 let filter = 'todo', trucks = [], signups = [], acts = [], owners = [], hours = [], selected = null, selKind = null;
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -180,7 +180,7 @@ async function load() {
     Admin.api('owners?select=restaurant_id&limit=5000'),
     Admin.api('hours?select=restaurant_id,day_of_week,open_time,is_closed&limit=20000'),
   ]);
-  trucks = (t || []).filter((r) => r.is_active !== false && r.status !== 'rejected');
+  trucks = (t || []).filter((r) => (r.is_active !== false || r.status === 'pending') && r.status !== 'rejected');
   acts = a || []; owners = o || []; hours = h || [];
   const pr = p || [];
   signups = pr.filter((x) => !x.restaurant_id && !['denied', 'opted_out', 'not_interested'].includes(x.status) && (x.name || x.collected_data?.business_name));
@@ -195,19 +195,20 @@ function compute(t, pr) {
   const last = t._acts.find((x) => x.outcome !== 'note');
   t._follow = last && last.follow_up_at ? new Date(last.follow_up_at) : null;
   t._hasHours = hours.some((h) => h.restaurant_id === t.id && !h.is_closed && h.open_time);
-  if (owners.some((o) => o.restaurant_id === t.id)) t._s = 'claimed';
+  if (t.is_active === false && t.status === 'pending') t._s = 'lead';
+  else if (owners.some((o) => o.restaurant_id === t.id)) t._s = 'claimed';
   else if (last && ['not_interested', 'wrong_number'].includes(last.outcome)) t._s = 'closed';
   else if (last && last.outcome === 'link_sent') t._s = 'link';
   else if (last) t._s = 'follow';
   else t._s = 'live';
-  t._due = (t._s === 'live' && digits(t.phone).length === 10) || ((t._s === 'follow' || t._s === 'link') && t._follow && t._follow <= new Date());
+  t._due = (t._s === 'lead' && (!t._follow || t._follow <= new Date())) || (t._s === 'live' && digits(t.phone).length === 10) || ((t._s === 'follow' || t._s === 'link') && t._follow && t._follow <= new Date());
 }
-const TAG = { signup: ['t-signup', 'New signup'], live: ['t-live', 'Not contacted'], follow: ['t-follow', 'Follow up'], link: ['t-link', 'Link sent'], claimed: ['t-claimed', 'Claimed'], closed: ['t-closed', 'Not interested'] };
+const TAG = { lead: ['t-follow', 'Lead (not on map)'], signup: ['t-signup', 'New signup'], live: ['t-live', 'Not contacted'], follow: ['t-follow', 'Follow up'], link: ['t-link', 'Link sent'], claimed: ['t-claimed', 'Claimed'], closed: ['t-closed', 'Not interested'] };
 
 function inFilter(x) {
   if (filter === 'all') return true;
   if (filter === 'signup') return x._kind === 'signup';
-  if (filter === 'todo') return x._kind === 'signup' || x._due;
+  if (filter === 'todo') return x._kind === 'signup' || x._due || x._s === 'lead';
   return x._kind === 'truck' && x._s === filter;
 }
 function items() {
@@ -261,7 +262,7 @@ async function renderDetail() {
       <button class="act" onclick="logOut('${t.id}','no_answer')">📵 No answer</button>
       <button class="act" onclick="logOut('${t.id}','callback')">🕐 Call back in 2 days</button>
       <button class="act" onclick="logOut('${t.id}','not_interested')">🙅 Not interested</button>
-      <a class="act" href="/truck/${t.id}" target="_blank">👀 Their page</a>
+      ${t._s === 'lead' ? `<button class="act go" onclick="goLive('${t.id}')">✅ Put on map</button>` : `<a class="act" href="/truck/${t.id}" target="_blank">👀 Their page</a>`}
       <a class="act" href="/admin/calls.html#${t.id}">✏️ Edit hours &amp; spot</a>
     </div></div>
     <div class="card"><h2>Info</h2><dl>
@@ -329,6 +330,12 @@ async function textLink(id, phoneOverride, langOverride) {
   return true;
 }
 
+async function goLive(id) {
+  if (!confirm('Put this lead on the public map? Make sure the spot and hours are right first.')) return;
+  const t = trucks.find((x) => x.id === id) || {};
+  await Admin.api(`restaurants?id=eq.${id}`, 'PATCH', { is_active: true, status: 'approved', name: String(t.name || '').replace(/\s*\(lead\)\s*$/i, ''), last_confirmed_at: new Date().toISOString() });
+  toast('✅ On the map'); await load();
+}
 async function askSchedule(id) {
   if (!confirm('Text them asking which days they are at each spot?')) return;
   const r = await fetch('/api/claim-link', { method: 'POST', headers: authH(), body: JSON.stringify({ a: 'ask_schedule', restaurant_id: id }) });
