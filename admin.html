@@ -21,10 +21,10 @@
     .nav-logo { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 900; color: var(--white); text-decoration: none; }
     .admin-badge { font-size: 11px; background: var(--coral); color: var(--white); padding: 3px 10px; border-radius: 10px; margin-left: 10px; }
     main { max-width: 1000px; margin: 0 auto; padding: 2.5rem 2rem; }
-    .tabs { display: flex; gap: 4px; margin-bottom: 2rem; border-bottom: 2px solid var(--card-border); overflow-x: auto; }
-    .tab-btn { padding: 10px 20px; font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif; background: none; border: none; color: var(--ink-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s; white-space: nowrap; }
-    .tab-btn:hover { color: var(--ink); }
-    .tab-btn.active { color: var(--coral); border-bottom-color: var(--coral); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 2rem; }
+    .tab-btn { padding: 7px 13px; font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif; background: #fff; border: 1px solid var(--card-border); border-radius: 99px; color: var(--ink-muted); cursor: pointer; transition: all 0.15s; white-space: nowrap; line-height: 1.2; }
+    .tab-btn:hover { color: var(--coral); border-color: var(--coral); }
+    .tab-btn.active { color: #fff; background: var(--coral); border-color: var(--coral); }
     .tab-badge { display: inline-flex; align-items: center; justify-content: center; background: var(--coral); color: var(--white); font-size: 10px; width: 18px; height: 18px; border-radius: 50%; margin-left: 6px; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
@@ -226,7 +226,7 @@
     <button class="tab-btn" onclick="switchTab('inbox',this)" id="inbox-tab-btn">📥 Inbox</button>
     <button class="tab-btn" onclick="switchTab('events',this)">🎪 Events</button>
     <a class="tab-btn" href="/admin/calls.html" style="text-decoration:none">📞 Call list</a>
-    <a class="tab-btn" href="/admin/crm" style="text-decoration:none;font-weight:800">🚚 Trucks (new)</a>
+    <a class="tab-btn" href="/admin/crm" style="text-decoration:none;font-weight:800">🚚 Trucks</a>
     <a class="tab-btn" href="/admin/met" style="text-decoration:none">🤝 Met a truck</a>
     <a class="tab-btn" href="/admin/pitch" style="text-decoration:none">📸 IG pitch</a>
     <a class="tab-btn" href="/admin/outreach.html" id="outreach-tab-btn" style="text-decoration:none">💬 Vendors &amp; outreach</a>
@@ -665,7 +665,15 @@
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(`tab-${tab}`).classList.add('active');
     btn.classList.add('active');
+    if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
   }
+  function tabFromHash() {
+    const t = location.hash.slice(1);
+    const b = t && document.querySelector(`.tab-btn[onclick*="'${t}'"]`);
+    if (b && document.getElementById('tab-' + t)) switchTab(t, b);
+  }
+  window.addEventListener('hashchange', tabFromHash);
+  document.addEventListener('DOMContentLoaded', tabFromHash);
 
   async function loadAll() {
     loadBusiness();
