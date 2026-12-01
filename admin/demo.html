@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>559eats - Vendor demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; color: #222; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 14px; }
+  .top { display: flex; align-items: center; gap: 12px; padding: 14px; max-width: 560px; margin: 0 auto; }
+  .top h1 { font-size: 20px; color: #c0392b; margin-right: auto; }
+  .top a { font-size: 13px; color: #c0392b; }
+  .card { background: #fff; border: 1px solid #eee; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .sub { font-size: 14px; color: #666; line-height: 1.5; margin-bottom: 12px; }
+  label { display: block; font-size: 14px; font-weight: 700; margin: 12px 0 5px; }
+  input, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px; font-size: 16px; font-family: inherit; background: #fff; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .days { display: flex; flex-wrap: wrap; gap: 6px; }
+  .days button { flex: 1 0 12%; padding: 10px 4px; border: 1px solid #ddd; border-radius: 99px; background: #fff; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .days button.on { background: #222; color: #fff; border-color: #222; }
+  .go { width: 100%; margin-top: 16px; padding: 15px; background: #c0392b; color: #fff; border: none; border-radius: 12px; font-size: 17px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .go:disabled { opacity: .6; }
+  .alt { display: flex; gap: 8px; margin-top: 10px; }
+  .alt a { flex: 1; text-align: center; padding: 12px; border: 1px solid #ddd; border-radius: 12px; background: #fff; color: #222; text-decoration: none; font-weight: 700; font-size: 14px; }
+  .err { color: #b3261e; font-size: 14px; margin-top: 10px; min-height: 1.2em; }
+  .hint { font-size: 13px; color: #888; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="top"><h1>👀 Vendor demo</h1><a href="/admin">← Admin</a></div>
+<div class="wrap">
+  <div class="card">
+    <p class="sub">Type in the vendor's truck while you're talking to them. The demo then shows <b>their</b> truck on the map, their truck page, and their vendor panel. Nothing is saved to the real site or shown to customers.</p>
+    <label for="name">Truck name</label>
+    <input id="name" placeholder="e.g. Tacos El Güero" autocomplete="off">
+    <div class="row">
+      <div><label for="food">Food</label><input id="food" placeholder="e.g. Tacos, birria" autocomplete="off"></div>
+      <div><label for="vt">Type</label>
+        <select id="vt"><option value="truck">Food truck</option><option value="trailer">Trailer</option><option value="cart">Cart</option><option value="bike">Bike cart</option><option value="stand">Canopy / stand</option><option value="popup">Pop-up</option></select></div>
+    </div>
+    <label>Days open</label>
+    <div class="days" id="days"></div>
+    <div class="row">
+      <div><label for="open">Opens</label><input id="open" type="time" value="17:00"></div>
+      <div><label for="close">Closes</label><input id="close" type="time" value="22:00"></div>
+    </div>
+    <label for="spot">Where they park</label>
+    <input id="spot" placeholder="e.g. Blackstone & Shields" autocomplete="off">
+    <div class="hint">Cross streets or an address.</div>
+    <label for="city">City</label>
+    <input id="city" value="Fresno" autocomplete="off">
+    <label for="ig">Instagram (optional)</label>
+    <input id="ig" placeholder="e.g. tacoselguero" autocomplete="off">
+    <button class="go" id="go" onclick="start('/dashboard?demo=1')">Start demo: vendor panel</button>
+    <div class="alt">
+      <a href="#" onclick="start('/?demo=1');return false">🗺 Their pin on the map</a>
+      <a href="#" onclick="start('/restaurant?id=00000000-0000-0000-0000-000000000000&demo=1');return false">📄 Their truck page</a>
+    </div>
+    <div class="err" id="err"></div>
+  </div>
+</div>
+<script>
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const on = new Set(['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
+const $ = (id) => document.getElementById(id);
+function drawDays() {
+  $('days').innerHTML = DAYS.map((d) => `<button type="button" class="${on.has(d) ? 'on' : ''}" onclick="toggle('${d}')">${d.slice(0, 3)}</button>`).join('');
+}
+function toggle(d) { on.has(d) ? on.delete(d) : on.add(d); drawDays(); }
+drawDays();
+
+// Fill the form from the last demo so a second look is quick
+try {
+  const s = JSON.parse(localStorage.getItem('559eats_demo') || 'null');
+  if (s && s.form) { ['name', 'food', 'vt', 'open', 'close', 'spot', 'city', 'ig'].forEach((k) => { if (s.form[k] != null) $(k).value = s.form[k]; }); if (Array.isArray(s.form.days)) { on.clear(); s.form.days.forEach((d) => on.add(d)); drawDays(); } }
+} catch (e) {}
+
+// Brand font has no accented letters, so names are saved in plain letters (same as the real site)
+const plain = (v) => String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim();
+
+async function start(dest) {
+  const name = plain($('name').value), spot = $('spot').value.trim(), city = $('city').value.trim() || 'Fresno';
+  $('err').textContent = '';
+  if (!name) { $('err').textContent = 'Type the truck name first.'; $('name').focus(); return; }
+  if (!spot) { $('err').textContent = 'Type where they park first.'; $('spot').focus(); return; }
+  if (!on.size) { $('err').textContent = 'Pick at least one day.'; return; }
+  const btn = $('go'); btn.disabled = true; btn.textContent = 'Finding the spot...';
+  let lat = 36.7806, lng = -119.7903, address = `${spot}, ${city}, CA`;
+  try {
+    const tok = localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token') || '';
+    const j = await (await fetch('/api/geocode?address=' + encodeURIComponent(`${spot}, ${city}, CA`), { headers: { Authorization: 'Bearer ' + tok } })).json();
+    const g = j.results && j.results[0];
+    if (g) { lat = g.geometry.location.lat; lng = g.geometry.location.lng; address = g.formatted_address.replace(/, USA$/, ''); }
+    else { btn.disabled = false; btn.textContent = 'Start demo: vendor panel'; $('err').textContent = "Couldn't find that spot on the map. Try cross streets, like Blackstone & Shields."; return; }
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Start demo: vendor panel'; $('err').textContent = "Couldn't look up the spot. Are you signed in to admin?"; return;
+  }
+  const id = '00000000-0000-0000-0000-000000000000', o = $('open').value || '17:00', c = $('close').value || '22:00';
+  const ig = $('ig').value.trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/$/, '');
+  const R = {
+    id, name, cuisine_type: $('food').value.trim() || null, vendor_type: $('vt').value, neighborhood: city, phone: null,
+    address, latitude: lat, longitude: lng, website: '', description: null, instagram: ig || null, facebook: null, accepts: ['Cash', 'Card'],
+    status: 'approved', menu: [], home_based: false, today_lat: null, today_lng: null, today_spot: null, today_until: null,
+    open_override: null, open_override_until: null, special: null, special_until: null, is_featured: false, sponsor_tier: null, sponsored_until: null,
+  };
+  const hours = DAYS.map((d) => ({ restaurant_id: id, day_of_week: d, open_time: on.has(d) ? o : null, close_time: on.has(d) ? c : null, is_closed: !on.has(d) }));
+  const form = { name: $('name').value, food: $('food').value, vt: $('vt').value, open: o, close: c, spot, city, ig: $('ig').value, days: [...on] };
+  try { localStorage.setItem('559eats_demo', JSON.stringify({ R, hours, stops: [], photos: [], form })); } catch (e) {}
+  location.href = dest;
+}
+</script>
+<script src="/admin-nav.js"></script>
+</body>
+</html>
