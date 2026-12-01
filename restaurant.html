@@ -177,7 +177,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
   const renderActions=()=>{document.getElementById('actions').innerHTML=[
     dir?`<a class="act primary" href="${dir.google}" target="_blank" rel="noopener">🧭 Directions</a>`:'',
     d.phone?`<a class="act" href="tel:${esc(d.phone)}">📞 Call</a>`:'',
-    `<a class="act" href="/?truck=${d.id}">🗺 See on map</a>`,
+    `<a class="act" href="/?truck=${d.id}${DEMO?'&demo=1':''}">🗺 See on map</a>`,
     `<a class="act" href="/catering?truck=${d.id}#quoteSection">🎉 Book for an event</a>`,
     `<button class="act" id="shareBtn">🔗 Share</button>`,
     `<button class="act ${favOn()?'fav-on':''}" id="favBtn">${favOn()?'❤ Saved':'♡ Save'}</button>`,
