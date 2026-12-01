@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>559eats - Instagram pitch</title>
+<title>559eats - Social pitch</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; color: #222; }
@@ -26,54 +26,94 @@
 </style>
 </head>
 <body>
-<div class="top"><h1>📸 Instagram pitch</h1><a href="/admin">← Admin</a></div>
+<div class="top"><h1>📣 Social pitch</h1><a href="/admin">← Admin</a></div>
 <div class="wrap">
+  <div class="lang" id="plat"><button id="p-ig" onclick="setPlat('ig')">📸 Instagram</button><button id="p-fb" onclick="setPlat('fb')">📘 Facebook</button><button id="p-tt" onclick="setPlat('tt')">🎵 TikTok</button></div>
   <div class="lang"><button id="b-en" class="on" onclick="setLang('en')">English</button><button id="b-es" onclick="setLang('es')">Español</button><button id="b-pa" onclick="setLang('pa')">Punjabi</button></div>
   <div id="list"></div>
-  <div class="card tips">
-    <h2>Tips</h2>
-    <ul>
-      <li>Follow them and like a couple posts before you DM.</li>
-      <li>Send it in the language their posts are in.</li>
-      <li>No reply after 3 or 4 days? Send the follow-up once, then leave it.</li>
-      <li>Log them in Admin › Met a truck so you remember who you messaged.</li>
-      <li>Don't promise customers or sales.</li>
-    </ul>
-  </div>
+  <div class="card tips" id="tips"></div>
 </div>
 <script>
-const P = {
+// Shared pieces so every platform says the same, current thing
+const DM = {
   en: [
-    { t: 'First message (new truck)', w: 'Truck is not on 559eats yet.', m: "Hey! I'm Gabriel, I run 559eats.com, a free map of food trucks around Fresno and Clovis. We've got a growing network of local trucks on it and I'd love to add yours.\n\nIt's free, no contract. If you're down, just text JOIN to (757) 970-3964 and it'll ask a few quick questions (about 2 min). After that you can text your hours or where you're parked anytime and the map updates.\n\nAny questions, ask me here 🌮" },
-    { t: 'First message (already listed)', w: 'Truck is already on the map but not claimed.', m: "Hey! I'm Gabriel, I run 559eats.com, a free map of food trucks around Fresno and Clovis. Your truck is already part of our growing network on there, and I want to make sure your hours and spot are right.\n\nTo claim it (free), text JOIN to (757) 970-3964, or find your truck on 559eats.com and tap \"claim this listing.\" Once it's yours you can text updates anytime and the map changes.\n\nAny questions, ask me here 🌮" },
-    { t: 'Haven\'t posted in a while (not listed)', w: 'Their Instagram has gone quiet. Not on 559eats yet.', m: "Hey! I'm Gabriel with 559eats.com, a free map of food trucks around Fresno and Clovis. Where are you set up these days, and what are your hours? I can put you on the map for free so people know where to find you, even on days you're too busy to post.\n\nSign up here: 559eats.com/apply, or just text JOIN to (757) 970-3964. After that you can text your hours or spot anytime and the map updates. 🌮" },
-    { t: 'Haven\'t posted in a while (already listed)', w: 'Their Instagram has gone quiet. Already on the map.', m: "Hey! I'm Gabriel with 559eats.com, a free map of food trucks around Fresno and Clovis. You're already on there, but I want to make sure people can still find you. Where are you set up these days, and what are your hours?\n\nIf you want, text JOIN to (757) 970-3964 and you can text your hours or spot anytime, no posting needed. Or find your truck on 559eats.com and tap \"claim this listing.\" 🌮" },
+    { t: 'First message (new truck)', w: 'Truck is not on 559eats yet.', m: "Hey! I'm Gabriel, I run 559eats.com, a free map of food trucks in Fresno, Clovis and the Central Valley. There are over 100 local trucks on it and I'd love to add yours.\n\nIt's free, no contract. If you're down, text JOIN to (757) 970-3964 and it asks a few quick questions (about 2 min). Or sign up at 559eats.com/apply.\n\nAfter that you can text your hours, today's spot, or your whole week of spots, and your pin moves on the map by itself. Any questions, ask me here 🌮" },
+    { t: 'First message (already listed)', w: 'Truck is already on the map but not claimed.', m: "Hey! I'm Gabriel, I run 559eats.com, a free map of food trucks in Fresno, Clovis and the Central Valley. Your truck is already on there, and I want to make sure your hours and spot are right.\n\nTo claim it (free), text JOIN to (757) 970-3964, or find your truck on 559eats.com and tap \"claim this listing.\" Once it's yours you can update hours, menu and photos, and text your spots for the week so your pin follows you.\n\nAny questions, ask me here 🌮" },
+    { t: 'Moves around (different spots on different days)', w: 'Their posts list a schedule, events or different stops.', m: "Hey! I'm Gabriel with 559eats.com, a free map of food trucks in Fresno, Clovis and the Central Valley. Saw you move around a lot, that's exactly what the map is for.\n\nText JOIN to (757) 970-3964 to get on it (free). Then just text your week like \"Tue Cedar & Shaw 11-2, Fri Clovis Old Town 5-9\" and your pin moves to each spot at those times. No posting needed. 🌮" },
+    { t: 'Sells from home', w: 'Home kitchen or house sales (tamales, pupusas, plates).', m: "Hey! I'm Gabriel with 559eats.com, a free map of local food in Fresno, Clovis and the Central Valley. You can be on it even if you sell from home.\n\nYour address stays hidden. Your pin only shows while you tap \"I'm selling now,\" and it goes away at the time you pick. Free, no contract. Text JOIN to (757) 970-3964 or sign up at 559eats.com/apply 🌮" },
+    { t: 'Haven\'t posted in a while', w: 'Their account has gone quiet.', m: "Hey! I'm Gabriel with 559eats.com, a free map of food trucks in Fresno, Clovis and the Central Valley. Where are you set up these days, and what are your hours? I can make sure people can find you, even on days you're too busy to post.\n\nText JOIN to (757) 970-3964 and you can text your hours or spot anytime, and the map updates. 🌮" },
     { t: 'Follow-up (no reply)', w: 'Send once, 3 or 4 days later.', m: "Hey, just bumping this in case it got buried! Your spot on 559eats.com is free, just text JOIN to (757) 970-3964 whenever you get a sec. No worries if it's not for you 🙏" },
-    { t: 'They said yes', w: 'Reply when they say they are in.', m: "Awesome! Just text JOIN to (757) 970-3964 from the truck's phone and it'll walk you through it. I check every listing myself, so you'll get a text once you're live. Thanks! 🙌" },
+    { t: 'They said yes', w: 'Reply when they say they are in.', m: "Awesome! Text JOIN to (757) 970-3964 from the truck's phone and it walks you through it. I check every listing myself, so you'll get a text once you're live. After that, text your spots anytime. Thanks! 🙌" },
   ],
   es: [
-    { t: 'Primer mensaje (truck nuevo)', w: 'El truck todavía no está en 559eats.', m: "¡Qué onda! Soy Gabriel, tengo 559eats.com, un mapa gratis de food trucks en Fresno y Clovis. Ya somos una red de trucks locales que va creciendo y me gustaría agregar el suyo.\n\nEs gratis, sin contrato. Si le interesa, nomás mande UNIRME al (757) 970-3964 y le hace unas preguntas rápidas (como 2 min). Después puede mandar su horario o dónde anda estacionado cuando quiera y el mapa se actualiza.\n\nCualquier pregunta, aquí ando 🌮" },
-    { t: 'Primer mensaje (ya está en el mapa)', w: 'El truck ya está en el mapa pero no lo han reclamado.', m: "¡Qué onda! Soy Gabriel, tengo 559eats.com, un mapa gratis de food trucks en Fresno y Clovis. Su truck ya es parte de nuestra red que va creciendo, y quiero asegurarme que su horario y ubicación estén bien.\n\nPara reclamarlo (gratis), mande UNIRME al (757) 970-3964, o busque su truck en 559eats.com y pique \"claim this listing.\" Ya que sea suyo, puede mandar cambios por mensaje cuando quiera.\n\nCualquier pregunta, aquí ando 🌮" },
-    { t: 'No ha publicado en un rato (no está en el mapa)', w: 'Su Instagram está callado. Todavía no está en 559eats.', m: "¡Qué onda! Soy Gabriel de 559eats.com, un mapa gratis de food trucks en Fresno y Clovis. ¿Dónde anda estos días y qué horario tiene? Lo puedo poner en el mapa gratis para que la gente sepa dónde encontrarlo, aunque esté muy ocupado para publicar.\n\nRegístrese aquí: 559eats.com/apply, o nomás mande UNIRME al (757) 970-3964. Después puede mandar su horario o dónde anda cuando quiera y el mapa se actualiza. 🌮" },
-    { t: 'No ha publicado en un rato (ya está en el mapa)', w: 'Su Instagram está callado. Ya sale en el mapa.', m: "¡Qué onda! Soy Gabriel de 559eats.com, un mapa gratis de food trucks en Fresno y Clovis. Ya sale en el mapa, pero quiero asegurarme que la gente lo siga encontrando. ¿Dónde anda estos días y qué horario tiene?\n\nSi quiere, mande UNIRME al (757) 970-3964 y nos puede mandar su horario o ubicación cuando quiera, sin tener que publicar. O busque su truck en 559eats.com y pique \"claim this listing.\" 🌮" },
-    { t: 'Seguimiento (no contestó)', w: 'Mándelo una vez, 3 o 4 días después.', m: "¡Hola! Nomás le recuerdo por si se le pasó. Su lugar en 559eats.com es gratis, nomás mande UNIRME al (757) 970-3964 cuando tenga chance. Si no le interesa, no hay problema 🙏" },
-    { t: 'Dijo que sí', w: 'Contéstele cuando diga que le entra.', m: "¡Órale, qué bien! Nomás mande UNIRME al (757) 970-3964 desde el teléfono del truck y le va diciendo qué hacer. Yo reviso cada negocio, así que le llega un mensaje cuando ya esté en el mapa. ¡Gracias! 🙌" },
+    { t: 'Primer mensaje (truck nuevo)', w: 'El truck todavía no está en 559eats.', m: "¡Qué onda! Soy Gabriel, tengo 559eats.com, un mapa gratis de food trucks en Fresno, Clovis y el Valle Central. Ya hay más de 100 trucks locales y me gustaría agregar el suyo.\n\nEs gratis, sin contrato. Si le interesa, mande UNIRME al (757) 970-3964 y le hace unas preguntas rápidas (como 2 min). O regístrese en 559eats.com/apply.\n\nDespués puede mandar su horario, dónde anda hoy, o todos sus lugares de la semana, y su pin se mueve solo en el mapa. Cualquier pregunta, aquí ando 🌮" },
+    { t: 'Primer mensaje (ya está en el mapa)', w: 'El truck ya está en el mapa pero no lo han reclamado.', m: "¡Qué onda! Soy Gabriel, tengo 559eats.com, un mapa gratis de food trucks en Fresno, Clovis y el Valle Central. Su truck ya sale en el mapa y quiero asegurarme que su horario y ubicación estén bien.\n\nPara reclamarlo (gratis), mande UNIRME al (757) 970-3964, o busque su truck en 559eats.com y pique \"claim this listing.\" Ya que sea suyo, puede cambiar horario, menú y fotos, y mandar sus lugares de la semana para que el pin lo siga.\n\nCualquier pregunta, aquí ando 🌮" },
+    { t: 'Se mueve (diferentes lugares cada día)', w: 'Publica horarios, eventos o varias paradas.', m: "¡Qué onda! Soy Gabriel de 559eats.com, un mapa gratis de food trucks en Fresno, Clovis y el Valle Central. Vi que se mueve mucho, para eso es el mapa.\n\nMande UNIRME al (757) 970-3964 para entrar (gratis). Luego nomás mande su semana, por ejemplo \"martes Cedar y Shaw 11 a 2, viernes Clovis Old Town 5 a 9\", y su pin se mueve a cada lugar a esas horas. Sin tener que publicar. 🌮" },
+    { t: 'Vende desde su casa', w: 'Cocina de casa (tamales, pupusas, platillos).', m: "¡Qué onda! Soy Gabriel de 559eats.com, un mapa gratis de comida local en Fresno, Clovis y el Valle Central. Puede salir aunque venda desde su casa.\n\nSu dirección no se muestra. Su pin solo aparece cuando pica el botón \"I'm selling now\" y se quita a la hora que usted escoja. Gratis, sin contrato. Mande UNIRME al (757) 970-3964 o regístrese en 559eats.com/apply 🌮" },
+    { t: 'No ha publicado en un rato', w: 'Su cuenta está callada.', m: "¡Qué onda! Soy Gabriel de 559eats.com, un mapa gratis de food trucks en Fresno, Clovis y el Valle Central. ¿Dónde anda estos días y qué horario tiene? Quiero que la gente lo siga encontrando, aunque esté muy ocupado para publicar.\n\nMande UNIRME al (757) 970-3964 y puede mandar su horario o ubicación cuando quiera, y el mapa se actualiza. 🌮" },
+    { t: 'Seguimiento (no contestó)', w: 'Mándelo una vez, 3 o 4 días después.', m: "¡Hola! Nomás le recuerdo por si se le pasó. Su lugar en 559eats.com es gratis, mande UNIRME al (757) 970-3964 cuando tenga chance. Si no le interesa, no hay problema 🙏" },
+    { t: 'Dijo que sí', w: 'Contéstele cuando diga que le entra.', m: "¡Órale, qué bien! Mande UNIRME al (757) 970-3964 desde el teléfono del truck y le va diciendo qué hacer. Yo reviso cada negocio, así que le llega un mensaje cuando ya esté en el mapa. Después mande sus lugares cuando quiera. ¡Gracias! 🙌" },
   ],
   pa: [
-    { t: 'First message (new truck)', w: 'Romanized Punjabi. Have a friend check it before using.', m: "Sat Sri Akal ji! Main Gabriel haan, main 559eats.com chalaunda haan, Fresno te Clovis de food trucks da free map. Saade naal local trucks di network vadh rahi hai, te main tuhada truck vi add karna chaunda haan.\n\nEh free hai, koi contract nahi. Je tusi ready ho, taan (757) 970-3964 te JOIN likh ke bhejo, oh tuhanu kujh sawaal puchega (2 minute lagde ne). Is ton baad tusi jado marzi apne hours ya ajj di jagah bhej sakde ho te map update ho jauga.\n\nKoi sawaal hove taan ithe puch lo 🙏" },
-    { t: 'First message (already listed)', w: 'Truck is already on the map but not claimed.', m: "Sat Sri Akal ji! Main Gabriel haan, main 559eats.com chalaunda haan, Fresno te Clovis de food trucks da free map. Tuhada truck pehla hi saade map te hai, te main pakka karna chaunda haan ki tuhade hours te jagah theek ne.\n\nClaim karan layi (free), (757) 970-3964 te JOIN likh ke bhejo, ya 559eats.com te apna truck labh ke \"claim this listing\" daba deyo.\n\nKoi sawaal hove taan ithe puch lo 🙏" },
+    { t: 'First message (new truck)', w: 'Romanized Punjabi. Have a friend check it before using.', m: "Sat Sri Akal ji! Main Gabriel haan, main 559eats.com chalaunda haan, Fresno, Clovis te Central Valley de food trucks da free map. Is te 100 ton vadh local trucks ne, te main tuhada truck vi add karna chaunda haan.\n\nEh free hai, koi contract nahi. (757) 970-3964 te JOIN likh ke bhejo, oh kujh sawaal puchega (2 minute). Is ton baad tusi jado marzi apne hours, ajj di jagah, ya poore hafte diyan jagahvan bhej sakde ho, te map te pin aap hi badal jauga.\n\nKoi sawaal hove taan ithe puch lo 🙏" },
+    { t: 'First message (already listed)', w: 'Truck is already on the map but not claimed.', m: "Sat Sri Akal ji! Main Gabriel haan, main 559eats.com chalaunda haan, Fresno, Clovis te Central Valley de food trucks da free map. Tuhada truck pehla hi map te hai, te main pakka karna chaunda haan ki hours te jagah theek ne.\n\nClaim karan layi (free), (757) 970-3964 te JOIN bhejo, ya 559eats.com te apna truck labh ke \"claim this listing\" daba deyo.\n\nKoi sawaal hove taan ithe puch lo 🙏" },
     { t: 'Follow-up (no reply)', w: 'Send once, 3 or 4 days later.', m: "Sat Sri Akal ji, bas yaad karva reha si! 559eats.com te tuhadi jagah free hai, jado time mile (757) 970-3964 te JOIN bhej deyo. Je nahi chahida taan koi gal nahi 🙏" },
     { t: 'They said yes', w: 'Reply when they say they are in.', m: "Bahut vadhia ji! Truck de phone ton (757) 970-3964 te JOIN bhej deyo, oh sab dass dega. Main har listing aap check karda haan, jado tusi map te aa jaoge tuhanu message aa jauga. Shukriya! 🙌" },
   ],
 };
+
+const P = {
+  ig: DM,
+  fb: {
+    en: [
+      ...DM.en,
+      { t: 'Comment on their page post', w: 'Public comment on a recent post. Short and friendly.', m: "This looks so good 🔥 Are you on 559eats.com yet? It's a free food truck map for Fresno and the Valley. Text JOIN to (757) 970-3964 to get your truck on it 🌮" },
+      { t: 'Post in a local food group', w: 'Only where the group rules allow it. Once a week at most.', m: "Food truck owners in Fresno, Clovis and the Valley: 559eats.com is a free map that shows where trucks are parked and when they're open. No cost, no contract. Text JOIN to (757) 970-3964 to add yours, then text your spots anytime and your pin moves on the map." },
+    ],
+    es: [
+      ...DM.es,
+      { t: 'Comentario en su publicación', w: 'Comentario público en una publicación reciente. Corto y amable.', m: "¡Se ve bien rico! 🔥 ¿Ya está en 559eats.com? Es un mapa gratis de food trucks en Fresno y el Valle. Mande UNIRME al (757) 970-3964 para agregar su truck 🌮" },
+      { t: 'Publicación en grupo de comida local', w: 'Solo donde las reglas del grupo lo permiten. Máximo una vez por semana.', m: "Dueños de food trucks en Fresno, Clovis y el Valle: 559eats.com es un mapa gratis que muestra dónde están los trucks y a qué hora abren. Sin costo, sin contrato. Mande UNIRME al (757) 970-3964 para agregar el suyo, y después mande sus lugares cuando quiera y su pin se mueve en el mapa." },
+    ],
+    pa: DM.pa,
+  },
+  tt: {
+    en: [
+      { t: 'Comment (not on 559eats yet)', w: 'Public comment. No DMs on TikTok.', m: "This looks fire 🔥 You should be on 559eats.com, it's a free map of food trucks in Fresno and the Valley. Text JOIN to (757) 970-3964 to sign up 🌮" },
+      { t: 'Comment (already listed)', w: 'They are on the map but haven\'t claimed it.', m: "You're already on 559eats.com! 🙌 Claim your page for free (text JOIN to (757) 970-3964) so you can update your hours and spots and people always know where to find you 🌮" },
+      { t: 'Comment (posts their schedule)', w: 'Their video lists days and spots.', m: "Love that you post your schedule 🙌 On 559eats.com you can text your week once and your pin moves to each spot by itself. Free, text JOIN to (757) 970-3964 🌮" },
+      { t: 'Comment (sells from home)', w: 'Home kitchen vendor.', m: "These look so good 🔥 You can be on 559eats.com even selling from home, your address stays hidden and you only show up when you're selling. Free, text JOIN to (757) 970-3964 🌮" },
+    ],
+    es: [
+      { t: 'Comentario (no está en 559eats)', w: 'Comentario público. Nada de DMs en TikTok.', m: "¡Se ve bien rico! 🔥 Debe estar en 559eats.com, es un mapa gratis de food trucks en Fresno y el Valle. Mande UNIRME al (757) 970-3964 para registrarse 🌮" },
+      { t: 'Comentario (ya está en el mapa)', w: 'Ya sale en el mapa pero no lo ha reclamado.', m: "¡Ya sale en 559eats.com! 🙌 Reclame su página gratis (mande UNIRME al (757) 970-3964) para cambiar su horario y lugares, y que la gente siempre lo encuentre 🌮" },
+      { t: 'Comentario (publica su horario)', w: 'Su video dice días y lugares.', m: "¡Qué bueno que publica su horario! 🙌 En 559eats.com manda su semana una vez por mensaje y su pin se mueve solo a cada lugar. Gratis, mande UNIRME al (757) 970-3964 🌮" },
+      { t: 'Comentario (vende desde casa)', w: 'Vende desde su casa.', m: "¡Se ve bien rico! 🔥 Puede salir en 559eats.com aunque venda desde su casa, su dirección no se muestra y solo aparece cuando está vendiendo. Gratis, mande UNIRME al (757) 970-3964 🌮" },
+    ],
+  },
+};
+
+const TIPS = {
+  ig: ['Follow them and like a couple posts before you DM.', 'Send it in the language their posts are in.', 'No reply after 3 or 4 days? Send the follow-up once, then leave it.', 'Log them in Admin › Met a truck (or save as a lead) so you remember who you messaged.', "Don't promise customers or sales."],
+  fb: ['DM through Messenger on their page. The same messages work there.', 'For group posts, read the group rules first. Some groups ban promo.', 'No reply after 3 or 4 days? Send the follow-up once, then leave it.', 'Log them in Admin › Met a truck (or save as a lead).', "Don't promise customers or sales."],
+  tt: ['Comments only. No DMs on TikTok.', '3 to 5 comments a day, max. Spread them out.', 'Change a word or two each time so comments are not copy-paste.', 'Comment on a recent video, not an old one.', "Don't promise customers or sales."],
+};
+
+let plat = localStorage.getItem('pitch_plat') || 'ig';
 let lang = localStorage.getItem('pitch_lang') || 'en';
+function setPlat(p) { plat = p; localStorage.setItem('pitch_plat', p); render(); }
 function setLang(l) { lang = l; localStorage.setItem('pitch_lang', l); render(); }
 function render() {
-  document.getElementById('b-en').className = lang === 'en' ? 'on' : '';
-  document.getElementById('b-es').className = lang === 'es' ? 'on' : '';
-  document.getElementById('b-pa').className = lang === 'pa' ? 'on' : '';
+  ['ig', 'fb', 'tt'].forEach((p) => { document.getElementById('p-' + p).className = plat === p ? 'on' : ''; });
+  ['en', 'es', 'pa'].forEach((l) => { document.getElementById('b-' + l).className = lang === l ? 'on' : ''; });
   const list = document.getElementById('list'); list.innerHTML = '';
-  P[lang].forEach((p) => {
+  const items = P[plat][lang];
+  if (!items) {
+    const c = document.createElement('div'); c.className = 'card';
+    c.textContent = 'No Punjabi comments for TikTok yet. Use English for comments.';
+    list.appendChild(c);
+  }
+  (items || []).forEach((p) => {
     const c = document.createElement('div'); c.className = 'card';
     const h = document.createElement('h2'); h.textContent = p.t;
     const w = document.createElement('div'); w.className = 'when'; w.textContent = p.w;
@@ -88,6 +128,8 @@ function render() {
     };
     c.append(h, w, m, b); list.appendChild(c);
   });
+  const t = document.getElementById('tips');
+  t.innerHTML = '<h2>Tips</h2><ul>' + TIPS[plat].map((x) => '<li>' + x + '</li>').join('') + '</ul>';
 }
 render();
 </script>
