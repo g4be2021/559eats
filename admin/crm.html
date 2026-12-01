@@ -146,7 +146,7 @@
 <script>
 const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const DAY_SHORT = { Monday:'Mon', Tuesday:'Tue', Wednesday:'Wed', Thursday:'Thu', Friday:'Fri', Saturday:'Sat', Sunday:'Sun' };
-const FILTERS = { todo: 'To do', lead: 'Leads', signup: 'New signups', live: 'Not contacted', follow: 'Follow up', link: 'Link sent', claimed: 'Claimed', all: 'All' };
+const FILTERS = { todo: 'To do', update: 'Update needed', lead: 'Leads', signup: 'New signups', live: 'Not contacted', follow: 'Follow up', link: 'Link sent', claimed: 'Claimed', all: 'All' };
 let filter = 'todo', trucks = [], signups = [], acts = [], owners = [], hours = [], selected = null, selKind = null;
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -174,7 +174,7 @@ const segVal = (id) => ($(id).querySelector('button.on') || {}).dataset?.v;
 
 async function load() {
   const [t, p, a, o, h] = await Promise.all([
-    Admin.api('restaurants?select=id,name,cuisine_type,neighborhood,address,phone,status,is_active,accepts,created_at&order=name.asc&limit=3000'),
+    Admin.api('restaurants?select=id,name,cuisine_type,neighborhood,address,phone,status,is_active,accepts,created_at,is_stale,admin_notes&order=name.asc&limit=3000'),
     Admin.api('prospects?select=id,name,phone,status,source,language,uses_spanish,restaurant_id,collected_data,address,created_at,ai_reason&order=created_at.desc&limit=3000'),
     Admin.api('crm_activity?select=*&order=at.desc&limit=5000'),
     Admin.api('owners?select=restaurant_id&limit=5000'),
@@ -208,7 +208,8 @@ const TAG = { lead: ['t-follow', 'Lead (not on map)'], signup: ['t-signup', 'New
 function inFilter(x) {
   if (filter === 'all') return true;
   if (filter === 'signup') return x._kind === 'signup';
-  if (filter === 'todo') return x._kind === 'signup' || x._due || x._s === 'lead';
+  if (filter === 'update') return x._kind === 'truck' && x.is_stale && x._s !== 'lead';
+  if (filter === 'todo') return x._kind === 'signup' || x._due || x._s === 'lead' || (x._kind === 'truck' && x.is_stale);
   return x._kind === 'truck' && x._s === filter;
 }
 function items() {
@@ -228,7 +229,7 @@ function renderList() {
   list.sort((a, b) => (b._kind === 'signup') - (a._kind === 'signup') || (b._due ? 1 : 0) - (a._due ? 1 : 0) || String(a.name).localeCompare(String(b.name)));
   $('list').innerHTML = list.length ? list.map((x) => {
     const [c, l] = TAG[x._s] || ['', x._s];
-    const flags = x._kind === 'truck' ? [!x._hasHours && 'no hours', digits(x.phone).length !== 10 && 'no phone'].filter(Boolean) : [];
+    const flags = x._kind === 'truck' ? [x.is_stale && x._s !== 'lead' && '⚠️ update needed', !x._hasHours && 'no hours', digits(x.phone).length !== 10 && 'no phone'].filter(Boolean) : [];
     const sub = x._kind === 'signup' ? ['Signed up ' + ago(x.created_at), x.collected_data?.website_application?.owner_name].filter(Boolean).join(' · ')
       : [x.cuisine_type, x.neighborhood].filter(Boolean).join(' · ');
     return `<div class="row ${selected === x.id ? 'on' : ''}" onclick="pick('${x.id}','${x._kind}')">
@@ -255,6 +256,7 @@ async function renderDetail() {
   m.innerHTML = `<button class="back" onclick="back()">‹ All trucks</button>
     <div class="card"><div class="title">${esc(t.name)}</div>
       <div class="sub" style="margin-top:6px"><span class="tag ${c}">${l}</span> ${esc([t.cuisine_type, t.neighborhood].filter(Boolean).join(' · '))}</div></div>
+    ${t.is_stale ? `<div class="card" style="border-color:#f59e0b;background:#fffbeb"><h2 style="color:#92400e">⚠️ Update needed</h2><div style="font-size:14px">${esc(((t.admin_notes || []).filter((n) => /update needed/i.test(n.note || '')).pop() || {}).note || 'Info may be out of date. Confirm the spot and hours.')}</div><button class="act go" style="margin-top:10px" onclick="markUpdated('${t.id}')">✅ I checked it, info is right</button></div>` : ''}
     <div class="card"><h2>Do something</h2><div class="acts">
       ${ph.length === 10 ? `<a class="act primary" href="tel:${ph}">📞 Call ${fmtPhone(ph)}</a>` : ''}
       ${ph.length === 10 ? `<button class="act go" onclick="textLink('${t.id}')">📱 Text claim link</button>` : ''}
@@ -330,6 +332,14 @@ async function textLink(id, phoneOverride, langOverride) {
   return true;
 }
 
+async function markUpdated(id) {
+  const note = prompt('What did you confirm? (spot, hours...)', '') ;
+  if (note === null) return;
+  const t = trucks.find((x) => x.id === id) || {}, me = (Admin.info() || {}).name || 'admin', now = new Date().toISOString();
+  await Admin.api(`restaurants?id=eq.${id}`, 'PATCH', { is_stale: false, last_confirmed_at: now, admin_notes: [...(t.admin_notes || []), { by: me, at: now, note: 'Update done. ' + (note || 'Confirmed info is right.') }] });
+  await Admin.api('crm_activity', 'POST', [{ restaurant_id: id, outcome: 'note', note: 'Update done. ' + (note || ''), by: me }]);
+  toast('✅ Marked as up to date'); await load();
+}
 async function goLive(id) {
   if (!confirm('Put this lead on the public map? Make sure the spot and hours are right first.')) return;
   const t = trucks.find((x) => x.id === id) || {};
