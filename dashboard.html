@@ -35,10 +35,25 @@
     .page-sub { font-size: 14px; color: var(--ink-muted); margin-bottom: 2rem; }
 
     /* TABS */
-    .tabs { display: flex; gap: 4px; margin-bottom: 2rem; border-bottom: 2px solid var(--card-border); overflow-x: auto; }
-    .tab-btn { padding: 10px 18px; font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif; background: none; border: none; color: var(--ink-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s; white-space: nowrap; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; }
+    .tab-btn { padding: 12px 16px; font-size: 15px; font-weight: 700; font-family: 'DM Sans', sans-serif; background: #fff; border: 1.5px solid var(--card-border); border-radius: 12px; color: var(--ink); cursor: pointer; white-space: nowrap; }
     .tab-btn:hover { color: var(--ink); }
-    .tab-btn.active { color: var(--coral); border-bottom-color: var(--coral); }
+    .tab-btn.active { color: #fff; background: var(--coral); border-color: var(--coral); }
+    .now-box { background: #fff; border: 2px solid var(--card-border); border-radius: 18px; padding: 18px; margin-bottom: 16px; font-size: 19px; font-weight: 700; }
+    .big-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 600px) { .big-grid { grid-template-columns: 1fr; } }
+    .big { width: 100%; min-height: 76px; border: none; border-radius: 16px; font-family: 'DM Sans', sans-serif; font-size: 20px; font-weight: 800; cursor: pointer; padding: 14px; line-height: 1.2; }
+    .big small { display: block; font-size: 13px; font-weight: 500; opacity: .85; margin-top: 4px; }
+    .big.go { background: #1f9d55; color: #fff; } .big.stop { background: #374151; color: #fff; }
+    .big.red { background: #b91c1c; color: #fff; } .big.light { background: #fff; color: var(--ink); border: 2px solid var(--card-border); }
+    .big.home { background: #7c3aed; color: #fff; }
+    .sheet-box { background: #fff; border: 2px solid #1f9d55; border-radius: 18px; padding: 18px; margin-bottom: 16px; display: none; }
+    .sheet-box h3 { font-size: 20px; margin-bottom: 10px; }
+    .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 14px; }
+    @media (max-width: 600px) { .chips { grid-template-columns: repeat(2, 1fr); } }
+    .chip { min-height: 56px; border: 2px solid var(--card-border); background: #fff; border-radius: 12px; font-size: 17px; font-weight: 800; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+    .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .big-input { width: 100%; font-size: 18px; padding: 14px; border: 2px solid var(--card-border); border-radius: 12px; font-family: 'DM Sans', sans-serif; }
     .tab-badge { display: inline-flex; align-items: center; justify-content: center; background: var(--coral); color: var(--white); font-size: 10px; width: 18px; height: 18px; border-radius: 50%; margin-left: 6px; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
@@ -162,34 +177,42 @@
 
   <!-- TAB: TODAY -->
   <div class="tab-panel active" id="tab-today">
-    <div class="card">
-      <div class="card-title">What customers see right now</div>
-      <div id="now-preview" style="font-size:15px;font-weight:600"></div>
-      <p style="font-size:13px;color:var(--ink-muted);margin-top:6px">Tip: you can also text <strong>(757) 970-3964</strong> something like "here at Blackstone &amp; Shields till 8" and we'll update this for you.</p>
+    <div class="now-box"><div style="font-size:13px;font-weight:600;color:var(--ink-muted);margin-bottom:6px">WHAT CUSTOMERS SEE RIGHT NOW</div><div id="now-preview"></div></div>
+
+    <div class="big-grid">
+      <button class="big go" id="btn-live" onclick="openLive()">📍 I'm open now<small>Put me on the map</small></button>
+      <button class="big stop" onclick="leaveSpot()" id="btn-done">✅ Done for today<small>Take me off the map for now</small></button>
+      <button class="big red" onclick="setOverride('closed')">⛔ Closed today<small>Not opening today</small></button>
+      <button class="big light" onclick="openSpecial()">⭐ Post a special<small>Shows until midnight</small></button>
     </div>
-    <div class="card">
-      <div class="card-title">📍 Where are you parked today?</div>
-      <div class="form-grid">
-        <div class="form-group full"><label>Spot description customers will see</label><input type="text" id="t-spot" maxlength="120" placeholder="e.g. Blackstone &amp; Shields, in the Walgreens lot" /></div>
-        <div class="form-group"><label>Here until</label><input type="time" id="t-until" /></div>
-        <div class="form-group"><label>Location</label><div id="t-gps-status" style="font-size:13px;color:var(--ink-muted);padding-top:10px">We'll use your phone's GPS when you tap the button.</div></div>
+
+    <div class="sheet-box" id="live-box">
+      <h3 id="live-title">📍 How long are you open?</h3>
+      <div class="chips" id="until-chips">
+        <button class="chip" data-h="1" onclick="pickUntil(this)">1 hour</button>
+        <button class="chip" data-h="2" onclick="pickUntil(this)">2 hours</button>
+        <button class="chip on" data-h="3" onclick="pickUntil(this)">3 hours</button>
+        <button class="chip" data-h="x" onclick="pickUntil(this)">Until...</button>
       </div>
-      <button class="save-btn" onclick="hereNow()">📍 I'm here now</button>
-      <button class="save-btn" style="background:#fff;color:var(--ink);border:1.5px solid var(--border);margin-left:8px" onclick="leaveSpot()">Done for today</button>
+      <input type="time" id="t-until" class="big-input" style="display:none;margin-bottom:12px" />
+      <label style="font-size:15px;font-weight:700;display:block;margin-bottom:6px" id="spot-label">Where are you? (optional)</label>
+      <input type="text" id="t-spot" class="big-input" maxlength="120" placeholder="Blackstone &amp; Shields, Walgreens lot" />
+      <p id="home-warn" style="display:none;font-size:14px;color:#6d28d9;margin-top:8px">🏠 Your pin shows where your phone is, only until the time you picked. Then it disappears and your address is hidden again.</p>
+      <div id="t-gps-status" style="font-size:14px;color:var(--ink-muted);margin-top:8px">We'll use your phone's location when you tap the button.</div>
+      <button class="big go" style="margin-top:12px" onclick="hereNow()" id="btn-golive">📍 Put me on the map</button>
     </div>
-    <div class="card">
-      <div class="card-title">Open or closed right now</div>
-      <p style="font-size:13px;color:var(--ink-muted);margin-bottom:12px">This overrides your regular hours until the end of today.</p>
-      <button class="save-btn" style="background:#1f9d55" onclick="setOverride('open')">🟢 We're open now</button>
-      <button class="save-btn" style="background:#6b6360;margin-left:8px" onclick="setOverride('closed')">⛔ Closed today</button>
-      <button class="save-btn" style="background:#fff;color:var(--ink);border:1.5px solid var(--border);margin-left:8px" onclick="setOverride(null)">Use my regular hours</button>
+
+    <div class="sheet-box" id="special-box" style="border-color:#f59e0b">
+      <h3>⭐ Today's special</h3>
+      <input type="text" id="t-special" class="big-input" maxlength="140" placeholder="Birria tacos 3 for $10 today only" />
+      <div class="big-grid" style="margin-top:12px;margin-bottom:0">
+        <button class="big go" onclick="saveSpecial()">Post it</button>
+        <button class="big light" onclick="clearSpecial()">Remove special</button>
+      </div>
     </div>
-    <div class="card">
-      <div class="card-title">⭐ Today's special</div>
-      <div class="form-grid"><div class="form-group full"><label>Shows on the map and your page until midnight</label><input type="text" id="t-special" maxlength="140" placeholder="e.g. Birria tacos 3 for $10 today only" /></div></div>
-      <button class="save-btn" onclick="saveSpecial()">Post special</button>
-      <button class="save-btn" style="background:#fff;color:var(--ink);border:1.5px solid var(--border);margin-left:8px" onclick="clearSpecial()">Remove</button>
-    </div>
+
+    <button class="big light" style="min-height:56px;font-size:16px" onclick="setOverride(null)">↩️ Go back to my regular hours</button>
+    <p style="font-size:15px;color:var(--ink-muted);margin-top:14px">Easier: text <strong>(757) 970-3964</strong> something like "here at Blackstone &amp; Shields till 8" or "closed today" and we'll update it for you.</p>
   </div>
 
   <!-- TAB: MENU & PHOTOS -->
@@ -255,7 +278,16 @@
       <button class="save-btn" onclick="saveHours()">Save hours</button>
     </div>
 
-    <div class="card">
+    <div class="card" id="home-card">
+      <div class="card-title">🏠 Do you sell from your home?</div>
+      <p style="font-size:15px;color:var(--ink-muted);margin-bottom:12px">If yes, we hide your address. Your pin only shows when you tap "I'm selling now", and it disappears at the time you pick.</p>
+      <div class="big-grid" style="margin-bottom:0">
+        <button class="big home" id="home-yes" onclick="setHome(true)">🏠 Yes, I sell from home<small>Hide my address</small></button>
+        <button class="big light" id="home-no" onclick="setHome(false)">🚚 No, I have a usual spot</button>
+      </div>
+    </div>
+
+    <div class="card" id="usual-card">
       <div class="card-title">Usual spot on the map</div>
       <p style="font-size:13px;color:var(--ink-muted);margin-bottom:1rem;">Where your pin shows when you haven't posted a spot for today. Park at your usual spot and tap "Use my current location", or enter coordinates.</p>
       <button class="save-btn" style="background:#fff;color:var(--ink);border:1.5px solid var(--border);margin-bottom:12px" onclick="useGpsForUsual()">📍 Use my current location</button>
@@ -497,6 +529,7 @@
     renderMenu();
     loadPhotos();
     renderToday();
+    applyHomeMode();
 
     loadViews();
     const badge = document.getElementById('status-badge');
@@ -700,19 +733,51 @@
       navigator.geolocation.getCurrentPosition(p => ok(p.coords), () => fail(new Error('Please allow location access, then try again')), { enableHighAccuracy: true, timeout: 15000 });
     });
   }
+  let untilHours = 3;
+  function openLive() { document.getElementById('special-box').style.display = 'none'; const b = document.getElementById('live-box'); b.style.display = 'block'; b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function openSpecial() { document.getElementById('live-box').style.display = 'none'; const b = document.getElementById('special-box'); b.style.display = 'block'; b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function pickUntil(btn) {
+    document.querySelectorAll('#until-chips .chip').forEach((c) => c.classList.remove('on')); btn.classList.add('on');
+    untilHours = btn.dataset.h === 'x' ? null : Number(btn.dataset.h);
+    document.getElementById('t-until').style.display = untilHours ? 'none' : 'block';
+  }
+  function untilIso() {
+    if (untilHours) return new Date(Date.now() + untilHours * 3600e3).toISOString();
+    return todayAtLocal(document.getElementById('t-until').value || '20:00');
+  }
+  function applyHomeMode() {
+    const home = !!(restaurant && restaurant.home_based);
+    document.getElementById('btn-live').innerHTML = home ? '🏠 I\'m selling now<small>Show my spot until the time I pick</small>' : '📍 I\'m open now<small>Put me on the map</small>';
+    document.getElementById('btn-done').innerHTML = home ? '🛑 Stop selling<small>Hide my location now</small>' : '✅ Done for today<small>Take me off the map for now</small>';
+    document.getElementById('live-title').textContent = home ? '🏠 How long are you selling?' : '📍 How long are you open?';
+    document.getElementById('spot-label').textContent = home ? 'Pickup note (optional, don\'t type your full address)' : 'Where are you? (optional)';
+    document.getElementById('t-spot').placeholder = home ? 'Knock at the side gate' : 'Blackstone & Shields, Walgreens lot';
+    document.getElementById('home-warn').style.display = home ? 'block' : 'none';
+    document.getElementById('btn-golive').textContent = home ? '🏠 Start selling' : '📍 Put me on the map';
+    document.getElementById('usual-card').style.display = home ? 'none' : 'block';
+    document.getElementById('home-yes').style.outline = home ? '4px solid #c4b5fd' : 'none';
+    document.getElementById('home-no').style.outline = home ? 'none' : '4px solid var(--card-border)';
+  }
+  async function setHome(on) {
+    if (on && !confirm('Hide your address? Your pin will only show while you tap "I\'m selling now".')) return;
+    const ok = await patchRestaurant(on ? { home_based: true, address: null, latitude: null, longitude: null } : { home_based: false }, on ? '🏠 Address hidden. Tap "I\'m selling now" when you open.' : 'Got it. Set your usual spot below.');
+    if (ok) { applyHomeMode(); if (!on) switchTab('listing', document.querySelectorAll('.tab-btn')[1]); }
+  }
   async function hereNow() {
     const st = document.getElementById('t-gps-status');
     st.textContent = 'Getting your location...';
     try {
       const c = await getGps();
       st.textContent = `Got it (accurate to about ${Math.round(c.accuracy)} m)`;
-      const until = todayAtLocal(document.getElementById('t-until').value || '20:00');
-      await patchRestaurant({ today_lat: c.latitude, today_lng: c.longitude, today_spot: document.getElementById('t-spot').value.trim() || null, today_until: until }, '📍 Your spot is live on the map!');
+      const until = untilIso();
+      const ok = await patchRestaurant({ today_lat: c.latitude, today_lng: c.longitude, today_spot: document.getElementById('t-spot').value.trim() || null, today_until: until, open_override: null, open_override_until: null }, restaurant.home_based ? '🏠 You\'re live! Your spot hides itself at ' + new Date(until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '📍 Your spot is live on the map!');
+      if (ok) document.getElementById('live-box').style.display = 'none';
     } catch (e) { st.textContent = e.message; showToast(e.message); }
   }
-  async function leaveSpot() { await patchRestaurant({ today_until: new Date().toISOString() }, 'Spot cleared. See you next time!'); }
+  async function leaveSpot() { await patchRestaurant({ today_until: new Date().toISOString(), today_lat: restaurant.home_based ? null : restaurant.today_lat, today_lng: restaurant.home_based ? null : restaurant.today_lng }, restaurant.home_based ? '🛑 Location hidden. See you next time!' : 'Spot cleared. See you next time!'); }
   async function setOverride(mode) {
-    await patchRestaurant(mode ? { open_override: mode, open_override_until: endOfTodayLocal() } : { open_override: null, open_override_until: null },
+    if (mode === 'closed' && !confirm('Mark closed for the rest of today?')) return;
+    await patchRestaurant(mode ? { open_override: mode, open_override_until: endOfTodayLocal(), ...(mode === 'closed' ? { today_until: new Date().toISOString() } : {}) } : { open_override: null, open_override_until: null },
       mode === 'open' ? '🟢 Marked open' : mode === 'closed' ? '⛔ Marked closed for today' : 'Back to your regular hours');
   }
   async function saveSpecial() {

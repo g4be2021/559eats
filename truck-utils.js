@@ -53,6 +53,7 @@
       const until = new Date(live.until).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
       return { state: 'open', label: `Here now · until ${until}`, todayText };
     }
+    if (r && r.home_based) return { state: 'closed', label: '🏠 Sells from home · not selling right now', todayText };
     if (!rows.length) return { state: 'unknown', label: 'Hours not posted', todayText };
     if (!today || today.is_closed) return { state: 'closed', label: 'Closed today', todayText };
     const o = toMin(today.open_time), c = toMin(today.close_time);
