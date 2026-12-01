@@ -325,9 +325,16 @@ function renderSignup(m, p) {
       <dt>Phone</dt><dd>${esc(fmtPhone(p.phone))}</dd>
       <dt>Food</dt><dd>${esc(c.food_type || app.food_type || '')}</dd>
       <dt>Spot</dt><dd>${esc(c.cross_streets || c.street_address || p.address || '')}</dd>
-      <dt>Hours</dt><dd>${esc(c.schedule_notes || app.notes || '')}</dd>
+      <dt>Hours</dt><dd>${esc(c.schedule_notes || app.notes || '')}${Array.isArray(c.schedule) && c.schedule.length ? '<br><small>' + c.schedule.map((d) => esc(d.day.slice(0, 3) + ' ' + (d.closed ? 'closed' : d.open + '-' + d.close))).join(' · ') + '</small>' : ''}</dd>
+      ${Array.isArray(c.stops) && c.stops.length ? `<dt>Spots</dt><dd>${c.stops.map((x) => esc((x.day || x.date) + ' ' + x.start + '-' + x.end + ' ' + x.place)).join('<br>')}</dd>` : ''}
+      ${c.vendor_type ? `<dt>Type</dt><dd>${esc(c.vendor_type)}</dd>` : ''}
+      ${c.social || app.instagram ? `<dt>Social</dt><dd>${esc(c.social || app.instagram)}</dd>` : ''}
+      ${c.other_details ? `<dt>Also said</dt><dd>${esc(c.other_details)}</dd>` : ''}
+      <dt>Signed up by</dt><dd>${esc({ phone_call: '📞 Phone call', inbound_sms: '💬 Text', website_apply: '🌐 Website form', met_in_person: '🤝 In person' }[p.source] || p.source || '')}</dd>
+      <dt>OK to text?</dt><dd>${c.sms_consent?.given || app.sms_consent ? '✅ Yes' : '❌ No, call them'}</dd>
+      ${c.phone_call ? `<dt>Call summary</dt><dd>${esc(c.phone_call.summary || '')}${c.phone_call.recording_url ? ` <a href="${esc(c.phone_call.recording_url)}" target="_blank" rel="noopener">▶ Listen</a>` : ''}</dd>` : ''}
       ${p.ai_reason ? `<dt>Note</dt><dd>${esc(p.ai_reason)}</dd>` : ''}
-    </dl></div>
+    </dl>${c.phone_call?.transcript ? `<details style="margin-top:8px"><summary>Full call transcript</summary><pre style="white-space:pre-wrap;font-size:13px">${esc(c.phone_call.transcript)}</pre></details>` : ''}</div>
     <div class="card"><h2>Do something</h2>
       <label class="l" for="s-spot">Spot for the map pin</label>
       <input id="s-spot" value="${esc(c.cross_streets || c.street_address || '')}" placeholder="Cedar & Jensen">
@@ -406,7 +413,7 @@ async function approveSignup(id) {
   const r = await fetch('/api/vendor-sms', { method: 'POST', headers: authH(), body: JSON.stringify({ action: 'force_approve', prospect_id: id }) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || d.error) return toast(d.error || 'Could not approve');
-  toast(d.texted ? '✅ Live. They got the "you\'re live" text.' : '✅ Live on the map.'); selected = null; document.body.classList.remove('detail'); await load();
+  toast(d.texted ? '✅ Live. They got the "you\'re live" text.' : d.call ? '✅ Live. They did not OK texts, so call them to say they are live.' : '✅ Live on the map.'); selected = null; document.body.classList.remove('detail'); await load();
 }
 async function denySignup(id) {
   if (!confirm('Deny this signup? They will not get a text.')) return;
