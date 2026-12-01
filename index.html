@@ -172,7 +172,8 @@
   .night .pin.live{box-shadow:0 0 18px 6px rgba(244,63,94,.5),0 3px 10px rgba(0,0,0,.5)}
   .night .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.closed{opacity:.55}
   .night .cluster{box-shadow:0 0 0 3px rgba(232,81,42,.5),0 0 18px 4px rgba(232,81,42,.35)}
-  .night .legend{background:rgba(35,24,20,.92);color:#e9d9cf}
+  .map-night .legend{background:rgba(35,24,20,.92);color:#e9d9cf}
+  .map-night .lg-shapes{border-left-color:#4a3a33}
   .night-btn{width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:#fff;border:none;border-radius:4px;cursor:pointer;font-size:17px;padding:0;line-height:1}
   .night-btn:hover{background:#f4f4f4}
   @media (max-width:760px){.night-btn{width:40px;height:40px;font-size:19px}}
@@ -275,7 +276,7 @@
     const mapEl = document.getElementById('map');
     const applyNight = () => {
       const on = nightPref === 'on' ? true : nightPref === 'off' ? false : isNightNow();
-      mapEl.classList.toggle('night', on);
+      mapEl.classList.toggle('night', on); document.body.classList.toggle('map-night', on);
       const b = document.querySelector('.night-btn'); if (b) { b.textContent = on ? '☀️' : '🌙'; b.title = on ? 'Day map' : 'Night map'; }
     };
     const NightCtl = L.Control.extend({ options: { position: 'topright' }, onAdd() {
