@@ -109,7 +109,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
 (async()=>{
   const id=new URLSearchParams(location.search).get('id')||window.TRUCK_ID||(location.pathname.match(/\/truck\/([0-9a-f-]{36})/)||[])[1];
   if(!id||!/^[0-9a-f-]{36}$/i.test(id)) return notFound();
-  const cols='id,name,cuisine_type,neighborhood,address,latitude,longitude,phone,website,description,is_food_truck,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,menu,instagram,facebook,accepts,is_featured,sponsored_until,sponsor_tier,hours_source,vendor_type';
+  const cols='id,name,cuisine_type,neighborhood,address,latitude,longitude,phone,website,description,is_food_truck,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,menu,instagram,facebook,accepts,is_featured,sponsored_until,sponsor_tier,hours_source,vendor_type,home_based';
   const [rows,hours,photos]=await Promise.all([
     get(`restaurants?id=eq.${id}&select=${cols}&limit=1`),
     get(`hours?restaurant_id=eq.${id}&select=restaurant_id,day_of_week,open_time,close_time,is_closed`),
@@ -162,6 +162,8 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19}).addTo(mm);
     L.marker(pos,{icon:L.divIcon({className:'',html:`<div style="width:42px;height:42px;border-radius:50%;background:#fff;border:3px solid ${live?'#2563eb':st.state==='open'?'#1f9d55':st.state==='closed'?'#dc2626':'#b9aea9'};display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 3px 10px rgba(0,0,0,.25)">${icon}</div>`,iconSize:[42,42],iconAnchor:[21,21]})}).addTo(mm);
   }
+  if(!pos&&d.home_based){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='🏠 Sells from home';document.getElementById('todayText').innerHTML='<span class="muted">Their pickup spot shows here only while they are selling. Check back or follow them for their next sale.</span>';}
+
 
   document.getElementById('rDesc').textContent=d.description||`${d.name} is a ${d.cuisine_type?d.cuisine_type.toLowerCase()+' ':''}food truck${d.neighborhood?' in '+d.neighborhood:' in the Fresno area'}.`;
 
