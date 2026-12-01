@@ -12,6 +12,8 @@
     'Sign out': 'Cerrar sesión',
     'Your truck': 'Su truck',
     'Approved': 'Aprobado',
+    'approved': 'Aprobado',
+    'pending': 'Pendiente',
     'Pending': 'Pendiente',
     'Tell customers where you are today, update your menu and photos, and manage catering requests.': 'Diga a sus clientes dónde está hoy, actualice su menú y fotos, y maneje pedidos de catering.',
     'View your public page →': 'Ver su página pública →',
@@ -157,6 +159,8 @@
     'Commission': 'Comisión',
     'Commission owed': 'Comisión pendiente',
     'No reservations yet': 'Todavía no hay reservaciones',
+    "When customers book a table, they'll show up here.": 'Cuando un cliente reserve, aparece aquí.',
+    "When someone submits a catering request, it'll appear here.": 'Cuando alguien mande un pedido de catering, aparece aquí.',
     'No catering requests yet': 'Todavía no hay pedidos de catering',
     'No commission history yet': 'Todavía no hay historial de comisiones',
     '✓ Confirm': '✓ Confirmar',
@@ -323,8 +327,11 @@
     if (lang !== 'es' || !s) return s;
     const t = s.trim();
     if (!t) return s;
-    let out = ES[t];
-    if (out === undefined) for (const [re, fn] of RULES) { const m = t.match(re); if (m) { out = fn(...m); break; } }
+    const bullet = t.match(/^(● |• )/);
+    const core = bullet ? t.slice(bullet[0].length) : t;
+    let out = ES[core] ?? ES[core.toLowerCase()];
+    if (out === undefined) for (const [re, fn] of RULES) { const m = core.match(re); if (m) { out = fn(...m); break; } }
+    if (out !== undefined && bullet) out = bullet[0] + out;
     if (out === undefined) return s;
     const lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0];
     return lead + out + tail;
