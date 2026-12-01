@@ -551,7 +551,7 @@
     document.getElementById('f-instagram').value = restaurant.instagram || '';
     document.getElementById('f-facebook').value = restaurant.facebook || '';
     document.getElementById('f-accepts').innerHTML = PAY_TYPES.map(t => `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="${t}" ${(restaurant.accepts||[]).includes(t)?'checked':''}> ${t}</label>`).join('');
-    document.getElementById('view-page-link').href = '/truck/' + restaurant.id;
+    document.getElementById('view-page-link').href = DEMO ? '/restaurant?id=' + restaurant.id + '&demo=1' : '/truck/' + restaurant.id;
     menuItems = Array.isArray(restaurant.menu) ? restaurant.menu : [];
     renderMenu();
     loadPhotos();
@@ -1218,11 +1218,15 @@
       instagram: 'demo_tacos', facebook: null, accepts: ['Cash', 'Card'], status: 'approved', menu: [{ name: 'Asada taco', price: '2.50', desc: '' }, { name: 'Birria plate', price: '14', desc: '3 tacos with consomé' }],
       home_based: false, today_lat: null, today_lng: null, today_spot: null, today_until: null, open_override: null, open_override_until: null, special: null, special_until: null };
     const D = { hours: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((d, i) => ({ restaurant_id: R.id, day_of_week: d, open_time: '17:00', close_time: '22:00', is_closed: i === 0 })), photos: [] };
+    // A truck typed in on /admin/demo replaces the sample truck; changes are kept so the map and truck page match
+    let saved = null; try { saved = JSON.parse(localStorage.getItem('559eats_demo') || 'null'); } catch (e) {}
+    if (saved && saved.R) { Object.assign(R, saved.R); D.hours = saved.hours || D.hours; D.stops = saved.stops || []; D.photos = saved.photos || []; }
+    const keep = () => { try { localStorage.setItem('559eats_demo', JSON.stringify({ ...(saved || {}), R, hours: D.hours, stops: D.stops || [], photos: D.photos })); } catch (e) {} };
     getSession = async () => (session = { access_token: 'demo' });
     getUserEmail = async () => ({ email: 'demo@559eats.com' });
     logout = () => { location.href = '/admin/crm'; };
     initStripe = () => {};
-    api = async (path, method = 'GET', body = null) => {
+    const demoApi = async (path, method = 'GET', body = null) => {
       const t = path.split('?')[0];
       if (t === 'owners') return [{ id: 'demo', email: 'demo@559eats.com', restaurants: R }];
       if (t === 'restaurants' && method === 'PATCH') { Object.assign(R, body); if (body.home_based) Object.assign(R, { address: null, latitude: null, longitude: null }); return [R]; }
@@ -1244,11 +1248,12 @@
       if (t === 'checkin_stats') return [{ week: 5, total: 31 }];
       return [];
     };
+    api = async (path, method = 'GET', body = null) => { const out = await demoApi(path, method, body); if (method !== 'GET') keep(); return out; };
     subApi = async () => ({ error: 'Billing is turned off in the demo.' });
     document.addEventListener('DOMContentLoaded', () => {}, { once: true });
     const bar = document.createElement('div');
     bar.style.cssText = 'position:sticky;top:0;z-index:200;background:#7c3aed;color:#fff;font:700 15px DM Sans,sans-serif;padding:10px 14px;text-align:center';
-    bar.innerHTML = '👀 VENDOR DEMO. This is exactly what vendors see. Nothing here is saved or shown to customers. <a href="/admin/crm" style="color:#fff;text-decoration:underline;margin-left:8px">Back to admin</a>';
+    bar.innerHTML = '👀 VENDOR DEMO. Nothing here is saved or shown to customers. <a href="/?demo=1" target="_blank" style="color:#fff;text-decoration:underline;margin-left:8px">🗺 See it on the map</a> <a href="/admin/demo" style="color:#fff;text-decoration:underline;margin-left:8px">✏️ New demo truck</a> <a href="/admin/crm" style="color:#fff;text-decoration:underline;margin-left:8px">Back to admin</a>';
     document.body.insertBefore(bar, document.body.firstChild);
   }
 

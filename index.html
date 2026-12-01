@@ -580,9 +580,14 @@
         const stops = r3.ok ? await r3.json() : [];
         if (Array.isArray(trucks)) trucks.forEach((t) => { t.stops = stops.filter((x) => x.restaurant_id === t.id); });
         if (!Array.isArray(trucks)) throw new Error('bad data');
+        // Vendor demo (/?demo=1): add the truck typed in on /admin/demo, on this device only
+        let demoId = null;
+        if (new URLSearchParams(location.search).has('demo')) {
+          try { const d = JSON.parse(localStorage.getItem('559eats_demo') || 'null'); if (d && d.R) { const t = Object.assign({}, d.R, { stops: d.stops || [] }); trucks.unshift(t); hours = hours.concat(d.hours || []); demoId = t.id; Truck.trackView = () => {}; } } catch (e) {}
+        }
         buildChips(); render(); labelZoom();
         const pts = trucks.map((t) => t._pos).filter(Boolean);
-        const want = new URLSearchParams(location.search).get('truck');
+        const want = new URLSearchParams(location.search).get('truck') || demoId;
         if (want && markers[want]) openTruck(want);
         else {
           // Start on Fresno/Clovis where most trucks are; zoom out to see the rest of the valley
