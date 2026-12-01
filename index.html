@@ -328,9 +328,9 @@
       return c >= 22 * 60 || c < o;
     }
     function visible() {
-      const q = filters.q.toLowerCase(), favs = Truck.favs();
+      const q = Truck.plain(filters.q), favs = Truck.favs();
       let list = trucks.filter((t) => {
-        if (q && ![t.name, t.cuisine_type, t.neighborhood, t.address, t.today_spot, t.special].some((v) => (v || '').toLowerCase().includes(q))) return false;
+        if (q && ![t.name, t.cuisine_type, t.neighborhood, t.address, t.today_spot, t.special].some((v) => Truck.plain(v).includes(q))) return false;
         const c = filters.chip;
         if (c === 'open') return t._status.state === 'open';
         if (c === 'late') return isLate(t);
