@@ -500,12 +500,21 @@
   async function loadViews() {
     try {
       const since = new Date(Date.now() - 6 * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
-      const rows = await api(`truck_views?restaurant_id=eq.${restaurant.id}&day=gte.${since}&select=page_views,map_views`);
-      let p = 0, m = 0; (rows || []).forEach(r => { p += r.page_views; m += r.map_views; });
+      const [rows, rs, cs] = await Promise.all([
+        api(`truck_views?restaurant_id=eq.${restaurant.id}&day=gte.${since}&select=map_views`),
+        api(`review_stats?restaurant_id=eq.${restaurant.id}`).catch(() => []),
+        api(`checkin_stats?restaurant_id=eq.${restaurant.id}`).catch(() => []),
+      ]);
+      let m = 0; (rows || []).forEach(r => { m += r.map_views; });
+      const r = (rs || [])[0], c = (cs || [])[0];
       const el = document.getElementById('views-card');
-      el.innerHTML = (p + m)
-        ? `👀 <strong>${p + m} ${p + m === 1 ? 'person' : 'people'}</strong> looked at your truck on 559eats in the last 7 days <span style="color:var(--ink-muted,#7a6e6a);font-size:.85rem">(${m} tapped your pin on the map, ${p} opened your page)</span>. Keep your hours and today's spot up to date so they find you open.`
-        : `👀 Your truck is on the map. Post your hours and today's spot so people who look you up can find you open.`;
+      const extra = [
+        r && r.ratings ? `⭐ <strong>${Number(r.avg_rating).toFixed(1)}</strong> from ${r.ratings} ${r.ratings === 1 ? 'rating' : 'ratings'}` : '',
+        c && c.week ? `📍 ${c.week} ${c.week === 1 ? 'check-in' : 'check-ins'} this week` : '',
+      ].filter(Boolean).join(' · ');
+      el.innerHTML = (m
+        ? `👆 <strong>${m} ${m === 1 ? 'tap' : 'taps'}</strong> on your pin on the map in the last 7 days.`
+        : `👆 Your truck is on the map. Post your hours and today's spot so people find you open.`) + (extra ? `<div style="margin-top:6px">${extra}</div>` : '');
       el.style.display = 'block';
     } catch (e) {}
   }
@@ -1231,6 +1240,8 @@
         return D.stops;
       }
       if (t === 'truck_views') return [{ page_views: 14, map_views: 37 }];
+      if (t === 'review_stats') return [{ avg_rating: 4.7, ratings: 12 }];
+      if (t === 'checkin_stats') return [{ week: 5, total: 31 }];
       return [];
     };
     subApi = async () => ({ error: 'Billing is turned off in the demo.' });
