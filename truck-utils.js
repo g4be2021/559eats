@@ -67,6 +67,20 @@
     if (st) return { lat: st.latitude, lng: st.longitude, note: st.label, until: laAt(todayISO(), st.end_time).toISOString(), scheduled: true };
     return null;
   }
+  // Vendors with more than one truck/cart open at the same time: every spot open now
+  // (or opening at the same next time today) gets its own pin. The first one is the main pin.
+  function sameTimeSpots(r) {
+    if (!r) return [];
+    if (r.today_lat && r.today_lng && future(r.today_until)) return [];
+    if (r.open_override === 'closed' && future(r.open_override_until)) return [];
+    const m = nowLocal().minutes, list = stopsToday(r);
+    let group = list.filter((x) => m >= toMin(x.start_time) && m < toMin(x.end_time));
+    if (!group.length) {
+      const up = list.filter((x) => toMin(x.start_time) > m);
+      if (up.length) { const s = toMin(up[0].start_time); group = up.filter((x) => toMin(x.start_time) === s); }
+    }
+    return group.length > 1 ? group : [];
+  }
   // Where to put the pin: live spot, then where they're headed next today, then the usual spot
   function position(r) {
     const live = liveSpot(r);
@@ -208,5 +222,5 @@
       }).catch(() => {});
     } catch (e) {}
   }
-  window.Truck = { tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, stopsToday, currentStop, nextStop, upcomingStops, laAt, todayISO, plain, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
+  window.Truck = { tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, stopsToday, currentStop, nextStop, upcomingStops, laAt, todayISO, plain, sameTimeSpots, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
 })();

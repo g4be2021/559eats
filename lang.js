@@ -457,6 +457,8 @@
 "🗺 See on map": "🗺 Ver en el mapa",
 "🎉 Book for an event": "🎉 Reservar para un evento",
 "📍 Next spot today": "📍 Siguiente lugar hoy",
+"📍 Open now at": "📍 Abierto ahora en",
+"📍 Today at": "📍 Hoy en",
 "📍 Usual spot": "📍 Lugar de siempre",
 "🏠 Sells from home": "🏠 Vende desde casa",
 "Their pickup spot shows here only while they are selling. Check back or follow them for their next sale.": "Su lugar para recoger solo sale aquí mientras está vendiendo. Vuelva a revisar o sígalos para su próxima venta.",
