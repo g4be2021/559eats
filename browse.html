@@ -120,12 +120,13 @@ document.getElementById('near').addEventListener('click',()=>{const b=document.g
 (async()=>{
   try{
     const cols='id,name,cuisine_type,neighborhood,address,latitude,longitude,description,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,is_featured,sponsored_until,sponsor_tier,vendor_type,home_based';
-    const [a,b,c]=await Promise.all([
+    const [a,b,c,d]=await Promise.all([
       fetch(`${SUPA}/rest/v1/restaurants?select=${cols}&is_active=eq.true&status=eq.approved&order=name.asc&limit=1000`,{headers:H}).then(r=>r.json()),
       fetch(`${SUPA}/rest/v1/hours?select=restaurant_id,day_of_week,open_time,close_time,is_closed&limit=10000`,{headers:H}).then(r=>r.ok?r.json():[]),
       fetch(`${SUPA}/rest/v1/photos?select=restaurant_id,url,is_primary,sort_order&order=is_primary.desc,sort_order.asc&limit=2000`,{headers:H}).then(r=>r.ok?r.json():[]),
+      fetch(`${SUPA}/rest/v1/stops?select=restaurant_id,day_of_week,on_date,start_time,end_time,label,latitude,longitude&or=(on_date.is.null,on_date.gte.${new Date(Date.now()-864e5).toISOString().slice(0,10)})&limit=5000`,{headers:H}).then(r=>r.ok?r.json():[]),
     ]);
-    trucks=Array.isArray(a)?a:[];hours=b;(c||[]).forEach(p=>{if(!photos[p.restaurant_id])photos[p.restaurant_id]=p.url;});
+    trucks=Array.isArray(a)?a:[];hours=b;trucks.forEach(t=>{t.stops=(d||[]).filter(x=>x.restaurant_id===t.id);});(c||[]).forEach(p=>{if(!photos[p.restaurant_id])photos[p.restaurant_id]=p.url;});
     chips();render();
   }catch(e){document.getElementById('meta').textContent='Could not load trucks. Please refresh.';}
 })();

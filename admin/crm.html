@@ -186,7 +186,7 @@ async function load() {
   const pr = p || [];
   signups = pr.filter((x) => !x.restaurant_id && !['denied', 'opted_out', 'not_interested'].includes(x.status) && (x.name || x.collected_data?.business_name));
   trucks.forEach((r) => compute(r, pr));
-  renderChips(); renderList(); if (selected) renderDetail();
+  renderChips(); renderList(); if (selected) { await renderDetail(); if (selKind === 'truck') loadStops(selected); }
 }
 
 function compute(t, pr) {
@@ -240,7 +240,7 @@ function renderList() {
     </div>`;
   }).join('') : '<div class="empty">Nothing here.</div>';
 }
-function pick(id, kind) { selected = id; selKind = kind; document.body.classList.add('detail'); renderList(); renderDetail(); }
+function pick(id, kind) { selected = id; selKind = kind; document.body.classList.add('detail'); renderList(); Promise.resolve(renderDetail()).then(() => { if (kind === 'truck') loadStops(id); }); }
 function back() { document.body.classList.remove('detail'); selected = null; renderList(); }
 
 async function renderDetail() {
@@ -269,6 +269,16 @@ async function renderDetail() {
       <a class="act" href="/admin/calls.html#${t.id}">✏️ Edit hours &amp; spot</a>
       <button class="act" style="background:#ede9fe" onclick="toggleHome('${t.id}', ${!t.home_based})">${t.home_based ? '🚚 Show usual spot again' : '🏠 Sells from home (hide address)'}</button>
     </div></div>
+    <div class="card"><h2>📅 Planned spots</h2>
+      <div id="stopList" class="hist"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+        <select id="s-when"><option value="">Every week on...</option>${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((d) => `<option value="${d}">Every ${d}</option>`).join('')}<option value="date">One day only (pick date)</option></select>
+        <input type="date" id="s-date" style="display:none">
+        <input type="time" id="s-start" value="11:00"><input type="time" id="s-end" value="14:00">
+      </div>
+      <input id="s-place" placeholder="Where? e.g. Fresno City College or Cedar & Gettysburg" style="margin-top:8px">
+      <button class="act go" style="width:100%;margin-top:8px" onclick="addStop('${t.id}')">➕ Add spot</button>
+    </div>
     <div class="card"><h2>Info</h2><dl>
       <dt>Phone</dt><dd>${esc(fmtPhone(t.phone) || 'none')}</dd>
       <dt>Spot</dt><dd>${t.home_based ? '🏠 Sells from home. Address hidden. Pin shows only while they go live.' : esc(t.address || 'unknown')}</dd>
@@ -282,6 +292,27 @@ async function renderDetail() {
       <div class="hist" style="margin-top:10px">${t._acts.map((x) => `<div><b>${esc(OUT[x.outcome] || x.outcome)}</b> <small>${new Date(x.at).toLocaleString()}${x.by ? ' · ' + esc(x.by) : ''}</small>${x.note ? '<br>' + esc(x.note) : ''}</div>`).join('') || '<small>Nothing yet</small>'}</div>
     </div>`;
 }
+async function loadStops(id) {
+  const el = $('stopList'); if (!el) return;
+  const w = $('s-when'); if (w) w.onchange = () => { $('s-date').style.display = w.value === 'date' ? 'block' : 'none'; };
+  const rows = (await Admin.api(`stops?restaurant_id=eq.${id}&select=*&order=on_date.asc.nullsfirst,start_time.asc`)) || [];
+  const order = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  rows.sort((a, b) => (a.on_date || '') .localeCompare(b.on_date || '') || order.indexOf(a.day_of_week) - order.indexOf(b.day_of_week) || a.start_time.localeCompare(b.start_time));
+  const t5 = (x) => String(x).slice(0, 5);
+  el.innerHTML = rows.length ? rows.map((r) => `<div><b>${r.on_date ? new Date(r.on_date + 'T12:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) : 'Every ' + r.day_of_week}</b> ${t5(r.start_time)}–${t5(r.end_time)} · ${esc(r.label)} <a style="color:#c0392b;cursor:pointer;margin-left:6px" onclick="delStop('${r.id}','${id}')">remove</a></div>`).join('') : '<small>No planned spots yet. The pin uses the usual spot.</small>';
+}
+async function addStop(id) {
+  const when = $('s-when').value, date = $('s-date').value, st = $('s-start').value, en = $('s-end').value, place = $('s-place').value.trim();
+  if (!when || (when === 'date' && !date)) return toast('Pick a day or a date');
+  if (!st || !en || en <= st) return toast('Check the start and end times');
+  if (!place) return toast('Type where they will be');
+  const g = await geocode(place); if (!g) return toast("Couldn't find that place. Try cross streets.");
+  const row = { restaurant_id: id, day_of_week: when === 'date' ? null : when, on_date: when === 'date' ? date : null, start_time: st, end_time: en, label: place, latitude: g.lat, longitude: g.lng };
+  const r = await Admin.fetch('stops', { method: 'POST', body: JSON.stringify(row) });
+  if (!r.ok) return toast('Not saved: ' + (await r.text()).slice(0, 80));
+  $('s-place').value = ''; toast('📅 Spot added. The map follows it.'); loadStops(id);
+}
+async function delStop(sid, id) { if (!confirm('Remove this spot?')) return; await Admin.api(`stops?id=eq.${sid}`, 'DELETE'); loadStops(id); }
 const OUT = { note: '📝 Note', no_answer: '📵 No answer', voicemail: '📼 Voicemail', callback: '🕐 Call back', link_sent: '📱 Link sent', not_interested: '🙅 Not interested', wrong_number: '❌ Wrong number', met: '🤝 Met in person' };
 
 function renderSignup(m, p) {
