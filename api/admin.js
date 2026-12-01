@@ -8,7 +8,7 @@ const { signAdmin, verifyAdminToken } = require('./_lib/admin-auth');
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://wlpugteoycouvvnhamnm.supabase.co';
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 const SECRET = process.env.ADMIN_SECRET;
-const TOKEN_HOURS = 12;
+const TOKEN_HOURS = 24 * 30; // stay signed in for 30 days on your own devices
 
 // Tables the admin pages are allowed to touch through this proxy
 const TABLES = new Set([

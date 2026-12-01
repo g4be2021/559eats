@@ -372,7 +372,7 @@ async function saveDetails(showToast) {
   if (addr && addr !== (t.address || '')) {
     patch.address = addr;
     try {
-      const g = await fetch('/api/geocode?address=' + encodeURIComponent(/,\s*(ca|california)\b/i.test(addr) ? addr : addr + ', CA'), { headers: { Authorization: 'Bearer ' + (sessionStorage.getItem('559eats-admin-token') || '') } }).then((r) => r.json());
+      const g = await fetch('/api/geocode?address=' + encodeURIComponent(/,\s*(ca|california)\b/i.test(addr) ? addr : addr + ', CA'), { headers: { Authorization: 'Bearer ' + ((localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token')) || '') } }).then((r) => r.json());
       const loc = g.results && g.results[0] && g.results[0].geometry.location;
       if (loc && loc.lat > 35.7 && loc.lat < 37.6 && loc.lng > -121 && loc.lng < -118.7) { patch.latitude = loc.lat; patch.longitude = loc.lng; patch.address = g.results[0].formatted_address.replace(/, USA$/, ''); moved = true; }
     } catch (e) { /* keep the typed address, pin stays where it was */ }
@@ -393,7 +393,7 @@ async function saveAndConfirm() {
   const phone = digits(document.getElementById('c-phone').value);
   if (phone.length !== 10) return toast('Enter their 10-digit cell in "Text the link to" first');
   if (!(await saveDetails(false))) return;
-  const auth = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sessionStorage.getItem('559eats-admin-token') || '') };
+  const auth = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ((localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token')) || '') };
   try {
     const r = await fetch('/api/claim-link', { method: 'POST', headers: auth, body: JSON.stringify({ a: 'confirm', restaurant_id: selected, phone, consent: true, lang: document.getElementById('c-lang').value }) });
     const d = await r.json().catch(() => ({}));
@@ -445,7 +445,7 @@ async function saidYes() {
   const phone = digits(document.getElementById('c-phone').value);
   if (phone.length !== 10) return toast('Enter their 10-digit cell number');
   const lang = document.getElementById('c-lang').value;
-  const auth = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sessionStorage.getItem('559eats-admin-token') || '') };
+  const auth = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ((localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token')) || '') };
   try {
     const mk = await fetch('/api/claim-link', { method: 'POST', headers: auth, body: JSON.stringify({ a: 'make', restaurant_id: selected }) });
     const link = await mk.json();

@@ -369,7 +369,7 @@ function renderDetail() {
 }
 
 async function bridge(payload) {
-  const r = await fetch('/api/vendor-sms', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sessionStorage.getItem('559eats-admin-token') || '') }, body: JSON.stringify(payload) });
+  const r = await fetch('/api/vendor-sms', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ((localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token')) || '') }, body: JSON.stringify(payload) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || ('Error ' + r.status));
   return d;

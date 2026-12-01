@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>559eats - Trucks</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --red: #c0392b; --green: #065f46; --ink: #222; --muted: #777; --line: #ece8e3; --bg: #f6f4f0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--ink); }
+  button { font-family: inherit; cursor: pointer; }
+  input, select, textarea { font: inherit; font-size: 16px; width: 100%; padding: 11px 12px; border: 1px solid #ddd; border-radius: 10px; background: #fff; }
+  textarea { min-height: 70px; }
+  #login { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+  #login .box { background: #fff; border-radius: 14px; padding: 22px; width: 100%; max-width: 340px; }
+  header { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--line); padding: 10px 14px; display: flex; gap: 10px; align-items: center; }
+  header h1 { font-size: 18px; color: var(--red); margin-right: auto; }
+  header a { font-size: 13px; color: var(--muted); }
+  .metbtn { background: var(--red); color: #fff; border: none; border-radius: 99px; padding: 10px 16px; font-weight: 700; font-size: 15px; }
+  .wrap { display: grid; grid-template-columns: 380px 1fr; min-height: calc(100vh - 57px); }
+  .side { border-right: 1px solid var(--line); background: #fff; display: flex; flex-direction: column; min-height: 0; }
+  .tools { padding: 10px; border-bottom: 1px solid var(--line); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .chips button { border: 1px solid #ddd; background: #fff; border-radius: 99px; padding: 6px 11px; font-size: 13px; }
+  .chips button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .list { overflow-y: auto; flex: 1; }
+  .row { padding: 11px 12px; border-bottom: 1px solid #f2efeb; cursor: pointer; }
+  .row:hover { background: #faf8f5; } .row.on { background: #fff4ee; }
+  .nm { font-weight: 700; font-size: 15px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #eee; color: #555; }
+  .t-signup { background: #ede9fe; color: #5b21b6; } .t-live { background: #e0f2fe; color: #075985; }
+  .t-link { background: #fef3c7; color: #92400e; } .t-claimed { background: #d1fae5; color: #065f46; }
+  .t-follow { background: #ffe4e6; color: #9f1239; } .t-closed { background: #eee; color: #888; }
+  .flag { font-size: 11px; color: #b45309; }
+  .main { padding: 18px; overflow-y: auto; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #999; margin-bottom: 10px; }
+  .title { font-size: 22px; font-weight: 800; }
+  .acts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+  .act { border: none; border-radius: 10px; padding: 12px; font-weight: 700; font-size: 14px; background: #f1ede8; color: var(--ink); text-align: center; text-decoration: none; }
+  .act.primary { background: var(--red); color: #fff; } .act.go { background: var(--green); color: #fff; }
+  dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 14px; } dt { color: var(--muted); }
+  .hist div { font-size: 13px; padding: 7px 0; border-bottom: 1px solid #f2efeb; } .hist small { color: var(--muted); }
+  .empty { color: #aaa; text-align: center; padding: 60px 20px; }
+  /* Met a truck sheet */
+  .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 50; display: none; align-items: flex-end; justify-content: center; }
+  .sheet.open { display: flex; }
+  .panel { background: #fff; width: 100%; max-width: 560px; max-height: 94vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 18px 18px 24px; }
+  @media (min-width: 761px) { .sheet { align-items: center; } .panel { border-radius: 18px; } }
+  .panel h3 { font-size: 20px; margin-bottom: 4px; }
+  label.l { display: block; font-size: 13px; font-weight: 700; color: #444; margin: 14px 0 6px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .days { display: flex; gap: 6px; flex-wrap: wrap; }
+  .days button { width: 46px; height: 40px; border-radius: 10px; border: 1px solid #ddd; background: #fff; font-weight: 700; }
+  .days button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .seg { display: flex; border: 1px solid #ddd; border-radius: 10px; overflow: hidden; }
+  .seg button { flex: 1; border: none; background: #fff; padding: 11px; font-weight: 700; }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .toggle { display: flex; gap: 10px; align-items: center; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 12px; margin-top: 14px; font-size: 14px; font-weight: 600; }
+  .toggle input { width: 22px; height: 22px; flex: none; }
+  .big { width: 100%; border: none; border-radius: 12px; padding: 15px; font-size: 16px; font-weight: 800; background: var(--red); color: #fff; margin-top: 16px; }
+  .big:disabled { background: #ccc; }
+  .warn { background: #fef3c7; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-top: 8px; display: none; }
+  .warn a { color: #92400e; font-weight: 700; cursor: pointer; text-decoration: underline; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
+  #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 14px; display: none; z-index: 99; max-width: 92vw; }
+  .back { display: none; }
+  @media (max-width: 760px) {
+    .wrap { grid-template-columns: 1fr; }
+    .main { display: none; padding: 12px; }
+    body.detail .side { display: none; } body.detail .main { display: block; }
+    .back { display: inline-block; margin-bottom: 10px; background: none; border: none; color: var(--red); font-weight: 700; font-size: 15px; }
+    header a.old { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="box">
+    <h1 style="color:var(--red);font-size:20px">559eats Admin</h1>
+    <p style="color:#666;font-size:14px;margin:6px 0 14px">Trucks</p>
+    <input type="password" id="pwd" placeholder="Your admin password">
+    <button class="big" onclick="doLogin()">Sign In</button>
+    <p id="login-err" style="color:var(--red);margin-top:10px;display:none"></p>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <header>
+    <h1>🚚 Trucks</h1>
+    <a class="old" href="/admin">Old admin</a>
+    <button class="metbtn" onclick="openMet()">+ Met a truck</button>
+  </header>
+  <div class="wrap">
+    <div class="side">
+      <div class="tools">
+        <input id="q" placeholder="Search name, food, area, phone" oninput="renderList()">
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+    <div class="main" id="main"><div class="empty">Pick a truck, or tap <b>+ Met a truck</b>.</div></div>
+  </div>
+</div>
+
+<!-- Met a truck: one simple screen -->
+<div class="sheet" id="met" onclick="if(event.target===this)closeMet()">
+  <div class="panel">
+    <h3>🤝 Met a truck</h3>
+    <p class="hint">Fill what you know. It goes on the map right away.</p>
+    <label class="l" for="m-name">Truck name *</label>
+    <input id="m-name" placeholder="Tacos Rodriguez" autocomplete="off" oninput="dupeCheck()">
+    <div class="warn" id="m-dupe"></div>
+    <div class="two">
+      <div><label class="l" for="m-phone">Cell</label><input id="m-phone" type="tel" placeholder="559-555-1234" autocomplete="off"></div>
+      <div><label class="l" for="m-owner">Owner name</label><input id="m-owner" placeholder="Edwin" autocomplete="off"></div>
+    </div>
+    <label class="l" for="m-spot">Where they park *</label>
+    <input id="m-spot" placeholder="3301 E Tulare St  or  Cedar & Jensen" autocomplete="off">
+    <div class="hint">Address or cross streets. Fresno is assumed unless you add a city.</div>
+    <label class="l">Days open</label>
+    <div class="days" id="m-days"></div>
+    <div class="two">
+      <div><label class="l" for="m-open">Opens</label><input id="m-open" type="time"></div>
+      <div><label class="l" for="m-close">Closes</label><input id="m-close" type="time"></div>
+    </div>
+    <div class="hint">Leave blank if you don't know. Different hours some days? Fix them after in the truck's page.</div>
+    <div class="two">
+      <div><label class="l" for="m-food">Food</label><input id="m-food" placeholder="Tacos, churros..."></div>
+      <div><label class="l">Cash only?</label><div class="seg" id="m-cash"><button data-v="no" class="on">No</button><button data-v="yes">Yes</button></div></div>
+    </div>
+    <label class="l">Language</label>
+    <div class="seg" id="m-lang"><button data-v="es" class="on">Español</button><button data-v="en">English</button></div>
+    <label class="toggle"><input type="checkbox" id="m-ok"> They said I can text them. Send the claim link now.</label>
+    <label class="l" for="m-notes">Notes</label>
+    <textarea id="m-notes" placeholder="Moves around. Busy at lunch."></textarea>
+    <button class="big" id="m-save" onclick="saveMet()">Put it on the map</button>
+    <button class="act" style="width:100%;margin-top:8px" onclick="closeMet()">Cancel</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="/admin-auth.js"></script>
+<script>
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const DAY_SHORT = { Monday:'Mon', Tuesday:'Tue', Wednesday:'Wed', Thursday:'Thu', Friday:'Fri', Saturday:'Sat', Sunday:'Sun' };
+const FILTERS = { todo: 'To do', signup: 'New signups', live: 'Not contacted', follow: 'Follow up', link: 'Link sent', claimed: 'Claimed', all: 'All' };
+let filter = 'todo', trucks = [], signups = [], acts = [], owners = [], hours = [], selected = null, selKind = null;
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const digits = (v) => String(v || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+const fmtPhone = (v) => { const d = digits(v); return d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : (v || ''); };
+const ago = (t) => { const s = (Date.now() - new Date(t)) / 1000; if (s < 3600) return Math.max(1, Math.round(s/60)) + 'm ago'; if (s < 86400) return Math.round(s/3600) + 'h ago'; return Math.round(s/86400) + 'd ago'; };
+const tok = () => localStorage.getItem('559eats-admin-token') || (localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token')) || '';
+const authH = () => ({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok() });
+function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 4500); }
+
+async function doLogin() {
+  try { await Admin.login($('pwd').value); start(); }
+  catch (e) { $('login-err').textContent = e.message; $('login-err').style.display = 'block'; }
+}
+$('pwd').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+Admin.check().then((ok) => { if (ok) start(); });
+
+function start() {
+  $('login').style.display = 'none'; $('app').style.display = 'block';
+  $('m-days').innerHTML = DAYS.map((d) => `<button type="button" data-d="${d}" onclick="this.classList.toggle('on')">${DAY_SHORT[d]}</button>`).join('');
+  document.querySelectorAll('.seg').forEach((s) => s.addEventListener('click', (e) => { if (e.target.dataset.v) { s.querySelectorAll('button').forEach((b) => b.classList.remove('on')); e.target.classList.add('on'); } }));
+  load();
+}
+const segVal = (id) => ($(id).querySelector('button.on') || {}).dataset?.v;
+
+async function load() {
+  const [t, p, a, o, h] = await Promise.all([
+    Admin.api('restaurants?select=id,name,cuisine_type,neighborhood,address,phone,status,is_active,accepts,created_at&order=name.asc&limit=3000'),
+    Admin.api('prospects?select=id,name,phone,status,source,language,uses_spanish,restaurant_id,collected_data,address,created_at,ai_reason&order=created_at.desc&limit=3000'),
+    Admin.api('crm_activity?select=*&order=at.desc&limit=5000'),
+    Admin.api('owners?select=restaurant_id&limit=5000'),
+    Admin.api('hours?select=restaurant_id,day_of_week,open_time,is_closed&limit=20000'),
+  ]);
+  trucks = (t || []).filter((r) => r.is_active !== false && r.status !== 'rejected');
+  acts = a || []; owners = o || []; hours = h || [];
+  const pr = p || [];
+  signups = pr.filter((x) => !x.restaurant_id && !['denied', 'opted_out', 'not_interested'].includes(x.status) && (x.name || x.collected_data?.business_name));
+  trucks.forEach((r) => compute(r, pr));
+  renderChips(); renderList(); if (selected) renderDetail();
+}
+
+function compute(t, pr) {
+  t._kind = 'truck';
+  t._acts = acts.filter((x) => x.restaurant_id === t.id);
+  t._contact = pr.find((x) => x.restaurant_id === t.id) || null;
+  const last = t._acts.find((x) => x.outcome !== 'note');
+  t._follow = last && last.follow_up_at ? new Date(last.follow_up_at) : null;
+  t._hasHours = hours.some((h) => h.restaurant_id === t.id && !h.is_closed && h.open_time);
+  if (owners.some((o) => o.restaurant_id === t.id)) t._s = 'claimed';
+  else if (last && ['not_interested', 'wrong_number'].includes(last.outcome)) t._s = 'closed';
+  else if (last && last.outcome === 'link_sent') t._s = 'link';
+  else if (last) t._s = 'follow';
+  else t._s = 'live';
+  t._due = (t._s === 'live' && digits(t.phone).length === 10) || ((t._s === 'follow' || t._s === 'link') && t._follow && t._follow <= new Date());
+}
+const TAG = { signup: ['t-signup', 'New signup'], live: ['t-live', 'Not contacted'], follow: ['t-follow', 'Follow up'], link: ['t-link', 'Link sent'], claimed: ['t-claimed', 'Claimed'], closed: ['t-closed', 'Not interested'] };
+
+function inFilter(x) {
+  if (filter === 'all') return true;
+  if (filter === 'signup') return x._kind === 'signup';
+  if (filter === 'todo') return x._kind === 'signup' || x._due;
+  return x._kind === 'truck' && x._s === filter;
+}
+function items() {
+  const s = signups.map((p) => ({ ...p, _kind: 'signup', _s: 'signup', name: p.collected_data?.business_name || p.name }));
+  return [...s, ...trucks];
+}
+function renderChips() {
+  const all = items();
+  $('chips').innerHTML = Object.entries(FILTERS).map(([k, v]) => {
+    const f = filter; filter = k; const n = all.filter(inFilter).length; filter = f;
+    return `<button class="${filter === k ? 'on' : ''}" onclick="filter='${k}';renderChips();renderList()">${v} ${n}</button>`;
+  }).join('');
+}
+function renderList() {
+  const q = $('q').value.trim().toLowerCase(), qd = digits(q);
+  const list = items().filter(inFilter).filter((x) => !q || [x.name, x.cuisine_type, x.neighborhood, x.address].join(' ').toLowerCase().includes(q) || (qd.length >= 3 && digits(x.phone).includes(qd)));
+  list.sort((a, b) => (b._kind === 'signup') - (a._kind === 'signup') || (b._due ? 1 : 0) - (a._due ? 1 : 0) || String(a.name).localeCompare(String(b.name)));
+  $('list').innerHTML = list.length ? list.map((x) => {
+    const [c, l] = TAG[x._s] || ['', x._s];
+    const flags = x._kind === 'truck' ? [!x._hasHours && 'no hours', digits(x.phone).length !== 10 && 'no phone'].filter(Boolean) : [];
+    const sub = x._kind === 'signup' ? ['Signed up ' + ago(x.created_at), x.collected_data?.website_application?.owner_name].filter(Boolean).join(' · ')
+      : [x.cuisine_type, x.neighborhood].filter(Boolean).join(' · ');
+    return `<div class="row ${selected === x.id ? 'on' : ''}" onclick="pick('${x.id}','${x._kind}')">
+      <div class="nm">${esc(x.name)} <span class="tag ${c}">${l}</span></div>
+      <div class="sub">${esc(sub)}</div>
+      <div class="sub">${esc(fmtPhone(x.phone) || '')}${flags.length ? ' <span class="flag">· ' + flags.join(' · ') + '</span>' : ''}${x._follow && x._s !== 'claimed' && x._s !== 'closed' ? ' · follow up ' + x._follow.toLocaleDateString() : ''}</div>
+    </div>`;
+  }).join('') : '<div class="empty">Nothing here.</div>';
+}
+function pick(id, kind) { selected = id; selKind = kind; document.body.classList.add('detail'); renderList(); renderDetail(); }
+function back() { document.body.classList.remove('detail'); selected = null; renderList(); }
+
+async function renderDetail() {
+  const m = $('main');
+  if (selKind === 'signup') return renderSignup(m, signups.find((p) => p.id === selected));
+  const t = trucks.find((x) => x.id === selected);
+  if (!t) { m.innerHTML = '<div class="empty">Not found.</div>'; return; }
+  const hrs = hours.filter((h) => h.restaurant_id === t.id);
+  const rows = (await Admin.api(`hours?restaurant_id=eq.${t.id}&select=day_of_week,open_time,close_time,is_closed`)) || [];
+  const hrsTxt = rows.length ? DAYS.map((d) => { const r = rows.find((x) => x.day_of_week === d); return r && !r.is_closed && r.open_time ? `${DAY_SHORT[d]} ${r.open_time.slice(0,5)}-${(r.close_time||'').slice(0,5)}` : null; }).filter(Boolean).join(', ') || 'Closed all week' : 'Unknown';
+  const [c, l] = TAG[t._s];
+  const ph = digits(t.phone);
+  const canText = t._contact && t._contact.status !== 'opted_out';
+  m.innerHTML = `<button class="back" onclick="back()">‹ All trucks</button>
+    <div class="card"><div class="title">${esc(t.name)}</div>
+      <div class="sub" style="margin-top:6px"><span class="tag ${c}">${l}</span> ${esc([t.cuisine_type, t.neighborhood].filter(Boolean).join(' · '))}</div></div>
+    <div class="card"><h2>Do something</h2><div class="acts">
+      ${ph.length === 10 ? `<a class="act primary" href="tel:${ph}">📞 Call ${fmtPhone(ph)}</a>` : ''}
+      ${ph.length === 10 ? `<button class="act go" onclick="textLink('${t.id}')">📱 Text claim link</button>` : ''}
+      ${canText ? `<button class="act" onclick="askSchedule('${t.id}')">🗓 Ask days &amp; spots</button>` : ''}
+      <button class="act" onclick="logOut('${t.id}','no_answer')">📵 No answer</button>
+      <button class="act" onclick="logOut('${t.id}','callback')">🕐 Call back in 2 days</button>
+      <button class="act" onclick="logOut('${t.id}','not_interested')">🙅 Not interested</button>
+      <a class="act" href="/truck/${t.id}" target="_blank">👀 Their page</a>
+      <a class="act" href="/admin/calls.html#${t.id}">✏️ Edit hours &amp; spot</a>
+    </div></div>
+    <div class="card"><h2>Info</h2><dl>
+      <dt>Phone</dt><dd>${esc(fmtPhone(t.phone) || 'none')}</dd>
+      <dt>Spot</dt><dd>${esc(t.address || 'unknown')}</dd>
+      <dt>Hours</dt><dd>${esc(hrsTxt)}</dd>
+      ${t.accepts && t.accepts.length ? `<dt>Payment</dt><dd>${esc(t.accepts.join(', '))}</dd>` : ''}
+      <dt>Texts</dt><dd>${canText ? 'OK to text' + (t._contact.language === 'es' || t._contact.uses_spanish ? ' (Español)' : '') : 'No permission yet'}</dd>
+    </dl></div>
+    <div class="card"><h2>Notes</h2>
+      <textarea id="note" placeholder="Talked to Erika, cash only..."></textarea>
+      <button class="act" style="width:100%;margin-top:8px" onclick="logOut('${t.id}','note')">Save note</button>
+      <div class="hist" style="margin-top:10px">${t._acts.map((x) => `<div><b>${esc(OUT[x.outcome] || x.outcome)}</b> <small>${new Date(x.at).toLocaleString()}${x.by ? ' · ' + esc(x.by) : ''}</small>${x.note ? '<br>' + esc(x.note) : ''}</div>`).join('') || '<small>Nothing yet</small>'}</div>
+    </div>`;
+}
+const OUT = { note: '📝 Note', no_answer: '📵 No answer', voicemail: '📼 Voicemail', callback: '🕐 Call back', link_sent: '📱 Link sent', not_interested: '🙅 Not interested', wrong_number: '❌ Wrong number', met: '🤝 Met in person' };
+
+function renderSignup(m, p) {
+  if (!p) { m.innerHTML = '<div class="empty">Not found.</div>'; return; }
+  const app = p.collected_data?.website_application || {}, c = p.collected_data || {};
+  m.innerHTML = `<button class="back" onclick="back()">‹ All trucks</button>
+    <div class="card"><div class="title">${esc(c.business_name || p.name)}</div><div class="sub" style="margin-top:6px"><span class="tag t-signup">New signup</span> ${esc(p.status)} · ${ago(p.created_at)}</div></div>
+    <div class="card"><h2>What they sent</h2><dl>
+      <dt>Owner</dt><dd>${esc(app.owner_name || c.contact_name || '')}</dd>
+      <dt>Phone</dt><dd>${esc(fmtPhone(p.phone))}</dd>
+      <dt>Food</dt><dd>${esc(c.food_type || app.food_type || '')}</dd>
+      <dt>Spot</dt><dd>${esc(c.cross_streets || c.street_address || p.address || '')}</dd>
+      <dt>Hours</dt><dd>${esc(c.schedule_notes || app.notes || '')}</dd>
+      ${p.ai_reason ? `<dt>Note</dt><dd>${esc(p.ai_reason)}</dd>` : ''}
+    </dl></div>
+    <div class="card"><h2>Do something</h2>
+      <label class="l" for="s-spot">Spot for the map pin</label>
+      <input id="s-spot" value="${esc(c.cross_streets || c.street_address || '')}" placeholder="Cedar & Jensen">
+      <div class="acts" style="margin-top:10px">
+        <button class="act go" onclick="approveSignup('${p.id}')">✅ Approve &amp; put on map</button>
+        <a class="act" href="tel:${digits(p.phone)}">📞 Call</a>
+        <a class="act" href="/admin/outreach.html#${p.id}">💬 Texts &amp; details</a>
+        <button class="act" onclick="denySignup('${p.id}')">🚫 Deny</button>
+      </div></div>`;
+}
+
+async function logOut(id, outcome) {
+  const note = ($('note') && $('note').value.trim()) || null;
+  if (outcome === 'note' && !note) return toast('Type a note first');
+  const follow = outcome === 'no_answer' || outcome === 'callback' ? new Date(Date.now() + 2 * 864e5).toISOString() : null;
+  const r = await Admin.fetch('crm_activity', { method: 'POST', body: JSON.stringify({ restaurant_id: id, outcome, note, follow_up_at: follow, by: (Admin.info() || {}).name || null }) });
+  if (!r.ok) return toast('Not saved: ' + (await r.text()).slice(0, 100));
+  toast('Saved'); await load();
+}
+
+async function textLink(id, phoneOverride, langOverride) {
+  const t = trucks.find((x) => x.id === id) || {};
+  const phone = digits(phoneOverride || t.phone);
+  if (phone.length !== 10) return toast('No 10-digit number');
+  const lang = langOverride || ((t._contact && (t._contact.language === 'es' || t._contact.uses_spanish)) ? 'es_only' : (confirm('Send in Spanish? OK = Español, Cancel = English') ? 'es_only' : 'en'));
+  if (!phoneOverride && !confirm(`Text the claim link to ${fmtPhone(phone)}? Only do this if they said it's OK to text.`)) return;
+  const mk = await fetch('/api/claim-link', { method: 'POST', headers: authH(), body: JSON.stringify({ a: 'make', restaurant_id: id }) });
+  const link = await mk.json().catch(() => ({}));
+  if (!mk.ok) return toast(link.error || 'Could not make the link');
+  const tx = await fetch('/api/claim-link', { method: 'POST', headers: authH(), body: JSON.stringify({ a: 'text', restaurant_id: id, url: link.url, phone, consent: true, lang }) });
+  const d = await tx.json().catch(() => ({}));
+  if (!tx.ok) return toast(d.error || 'Text not sent');
+  await Admin.fetch('crm_activity', { method: 'POST', body: JSON.stringify({ restaurant_id: id, outcome: 'link_sent', note: 'Texted claim link to ' + fmtPhone(phone), follow_up_at: new Date(Date.now() + 3 * 864e5).toISOString(), by: (Admin.info() || {}).name || null }) });
+  toast('📱 Claim link texted'); if (!phoneOverride) await load();
+  return true;
+}
+
+async function askSchedule(id) {
+  if (!confirm('Text them asking which days they are at each spot?')) return;
+  const r = await fetch('/api/claim-link', { method: 'POST', headers: authH(), body: JSON.stringify({ a: 'ask_schedule', restaurant_id: id }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) return toast(d.error || 'Not sent');
+  await Admin.fetch('crm_activity', { method: 'POST', body: JSON.stringify({ restaurant_id: id, outcome: 'note', note: 'Texted: which days at which spots?', by: (Admin.info() || {}).name || null }) });
+  toast('🗓 Asked. Their answer updates the listing.'); await load();
+}
+
+async function approveSignup(id) {
+  const p = signups.find((x) => x.id === id); if (!p) return;
+  const spot = $('s-spot').value.trim();
+  if (!spot) return toast('Add a spot for the pin first');
+  const cd = { ...(p.collected_data || {}), cross_streets: spot, city: (spot.match(/,\s*([A-Za-z ]+)$/) || [])[1] || 'Fresno', business_name: p.collected_data?.business_name || p.name };
+  await Admin.api(`prospects?id=eq.${id}`, 'PATCH', { collected_data: cd });
+  const r = await fetch('/api/vendor-sms', { method: 'POST', headers: authH(), body: JSON.stringify({ action: 'force_approve', prospect_id: id }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) return toast(d.error || 'Could not approve');
+  toast(d.texted ? '✅ Live. They got the "you\'re live" text.' : '✅ Live on the map.'); selected = null; document.body.classList.remove('detail'); await load();
+}
+async function denySignup(id) {
+  if (!confirm('Deny this signup? They will not get a text.')) return;
+  await fetch('/api/vendor-sms', { method: 'POST', headers: authH(), body: JSON.stringify({ action: 'deny', prospect_id: id }) });
+  toast('Denied'); selected = null; await load();
+}
+
+// ---------- Met a truck ----------
+function openMet() { $('met').classList.add('open'); $('m-name').focus(); }
+function closeMet() { $('met').classList.remove('open'); }
+function dupeCheck() {
+  const q = $('m-name').value.trim().toLowerCase(), box = $('m-dupe');
+  if (q.length < 4) { box.style.display = 'none'; return; }
+  const hits = trucks.filter((r) => r.name.toLowerCase().includes(q) || q.includes(r.name.toLowerCase())).slice(0, 3);
+  box.innerHTML = hits.length ? '<b>Already on the map?</b><br>' + hits.map((r) => `<a onclick="closeMet();pick('${r.id}','truck')">${esc(r.name)}${r.neighborhood ? ' (' + esc(r.neighborhood) + ')' : ''}</a>`).join('<br>') : '';
+  box.style.display = hits.length ? 'block' : 'none';
+}
+async function geocode(spot) {
+  const q = /,\s*[A-Za-z ]+$/.test(spot) ? spot + ', CA' : spot + ', Fresno, CA';
+  const r = await fetch('/api/geocode?address=' + encodeURIComponent(q), { headers: authH() });
+  const j = await r.json().catch(() => ({}));
+  const g = j.results && j.results[0];
+  if (!g) return null;
+  const nb = (g.address_components || []).find((a) => a.types.includes('neighborhood'));
+  return { lat: g.geometry.location.lat, lng: g.geometry.location.lng, formatted: g.formatted_address.replace(/, USA$/, ''), nb: nb && nb.long_name };
+}
+async function saveMet() {
+  const name = $('m-name').value.trim(), spot = $('m-spot').value.trim();
+  if (!name) return toast('Add the truck name'); if (!spot) return toast('Add where they park');
+  const raw = $('m-phone').value.trim(), phone = digits(raw);
+  if (raw && phone.length !== 10) return toast('That phone number looks off');
+  const ok = $('m-ok').checked; if (ok && !phone) return toast('Add their cell to text them');
+  const days = [...document.querySelectorAll('#m-days button.on')].map((b) => b.dataset.d);
+  const open = $('m-open').value, close = $('m-close').value;
+  if (days.length && (!open || !close)) return toast('Add open and close times for those days');
+  const lang = segVal('m-lang'), cash = segVal('m-cash') === 'yes', owner = $('m-owner').value.trim(), notes = $('m-notes').value.trim();
+  const btn = $('m-save'); btn.disabled = true; btn.textContent = 'Finding the spot...';
+  try {
+    const g = await geocode(spot);
+    if (!g) throw new Error("Couldn't find that spot. Try cross streets like 'Cedar & Jensen'.");
+    btn.textContent = 'Saving...';
+    const me = (Admin.info() || {}).name || 'admin', now = new Date().toISOString();
+    const noteTxt = [`Met in person${owner ? ', owner ' + owner : ''}.`, notes].filter(Boolean).join(' ');
+    const [rest] = (await Admin.api('restaurants', 'POST', [{
+      name, cuisine_type: $('m-food').value.trim() || null, address: /\d/.test(spot.split(/[&,]/)[0]) ? g.formatted : spot.replace(/,?\s*$/, '') + (/,/.test(spot) ? '' : ', Fresno, CA'),
+      latitude: g.lat, longitude: g.lng, neighborhood: g.nb || null, phone: phone ? fmtPhone(phone) : null, is_food_truck: true, status: 'approved', is_active: true,
+      vendor_type: 'truck', accepts: cash ? ['Cash'] : null, hours_source: days.length ? 'owner' : null, last_confirmed_at: now,
+      admin_notes: [{ by: me, at: now, note: noteTxt }],
+    }])) || [];
+    if (!rest || !rest.id) throw new Error('Could not create the listing');
+    if (days.length) await Admin.api('hours', 'POST', DAYS.map((d) => ({ restaurant_id: rest.id, day_of_week: d, open_time: days.includes(d) ? open : null, close_time: days.includes(d) ? close : null, is_closed: !days.includes(d) })));
+    await Admin.api('crm_activity', 'POST', [{ restaurant_id: rest.id, outcome: 'met', note: noteTxt, by: me }]);
+    if (ok) {
+      const pd = { name, status: 'approved', restaurant_id: rest.id, uses_spanish: lang === 'es', language: lang,
+        collected_data: { business_name: name, contact_name: owner || undefined, sms_consent: { given: true, at: now, by: me, how: 'Agreed in person to get texts about their listing' }, met: { at: now, by: me, where: spot, notes } } };
+      const ex = (await Admin.api('prospects?select=id,status&phone=eq.' + encodeURIComponent('+1' + phone))) || [];
+      if (ex.length && ex[0].status === 'opted_out') throw new Error('Saved, but this number replied STOP before, so no text was sent.');
+      if (ex.length) await Admin.api('prospects?id=eq.' + ex[0].id, 'PATCH', pd);
+      else await Admin.api('prospects', 'POST', [{ ...pd, phone: '+1' + phone, source: 'met_in_person' }]);
+      await textLink(rest.id, phone, lang === 'es' ? 'es_only' : 'en');
+    }
+    toast(`✅ ${name} is on the map${ok ? ' and got the claim link' : ''}.`);
+    closeMet(); ['m-name','m-phone','m-owner','m-spot','m-open','m-close','m-food','m-notes'].forEach((i) => $(i).value = ''); $('m-ok').checked = false;
+    document.querySelectorAll('#m-days button').forEach((b) => b.classList.remove('on'));
+    await load(); pick(rest.id, 'truck');
+  } catch (e) { toast(e.message); }
+  btn.disabled = false; btn.textContent = 'Put it on the map';
+}
+</script>
+</body>
+</html>
