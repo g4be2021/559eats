@@ -9,7 +9,7 @@
     ['📞', 'Call list', '/admin/calls.html'],
     ['🤝', 'Met a truck', '/admin/met'],
     ['💬', 'Vendors & outreach', '/admin/outreach.html'],
-    ['📸', 'IG pitch', '/admin/pitch'],
+    ['📣', 'Social pitch', '/admin/pitch'],
     ['🏷️', 'Claims', '/admin#claims'],
     ['🍽️', 'Catering', '/admin#catering'],
     ['📅', 'Reservations', '/admin#bookings'],
