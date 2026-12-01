@@ -73,9 +73,9 @@ function chips(){
   document.getElementById('chips').innerHTML=[...base,...types,...areas].map(([k,l])=>`<button class="chip ${f.chip===k?'on':''}" data-k="${esc(k)}">${esc(l)}</button>`).join('');
 }
 function list(){
-  const q=f.q.toLowerCase(),favs=Truck.favs();
+  const q=Truck.plain(f.q),favs=Truck.favs();
   let l=trucks.filter(t=>{
-    if(q&&![t.name,t.cuisine_type,t.neighborhood,t.address,t.description,t.special].some(v=>(v||'').toLowerCase().includes(q)))return false;
+    if(q&&![t.name,t.cuisine_type,t.neighborhood,t.address,t.description,t.special].some(v=>Truck.plain(v).includes(q)))return false;
     if(f.chip==='open')return t._s.state==='open';
     if(f.chip==='live')return !!t._live;
     if(f.chip==='photo')return !!photos[t.id];

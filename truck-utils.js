@@ -109,12 +109,15 @@
     return { state: 'closed', label: 'Closed for today', todayText };
   }
 
+  // Lowercase and drop accents, so a search for "cafe" or "café" finds the same truck
+  function plain(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+
   function cuisineIcon(c) {
     const s = String(c || '').toLowerCase();
     const map = [
       [/taco|mexic|birria|street/, '🌮'], [/bbq|barbecue|smok|brisket/, '🍖'], [/burger/, '🍔'], [/pizza|italian/, '🍕'],
       [/asian|chinese|thai|viet|pho|ramen|korean|japan|sushi|filip|lao|hmong/, '🍜'], [/seafood|fish|shrimp|marisc/, '🦐'],
-      [/dessert|ice cream|sweet|churro|bak|donut|crepe/, '🍦'], [/coffee|espresso|boba|tea|drink|juice|agua/, '🧋'],
+      [/dessert|ice cream|sweet|churro|bak|donut|crepe/, '🍦'], [/boba|drink|juice|agua|smoothie|lemonade/, '🥤'], [/coffee|caf[eé]|espresso|latte|matcha|\btea\b/, '☕'],
       [/vegan|veget|salad|health/, '🥗'], [/mediter|greek|gyro|halal|falafel|middle/, '🥙'], [/hot dog/, '🌭'],
       [/chicken|wing/, '🍗'], [/soul|cajun|southern/, '🍛'], [/fusion/, '🥡'], [/sandwich|deli|sub/, '🥪'],
     ];
@@ -205,5 +208,5 @@
       }).catch(() => {});
     } catch (e) {}
   }
-  window.Truck = { tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, stopsToday, currentStop, nextStop, upcomingStops, laAt, todayISO, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
+  window.Truck = { tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, stopsToday, currentStop, nextStop, upcomingStops, laAt, todayISO, plain, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
 })();
