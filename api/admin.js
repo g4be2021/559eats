@@ -11,7 +11,7 @@ const SECRET = process.env.ADMIN_SECRET;
 const TOKEN_HOURS = 24 * 30; // stay signed in for 30 days on your own devices
 
 // Tables the admin pages are allowed to touch through this proxy
-const TABLES = new Set([
+const TABLES = new Set(['private_locations', 
   'restaurants', 'hours', 'photos', 'owners', 'claim_requests', 'catering_bookings',
   'bookings', 'sms_log', 'prospects', 'reviews', 'contact_messages', 'events',
   'truck_views', 'crm_activity',

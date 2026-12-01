@@ -4,10 +4,15 @@
 //   /api/geocode?search=taco+truck+fresno[&pagetoken=..]   -> Places text search (Google truck finder)
 //   /api/geocode?find=Tacos+El+Nene+Fresno                  -> best matching place for a truck name
 //   /api/geocode?details=PLACE_ID                            -> hours, location, phone for one place
-const { isAdmin } = require('./_lib/admin-auth');
+const { isAdmin, ownerFromRequest } = require('./_lib/admin-auth');
 
+// Signed-in vendors (owners) may use plain address lookup only, for setting their usual spot.
 module.exports = async (req, res) => {
-  if (!isAdmin(req)) return res.status(401).json({ error: 'Not signed in' });
+  const admin = isAdmin(req);
+  if (!admin) {
+    const onlyAddress = req.query.address && !req.query.nearby && !req.query.find && !req.query.details && !req.query.search && !req.query.pagetoken;
+    if (!onlyAddress || !((await ownerFromRequest(req)).length)) return res.status(401).json({ error: 'Not signed in' });
+  }
   const key = process.env.GOOGLE_MAPS_API_KEY;
   try {
     if (req.query.nearby) {
