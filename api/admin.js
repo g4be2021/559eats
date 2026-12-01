@@ -14,7 +14,7 @@ const TOKEN_HOURS = 24 * 30; // stay signed in for 30 days on your own devices
 const TABLES = new Set(['private_locations', 'stops', 
   'restaurants', 'hours', 'photos', 'owners', 'claim_requests', 'catering_bookings',
   'bookings', 'sms_log', 'prospects', 'reviews', 'contact_messages', 'events',
-  'truck_views', 'crm_activity',
+  'truck_views', 'crm_activity', 'checkins',
 ]);
 
 // Best-effort brute-force guard (per warm instance)
