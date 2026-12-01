@@ -402,6 +402,10 @@
 "Sorry, something went wrong. Try again in a moment.": "Perdón, algo salió mal. Intente otra vez en un momento.",
 "Sorry, I could not connect. Check your internet and try again.": "Perdón, no me pude conectar. Revise su internet e intente otra vez.",
 "Close": "Cerrar",
+"Sign up by text or call": "Mande un mensaje o llame",
+"📞 Call now": "📞 Llamar ahora",
+"¿Habla español? Mande JOIN y conteste en español, o llame y hable en español. Le atendemos en español.": "Mande UNIRME y conteste en español, o llame y hable en español. Le atendemos en español.",
+"Rather talk? Call (757) 970-3964 any time. Our phone assistant takes your truck name, food, hours and usual spot in about 2 minutes. We check it and add you to the map within 1 to 2 business days.": "¿Prefiere hablar? Llame al (757) 970-3964 a cualquier hora. Nuestro asistente telefónico le pide el nombre de su truck, su comida, horario y lugar de siempre en unos 2 minutos. Lo revisamos y lo ponemos en el mapa en 1 o 2 días hábiles.",
 // Added Dec 2026: map, truck page, legal pages, vendor panel
 "559eats · Fresno & Central Valley Food Truck Map": "559eats · Mapa de food trucks en Fresno y el Valle Central",
 "Day map": "Mapa de día",
