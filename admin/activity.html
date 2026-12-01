@@ -58,6 +58,7 @@ const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&':
 const fmtPhone = (v) => { const d = String(v || '').replace(/\D/g, '').slice(-10); return d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : (v || ''); };
 const ago = (t) => { const s = (Date.now() - new Date(t)) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.round(s/60) + 'm ago'; if (s < 86400) return Math.round(s/3600) + 'h ago'; return Math.round(s/86400) + 'd ago'; };
 const SEEN = '559eats-activity-seen';
+const T = (v) => (v && !/(Z|[+-]\d\d:?\d\d)$/.test(v) ? v + 'Z' : v); // sms_log times are UTC without a zone
 let seen = Number(localStorage.getItem(SEEN) || 0), filter = 'all', events = [], known = new Set(), first = true;
 const STATUS = { pending: 'New', responded: 'Texted us', collecting: 'Signing up', review: 'Finished, AI checking', awaiting_owner: 'Waiting for you to approve', needs_human: 'Needs you', approved: 'Live', denied: 'Denied', not_interested: 'Not interested', opted_out: 'Said STOP', contacted: 'We texted them' };
 const HOT = ['needs_human', 'awaiting_owner', 'review'];
@@ -90,7 +91,7 @@ async function load() {
   }
   for (const m of sms || []) {
     const p = pmap[m.prospect_id];
-    ev.push({ id: 'm' + m.id, at: m.sent_at, ic: '📩', cat: 'text', t: `Text from ${name(p) || fmtPhone(m.phone)}`, d: m.message, st: p && p.status, link: p ? `/admin/outreach.html#${p.id}` : '/admin/outreach.html' });
+    ev.push({ id: 'm' + m.id, at: T(m.sent_at), ic: '📩', cat: 'text', t: `Text from ${name(p) || fmtPhone(m.phone)}`, d: m.message, st: p && p.status, link: p ? `/admin/outreach.html#${p.id}` : '/admin/outreach.html' });
   }
   for (const o of own || []) ev.push({ id: 'o' + o.id, at: o.created_at, ic: '🏷️', cat: 'claim', t: `Listing claimed${o.name ? ' by ' + o.name : ''}`, d: '', link: '/admin#claims' });
   for (const c of cat || []) ev.push({ id: 'c' + c.id, at: c.created_at, ic: '🍽️', cat: 'claim', t: `Catering request from ${c.customer_name || 'a customer'}`, d: [c.event_date, c.guest_count && c.guest_count + ' people'].filter(Boolean).join(' · '), link: '/admin#catering' });
