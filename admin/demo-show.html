@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2d1a14">
+<title>559eats - Demo</title>
+<link rel="preload" href="/fonts/MatchaBoom.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: 'Matcha Boom'; src: url(/fonts/MatchaBoom.woff2) format('woff2'); font-display: swap; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body { font-family: 'DM Sans', -apple-system, 'Segoe UI', Roboto, sans-serif; background: #2d1a14; color: #fff; display: flex; flex-direction: column; }
+  .bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); }
+  .logo { font-family: 'Matcha Boom', Georgia, serif; font-size: 26px; color: #E8512A; letter-spacing: .5px; }
+  .who { font-family: 'Matcha Boom', Georgia, serif; font-size: 22px; margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who small { font-family: inherit; font-size: 15px; opacity: .7; }
+  .btn { border: 0; border-radius: 99px; padding: 12px 18px; font: 700 16px inherit; font-family: inherit; cursor: pointer; background: rgba(255,255,255,.12); color: #fff; white-space: nowrap; }
+  .btn.hot { background: #E8512A; }
+  .stage { flex: 1; display: flex; gap: 16px; padding: 0 16px 16px; min-height: 0; }
+  .map { flex: 1; border-radius: 18px; overflow: hidden; background: #111; position: relative; min-width: 0; }
+  .map iframe { width: 100%; height: 100%; border: 0; }
+  .tag { position: absolute; left: 12px; top: 12px; z-index: 2; background: rgba(45,26,20,.9); padding: 8px 14px; border-radius: 99px; font-weight: 800; font-size: 15px; pointer-events: none; }
+  .side { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 0; }
+  .tabs { display: flex; gap: 6px; background: rgba(255,255,255,.08); padding: 5px; border-radius: 99px; }
+  .tabs button { border: 0; background: none; color: #fff; padding: 11px 16px; border-radius: 99px; font: 700 15px inherit; font-family: inherit; cursor: pointer; white-space: nowrap; }
+  .tabs button.on { background: #fff; color: #2d1a14; }
+  .phone { flex: 1; min-height: 0; aspect-ratio: 390 / 800; background: #000; border-radius: 42px; padding: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.5), inset 0 0 0 2px #444; position: relative; }
+  .screen { width: 100%; height: 100%; border-radius: 32px; overflow: hidden; background: #fff; position: relative; }
+  .screen iframe { position: absolute; left: 0; top: 0; width: 390px; height: 800px; border: 0; transform-origin: 0 0; }
+  .hint { font-size: 14px; opacity: .75; text-align: center; max-width: 340px; line-height: 1.4; }
+  /* Portrait: phone on top-right is too small, so stack */
+  @media (orientation: portrait) {
+    .stage { flex-direction: column; }
+    .map { flex: 0 0 38%; }
+    .side { flex: 1; }
+  }
+  .start { position: fixed; inset: 0; z-index: 10; background: rgba(45,26,20,.96); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 18px; text-align: center; padding: 24px; }
+  .start h1 { font-family: 'Matcha Boom', Georgia, serif; font-size: 44px; color: #E8512A; font-weight: 400; }
+  .start p { font-size: 20px; opacity: .85; max-width: 560px; line-height: 1.4; }
+  .start .btn { font-size: 22px; padding: 18px 34px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="logo">559eats</span>
+  <span class="who" id="who"></span>
+  <button class="btn" onclick="location.href='/admin/demo?tablet=1'">✏️ New truck</button>
+  <button class="btn hot" id="fs" onclick="fullscreen()">⛶ Full screen</button>
+</div>
+<div class="stage">
+  <div class="map">
+    <div class="tag">🗺 What customers see on the map</div>
+    <iframe id="mapf" title="Map"></iframe>
+  </div>
+  <div class="side">
+    <div class="tabs">
+      <button id="t-page" class="on" onclick="show('page')">📱 Customer's phone</button>
+      <button id="t-panel" onclick="show('panel')">🧑‍🍳 Your phone</button>
+    </div>
+    <div class="phone" id="phone"><div class="screen" id="screen"><iframe id="phonef" title="Phone"></iframe></div></div>
+    <div class="hint" id="hint"></div>
+  </div>
+</div>
+<div class="start" id="start">
+  <h1 id="s-name">Your truck on 559eats</h1>
+  <p>Here's how customers find you, and how easy it is for you to update your spot and hours.</p>
+  <button class="btn hot" onclick="begin()">▶ Start</button>
+</div>
+<script>
+const ID = '00000000-0000-0000-0000-000000000000';
+let data = null; try { data = JSON.parse(localStorage.getItem('559eats_demo') || 'null'); } catch (e) {}
+if (!data || !data.R) location.replace('/admin/demo?tablet=1');
+const R = (data && data.R) || {};
+document.getElementById('who').innerHTML = `${esc(R.name || '')} <small>${esc([R.cuisine_type, R.neighborhood].filter(Boolean).join(' · '))}</small>`;
+document.getElementById('s-name').textContent = R.name || 'Your truck on 559eats';
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+const URLS = { map: `/?demo=1&embed=1&truck=${ID}`, page: `/restaurant?id=${ID}&demo=1&embed=1`, panel: '/dashboard?demo=1&embed=1' };
+const HINTS = {
+  page: 'This is your page when a customer taps your pin: hours, where you are, directions, menu and photos.',
+  panel: 'This is what you use. Tap "I\'m here now" or change your hours, then look at the map: it updates right away.',
+};
+const mapf = document.getElementById('mapf'), phonef = document.getElementById('phonef');
+let view = 'page';
+function show(v) {
+  view = v;
+  document.getElementById('t-page').classList.toggle('on', v === 'page');
+  document.getElementById('t-panel').classList.toggle('on', v === 'panel');
+  phonef.src = URLS[v]; document.getElementById('hint').textContent = HINTS[v];
+}
+// Scale the 390px-wide phone page to fit the frame on any screen size
+function fit() {
+  const s = document.getElementById('screen'), k = s.clientWidth / 390;
+  phonef.style.transform = `scale(${k})`; phonef.style.height = (s.clientHeight / k) + 'px';
+}
+new ResizeObserver(fit).observe(document.getElementById('screen'));
+
+// When the vendor changes something in their panel, refresh the map and their page
+let t = null;
+window.addEventListener('storage', (e) => {
+  if (e.key !== '559eats_demo') return;
+  clearTimeout(t);
+  t = setTimeout(() => { mapf.src = URLS.map; if (view === 'page') phonef.src = URLS.page; }, 700);
+});
+
+function fullscreen() {
+  const el = document.documentElement;
+  if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+}
+document.addEventListener('fullscreenchange', () => { document.getElementById('fs').textContent = document.fullscreenElement ? '✕ Exit full screen' : '⛶ Full screen'; });
+
+// Keep the tablet screen on during the demo
+let lock = null;
+async function awake() { try { lock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && lock !== null) awake(); });
+
+function begin() {
+  document.getElementById('start').style.display = 'none';
+  fullscreen(); awake();
+  mapf.src = URLS.map; show('page');
+}
+</script>
+</body>
+</html>

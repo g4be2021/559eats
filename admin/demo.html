@@ -54,8 +54,9 @@
     <input id="city" value="Fresno" autocomplete="off">
     <label for="ig">Instagram (optional)</label>
     <input id="ig" placeholder="e.g. tacoselguero" autocomplete="off">
-    <button class="go" id="go" onclick="start('/dashboard?demo=1')">Start demo: vendor panel</button>
+    <button class="go" id="go" onclick="start('/admin/demo-show')">📲 Start tablet demo</button>
     <div class="alt">
+      <a href="#" onclick="start('/dashboard?demo=1');return false">🧑‍🍳 Vendor panel</a>
       <a href="#" onclick="start('/?demo=1');return false">🗺 Their pin on the map</a>
       <a href="#" onclick="start('/restaurant?id=00000000-0000-0000-0000-000000000000&demo=1');return false">📄 Their truck page</a>
     </div>
@@ -94,9 +95,9 @@ async function start(dest) {
     const j = await (await fetch('/api/geocode?address=' + encodeURIComponent(`${spot}, ${city}, CA`), { headers: { Authorization: 'Bearer ' + tok } })).json();
     const g = j.results && j.results[0];
     if (g) { lat = g.geometry.location.lat; lng = g.geometry.location.lng; address = g.formatted_address.replace(/, USA$/, ''); }
-    else { btn.disabled = false; btn.textContent = 'Start demo: vendor panel'; $('err').textContent = "Couldn't find that spot on the map. Try cross streets, like Blackstone & Shields."; return; }
+    else { btn.disabled = false; btn.textContent = '📲 Start tablet demo'; $('err').textContent = "Couldn't find that spot on the map. Try cross streets, like Blackstone & Shields."; return; }
   } catch (e) {
-    btn.disabled = false; btn.textContent = 'Start demo: vendor panel'; $('err').textContent = "Couldn't look up the spot. Are you signed in to admin?"; return;
+    btn.disabled = false; btn.textContent = '📲 Start tablet demo'; $('err').textContent = "Couldn't look up the spot. Are you signed in to admin?"; return;
   }
   const id = '00000000-0000-0000-0000-000000000000', o = $('open').value || '17:00', c = $('close').value || '22:00';
   const ig = $('ig').value.trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/$/, '');

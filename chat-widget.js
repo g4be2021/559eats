@@ -1,6 +1,7 @@
 // 559eats chat bubble. Talks to /api/chat. Include with <script src="/chat-widget.js" defer></script>
 (function () {
   if (window.__eatsChat) return; window.__eatsChat = true;
+  if (/[?&]embed=1/.test(location.search)) return; // inside the tablet demo
   const KEY = '559eats-chat';
   let msgs = [];
   try { msgs = JSON.parse(sessionStorage.getItem(KEY) || '[]'); } catch {}

@@ -1254,7 +1254,7 @@
     const bar = document.createElement('div');
     bar.style.cssText = 'position:sticky;top:0;z-index:200;background:#7c3aed;color:#fff;font:700 15px DM Sans,sans-serif;padding:10px 14px;text-align:center';
     bar.innerHTML = '👀 VENDOR DEMO. Nothing here is saved or shown to customers. <a href="/?demo=1" target="_blank" style="color:#fff;text-decoration:underline;margin-left:8px">🗺 See it on the map</a> <a href="/admin/demo" style="color:#fff;text-decoration:underline;margin-left:8px">✏️ New demo truck</a> <a href="/admin/crm" style="color:#fff;text-decoration:underline;margin-left:8px">Back to admin</a>';
-    document.body.insertBefore(bar, document.body.firstChild);
+    if (!/[?&]embed=1/.test(location.search)) document.body.insertBefore(bar, document.body.firstChild);
   }
 
   init();
