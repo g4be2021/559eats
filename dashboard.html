@@ -214,6 +214,7 @@
     <div class="sheet-box" style="display:block;border-color:var(--card-border)" id="spots-box">
       <h3>📅 My spots this week</h3>
       <p style="font-size:15px;color:var(--ink-muted);margin-bottom:10px">Add where you'll be and when. Your pin moves there on its own at that time, so you don't have to tap anything.</p>
+      <p style="font-size:15px;font-weight:700;margin-bottom:6px">Tap one or more days. Add as many spots as you want.</p>
       <div id="my-stops" style="font-size:16px"></div>
       <div class="chips" id="stop-days" style="grid-template-columns:repeat(4,1fr)"></div>
       <input type="date" id="stop-date" class="big-input" style="display:none;margin-bottom:10px" />
@@ -814,14 +815,18 @@
     });
   }
   // ── My spots (scheduled stops) ──
-  let stopDay = null;
+  // Weekly days can be picked together (same spot on Mon, Wed and Fri). "One day" is on its own.
+  const stopDays = new Set();
   function buildStopDays() {
     const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
     document.getElementById('stop-days').innerHTML = days.map((d) => `<button class="chip" data-d="${d}" onclick="pickStopDay(this)">Every ${d.slice(0,3)}</button>`).join('') + '<button class="chip" data-d="date" onclick="pickStopDay(this)">One day</button>';
   }
   function pickStopDay(btn) {
-    document.querySelectorAll('#stop-days .chip').forEach((c) => c.classList.remove('on')); btn.classList.add('on');
-    stopDay = btn.dataset.d; document.getElementById('stop-date').style.display = stopDay === 'date' ? 'block' : 'none';
+    const d = btn.dataset.d;
+    if (d === 'date') { const was = stopDays.has('date'); stopDays.clear(); if (!was) stopDays.add('date'); }
+    else { stopDays.delete('date'); stopDays.has(d) ? stopDays.delete(d) : stopDays.add(d); }
+    document.querySelectorAll('#stop-days .chip').forEach((c) => c.classList.toggle('on', stopDays.has(c.dataset.d)));
+    document.getElementById('stop-date').style.display = stopDays.has('date') ? 'block' : 'none';
   }
   async function loadMyStops() {
     const rows = (await api(`stops?restaurant_id=eq.${restaurant.id}&select=*`)) || [];
@@ -834,7 +839,7 @@
   }
   async function addMyStop() {
     const date = document.getElementById('stop-date').value, st = document.getElementById('stop-start').value, en = document.getElementById('stop-end').value, place = document.getElementById('stop-place').value.trim();
-    if (!stopDay || (stopDay === 'date' && !date)) return showToast('Tap a day first');
+    if (!stopDays.size || (stopDays.has('date') && !date)) return showToast('Tap a day first');
     if (!st || !en || en <= st) return showToast('Check your start and end time');
     if (!place) return showToast('Type where you will be');
     let g;
@@ -844,9 +849,12 @@
       g = j.results && j.results[0] && j.results[0].geometry.location;
     } catch {}
     if (!g) return showToast("Couldn't find that place. Try cross streets like 'Cedar & Jensen'.");
-    const res = await api('stops', 'POST', { restaurant_id: restaurant.id, day_of_week: stopDay === 'date' ? null : stopDay, on_date: stopDay === 'date' ? date : null, start_time: st, end_time: en, label: place, latitude: g.lat, longitude: g.lng });
-    if (!Array.isArray(res)) return showToast('Could not save. Please sign in again.');
-    document.getElementById('stop-place').value = ''; showToast('📅 Spot added! Your pin moves there on its own.'); loadMyStops();
+    for (const d of [...stopDays]) {
+      const res = await api('stops', 'POST', { restaurant_id: restaurant.id, day_of_week: d === 'date' ? null : d, on_date: d === 'date' ? date : null, start_time: st, end_time: en, label: place, latitude: g.lat, longitude: g.lng });
+      if (!Array.isArray(res)) { loadMyStops(); return showToast('Could not save. Please sign in again.'); }
+    }
+    stopDays.clear(); document.querySelectorAll('#stop-days .chip').forEach((c) => c.classList.remove('on')); document.getElementById('stop-date').style.display = 'none';
+    document.getElementById('stop-place').value = ''; showToast('📅 Spot added! Add another one any time.'); loadMyStops();
   }
   async function delMyStop(id) { if (!confirm('Remove this spot?')) return; await api(`stops?id=eq.${id}`, 'DELETE'); loadMyStops(); }
 
