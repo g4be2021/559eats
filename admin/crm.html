@@ -414,7 +414,7 @@ async function approveSignup(id) {
   const r = await fetch('/api/vendor-sms', { method: 'POST', headers: authH(), body: JSON.stringify({ action: 'force_approve', prospect_id: id }) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || d.error) return toast(d.error || 'Could not approve');
-  toast(d.texted ? '✅ Live. They got the "you\'re live" text.' : d.call ? '✅ Live. They did not OK texts, so call them to say they are live.' : '✅ Live on the map.'); selected = null; document.body.classList.remove('detail'); await load();
+  toast(d.pending_permit ? '📄 Saved. Delivery only: it stays off the map until you confirm their permit on Live activity.' : d.texted ? '✅ Live. They got the "you\'re live" text.' : d.call ? '✅ Live. They did not OK texts, so call them to say they are live.' : '✅ Live on the map.'); selected = null; document.body.classList.remove('detail'); await load();
 }
 async function denySignup(id) {
   if (!confirm('Deny this signup? They will not get a text.')) return;

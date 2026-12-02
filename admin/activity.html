@@ -120,6 +120,7 @@ async function loadPm() {
 async function pmAct(id, ok) {
   if (ok && !confirm('You looked up this permit and it matches? They will show on the map.')) return;
   await Admin.api(`restaurants?id=eq.${id}`, 'PATCH', ok ? { permit_verified: true, is_active: true, status: 'approved' } : { permit_number: null });
+  if (ok) await fetch('/api/vendor-sms', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token') || '') }, body: JSON.stringify({ action: 'live', restaurant_id: id }) }).catch(() => {});
   await Admin.api('crm_activity', 'POST', [{ restaurant_id: id, outcome: 'note', note: ok ? 'Delivery permit checked by admin. Listing turned on.' : 'Could not confirm delivery permit. Cleared it; listing stays off the map.', by: (Admin.info() || {}).name || null }]);
   loadPm();
 }
