@@ -284,7 +284,7 @@
     if (ring.length > 30) ring = ring.slice(0, 29).trim() + '…';
     const fsRing = Math.max(6.4, Math.min(11, 150 / (ring.length * 0.92)));
     const ls = fsRing > 9 ? 1.6 : 0.8;
-    const bottom = r && r.vendor_type === 'delivery' ? 'DELIVERY ONLY' : '★ 559 ★';
+    const bottom = r && r.vendor_type === 'delivery' ? 'DELIVERY ONLY' : r && r.home_based ? '★ FROM HOME ★' : '★ 559 ★';
     const bfs = bottom.length > 8 ? 5.6 : 7.6;
     return `<svg class="vbadge" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${esc(name)}">
 <defs><path id="${uid}t" d="M17.96,68.5 A37,37 0 1,1 82.04,68.5"/><path id="${uid}b" d="${bottom.length > 8 ? 'M21.33,70.08 A35,35 0 0,0 78.67,70.08' : 'M24.3,73.7 A35,35 0 0,0 75.7,73.7'}"/></defs>
