@@ -332,6 +332,28 @@
       <button class="big go" onclick="dvSave()">✅ Confirm my delivery area</button>
     </div>
 
+    <div class="card" id="usual-card">
+      <div class="card-title">📍 Your usual spot</div>
+      <p style="font-size:15px;color:var(--ink-muted);margin-bottom:12px">Where your pin sits when you haven't tapped "I'm open now". Type the address or cross streets, or stand at your spot and use your phone's location.</p>
+      <input type="text" id="u-search" class="big-input" placeholder="Blackstone &amp; Shields, Fresno" />
+      <div class="big-grid" style="margin-top:12px;margin-bottom:0">
+        <button class="big light" onclick="findUsual()">🔎 Find this address</button>
+        <button class="big light" onclick="useGpsForUsual()">📱 Use where I'm standing</button>
+      </div>
+      <div id="u-found" style="font-size:16px;font-weight:700;margin:14px 0 4px"></div>
+      <input type="hidden" id="f-lat" /><input type="hidden" id="f-lng" />
+      <button class="big go" onclick="saveLocation()">💾 Save my usual spot</button>
+    </div>
+  </div>
+
+  <!-- TAB: RESERVATIONS -->
+  <div class="tab-panel" id="tab-reservations">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num" id="r-total">—</div><div class="stat-label">Total</div></div>
+      <div class="stat-card"><div class="stat-num" id="r-pending">—</div><div class="stat-label">Pending</div></div>
+      <div class="stat-card"><div class="stat-num" id="r-confirmed">—</div><div class="stat-label">Confirmed</div></div>
+      <div class="stat-card"><div class="stat-num" id="r-today">—</div><div class="stat-label">Today</div></div>
+    </div>
     <div class="filter-pills">
       <button class="pill active" id="rp-all" onclick="filterReservations('all')">All</button>
       <button class="pill" id="rp-pending" onclick="filterReservations('pending')">Pending</button>
