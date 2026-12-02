@@ -791,6 +791,7 @@
 "Something went wrong": "Algo salió mal",
 "Tap a day first": "Primero pique un día",
 "Tap one or more days. Add as many spots as you want.": "Pique uno o más días. Agregue todos los lugares que quiera.",
+"This is a 2nd truck or cart. My usual spot stays open too.": "Es una 2da troca o carrito. Mi lugar de siempre sigue abierto.",
 "📅 Spot added! Add another one any time.": "📅 ¡Lugar agregado! Puede agregar otro cuando quiera.",
 "Type an address or cross streets first": "Primero escriba una dirección o calles",
 "Type where you will be": "Escriba dónde va a estar",
