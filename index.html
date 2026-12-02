@@ -426,6 +426,17 @@
           e.on('popupopen', () => { select(t.id, false); loadPhoto(t); Truck.trackView(t.id, 'map'); });
           (t._tier === 3 ? premiumLayer : cluster).addLayer(e);
         });
+        // Second truck/cart at another spot while the usual one stays open
+        Truck.extraSpots(t).forEach(({ stop: sp, open }) => {
+          const x = Object.assign({}, t, { _pos: [sp.latitude, sp.longitude], _spot: sp.label, _live: open ? { lat: sp.latitude, lng: sp.longitude, note: sp.label, scheduled: true } : null,
+            _status: open ? { state: 'open', label: `At ${sp.label} · until ${Truck.fmtTime(sp.end_time)}`, todayText: t._status.todayText } : { state: 'closed', label: `Opens ${Truck.fmtTime(sp.start_time)} at ${sp.label}`, todayText: t._status.todayText } });
+          x._dist = me ? Truck.distanceMiles(me, x._pos) : null;
+          const e = L.marker(x._pos, { zIndexOffset: t._tier * 300 + (open ? 200 : 0), icon: L.divIcon({ className: '', html: pinHtml(x), iconSize: t._tier === 3 ? [52, 52] : t._tier === 2 ? [44, 44] : [40, 40], iconAnchor: t._tier === 3 ? [26, 26] : t._tier === 2 ? [22, 22] : [20, 20], popupAnchor: [0, -18] }), riseOnHover: true, title: t.name + ' · ' + sp.label });
+          e._open = open;
+          e.bindPopup(() => popupHtml(x), { maxWidth: 300, autoPanPaddingTopLeft: [20, 80] });
+          e.on('popupopen', () => { select(t.id, false); loadPhoto(t); Truck.trackView(t.id, 'map'); });
+          (t._tier === 3 ? premiumLayer : cluster).addLayer(e);
+        });
       });
     }
 
@@ -582,7 +593,7 @@
         const [r1, r2, r3] = await Promise.all([
           fetch(`${SUPA}/rest/v1/restaurants?select=${cols}&is_active=eq.true&order=name.asc&limit=1000`, { headers: H }),
           fetch(`${SUPA}/rest/v1/hours?select=restaurant_id,day_of_week,open_time,close_time,is_closed&limit=10000`, { headers: H }),
-          fetch(`${SUPA}/rest/v1/stops?select=restaurant_id,day_of_week,on_date,start_time,end_time,label,latitude,longitude&or=(on_date.is.null,on_date.gte.${new Date(Date.now()-864e5).toISOString().slice(0,10)})&limit=5000`, { headers: H }),
+          fetch(`${SUPA}/rest/v1/stops?select=restaurant_id,day_of_week,on_date,start_time,end_time,label,latitude,longitude,extra&or=(on_date.is.null,on_date.gte.${new Date(Date.now()-864e5).toISOString().slice(0,10)})&limit=5000`, { headers: H }),
         ]);
         trucks = await r1.json(); hours = r2.ok ? await r2.json() : [];
         const stops = r3.ok ? await r3.json() : [];

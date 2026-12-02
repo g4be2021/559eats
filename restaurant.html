@@ -150,7 +150,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
     get(`restaurants?id=eq.${id}&select=${cols}&limit=1`),
     get(`hours?restaurant_id=eq.${id}&select=restaurant_id,day_of_week,open_time,close_time,is_closed`),
     get(`photos?restaurant_id=eq.${id}&select=url,is_primary,sort_order&order=is_primary.desc,sort_order.asc&limit=24`),
-    get(`stops?restaurant_id=eq.${id}&select=restaurant_id,day_of_week,on_date,start_time,end_time,label,latitude,longitude&limit=200`),
+    get(`stops?restaurant_id=eq.${id}&select=restaurant_id,day_of_week,on_date,start_time,end_time,label,latitude,longitude,extra&limit=200`),
   ]);
   const d=rows[0]; if(!d) return notFound(); d.stops=Array.isArray(stops)?stops:[]; Truck.trackView(d.id,'page');
   const cl=document.getElementById('claimLink'); if(cl) cl.href='/claim?truck='+d.id;
@@ -160,7 +160,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
   document.getElementById('metaDesc').content=`${d.name}: ${d.cuisine_type||'food truck'} in ${d.neighborhood||'the Fresno area'}. Hours, today's location, menu and directions on 559eats.`;
   document.getElementById('rName').textContent=d.name;
   const up=Truck.upcomingStops(d,7);
-  if(up.length){document.getElementById('schedSec').style.display='block';document.getElementById('sched').innerHTML=up.map(g=>`<div style="margin-bottom:10px"><div style="font-weight:700">${esc(g.label)}</div>${g.stops.map(x=>{const dir=Truck.directionsLinks(x.latitude,x.longitude,x.label);return `<div class="hours-row"><span>${esc(Truck.fmtTime(x.start_time))} – ${esc(Truck.fmtTime(x.end_time))}</span><span><a href="${dir.google}" target="_blank" rel="noopener">${esc(x.label)}</a></span></div>`;}).join('')}</div>`).join('');}
+  if(up.length){document.getElementById('schedSec').style.display='block';document.getElementById('sched').innerHTML=up.map(g=>`<div style="margin-bottom:10px"><div style="font-weight:700">${esc(g.label)}</div>${g.stops.map(x=>{const dir=Truck.directionsLinks(x.latitude,x.longitude,x.label);return `<div class="hours-row"><span>${esc(Truck.fmtTime(x.start_time))} – ${esc(Truck.fmtTime(x.end_time))}</span><span><a href="${dir.google}" target="_blank" rel="noopener">${esc(x.label)}</a>${x.extra?' <span class="muted" style="font-size:.85rem">(2nd truck)</span>':''}</span></div>`;}).join('')}</div>`).join('');}
   document.getElementById('heroEmoji').textContent=icon;
   if(photos.length){const h=document.getElementById('hero');h.style.backgroundImage=`url("${photos[0].url.replace(/"/g,'%22')}")`;document.getElementById('heroEmoji').style.display='none';}
   document.getElementById('tags').innerHTML=[

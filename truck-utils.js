@@ -35,7 +35,13 @@
     const list = dated.length ? dated : all.filter((x) => !x.on_date && x.day_of_week === dayName);
     return list.slice().sort((a, b) => toMin(a.start_time) - toMin(b.start_time));
   }
-  function stopsToday(r) { return stopsOn(r, todayISO(), nowLocal().day); }
+  // "Extra" stops are a second truck/cart: they get their own pin and don't move the main pin
+  function stopsToday(r) { return stopsOn(r, todayISO(), nowLocal().day).filter((x) => !x.extra); }
+  function extraSpots(r) {
+    if (!r || (r.open_override === 'closed' && future(r.open_override_until))) return [];
+    const m = nowLocal().minutes;
+    return stopsOn(r, todayISO(), nowLocal().day).filter((x) => x.extra && m < toMin(x.end_time)).map((x) => ({ stop: x, open: m >= toMin(x.start_time) }));
+  }
   function currentStop(r) {
     const m = nowLocal().minutes;
     return stopsToday(r).find((x) => m >= toMin(x.start_time) && m < toMin(x.end_time)) || null;
@@ -239,5 +245,5 @@
       }).catch(() => {});
     } catch (e) {}
   }
-  window.Truck = { tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, stopsToday, currentStop, nextStop, upcomingStops, laAt, todayISO, plain, sameTimeSpots, orderInfo, deliveryArea, inArea, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
+  window.Truck = { tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, stopsToday, extraSpots, currentStop, nextStop, upcomingStops, laAt, todayISO, plain, sameTimeSpots, orderInfo, deliveryArea, inArea, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
 })();

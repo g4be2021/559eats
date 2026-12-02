@@ -223,6 +223,7 @@
         <div><label style="font-weight:700">End</label><input type="time" id="stop-end" class="big-input" value="14:00" /></div>
       </div>
       <input type="text" id="stop-place" class="big-input" placeholder="Where? e.g. Fresno City College or Cedar &amp; Gettysburg" />
+      <label style="display:flex;gap:12px;align-items:center;margin-top:12px;font-size:16px;font-weight:600;cursor:pointer"><input type="checkbox" id="stop-extra" style="width:26px;height:26px;flex:0 0 auto" /> This is a 2nd truck or cart. My usual spot stays open too.</label>
       <button class="big go" style="margin-top:12px" onclick="addMyStop()">➕ Add this spot</button>
     </div>
 
@@ -835,7 +836,7 @@
     const list = (Array.isArray(rows) ? rows : []).filter((r) => !r.on_date || r.on_date >= today)
       .sort((a, b) => (a.on_date || '').localeCompare(b.on_date || '') || order.indexOf(a.day_of_week) - order.indexOf(b.day_of_week) || String(a.start_time).localeCompare(String(b.start_time)));
     const t = (x) => Truck.fmtTime(x);
-    document.getElementById('my-stops').innerHTML = list.length ? list.map((r) => `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--card-border)"><div><b>${r.on_date ? new Date(r.on_date + 'T12:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) : 'Every ' + r.day_of_week}</b> · ${t(r.start_time)}–${t(r.end_time)}<br>${Truck.esc(r.label)}</div><button class="chip" style="min-height:44px;padding:0 14px" onclick="delMyStop('${r.id}')">Remove</button></div>`).join('') : '<p style="color:var(--ink-muted);margin-bottom:10px">No spots yet. Add your first one below.</p>';
+    document.getElementById('my-stops').innerHTML = list.length ? list.map((r) => `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--card-border)"><div><b>${r.on_date ? new Date(r.on_date + 'T12:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) : 'Every ' + r.day_of_week}</b> · ${t(r.start_time)}–${t(r.end_time)}${r.extra ? ' · <span style="color:var(--coral);font-weight:700">2nd truck</span>' : ''}<br>${Truck.esc(r.label)}</div><button class="chip" style="min-height:44px;padding:0 14px" onclick="delMyStop('${r.id}')">Remove</button></div>`).join('') : '<p style="color:var(--ink-muted);margin-bottom:10px">No spots yet. Add your first one below.</p>';
   }
   async function addMyStop() {
     const date = document.getElementById('stop-date').value, st = document.getElementById('stop-start').value, en = document.getElementById('stop-end').value, place = document.getElementById('stop-place').value.trim();
@@ -850,11 +851,11 @@
     } catch {}
     if (!g) return showToast("Couldn't find that place. Try cross streets like 'Cedar & Jensen'.");
     for (const d of [...stopDays]) {
-      const res = await api('stops', 'POST', { restaurant_id: restaurant.id, day_of_week: d === 'date' ? null : d, on_date: d === 'date' ? date : null, start_time: st, end_time: en, label: place, latitude: g.lat, longitude: g.lng });
+      const res = await api('stops', 'POST', { restaurant_id: restaurant.id, day_of_week: d === 'date' ? null : d, on_date: d === 'date' ? date : null, start_time: st, end_time: en, label: place, latitude: g.lat, longitude: g.lng, extra: document.getElementById('stop-extra').checked });
       if (!Array.isArray(res)) { loadMyStops(); return showToast('Could not save. Please sign in again.'); }
     }
     stopDays.clear(); document.querySelectorAll('#stop-days .chip').forEach((c) => c.classList.remove('on')); document.getElementById('stop-date').style.display = 'none';
-    document.getElementById('stop-place').value = ''; showToast('📅 Spot added! Add another one any time.'); loadMyStops();
+    document.getElementById('stop-place').value = ''; document.getElementById('stop-extra').checked = false; showToast('📅 Spot added! Add another one any time.'); loadMyStops();
   }
   async function delMyStop(id) { if (!confirm('Remove this spot?')) return; await api(`stops?id=eq.${id}`, 'DELETE'); loadMyStops(); }
 
