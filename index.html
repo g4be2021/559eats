@@ -354,7 +354,7 @@
 
     function pinHtml(t) {
       const cls = t._live ? 'live' : t._status.state;
-      return `<div class="pin-wrap ${t._tier ? 't' + t._tier : ''}" data-id="${t.id}" style="--d:${Math.min(pinIdx++, 40) * 0.035}s"><div class="pin ${cls} ${t._tier ? 't' + t._tier : ''}" title="${Truck.VENDOR_TYPES[t._vtype]}">${Truck.vendorIcon(t._vtype, t._tier === 3 ? 34 : t._tier === 2 ? 30 : 26)}${t._tier >= 2 || t._tier === 1 ? '<span class="star">★</span>' : ''}</div><div class="pin-label">${esc(t.name)}</div></div>`;
+      return `<div class="pin-wrap ${t._tier ? 't' + t._tier : ''}" data-id="${t.id}" style="--d:${Math.min(pinIdx++, 40) * 0.035}s"><div class="pin ${cls} ${t._tier ? 't' + t._tier : ''}" title="${Truck.VENDOR_TYPES[t._vtype]}">${Truck.vendorIcon(t._vtype, t._tier === 3 ? 42 : t._tier === 2 ? 36 : 32)}${t._tier >= 2 || t._tier === 1 ? '<span class="star">★</span>' : ''}</div><div class="pin-label">${esc(t.name)}</div></div>`;
     }
 
     function popupHtml(t) {
