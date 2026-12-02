@@ -103,6 +103,9 @@
 "Call": "Llamar",
 "Share": "Compartir",
 "Save": "Guardar",
+"♡ Save": "♡ Guardar",
+"❤ Saved": "❤ Guardado",
+"Menu & info": "Menú e info",
 "Info": "Info",
 "Phone": "Teléfono",
 "Website": "Sitio web",
@@ -823,6 +826,8 @@
     [/^(\d+) trucks · (\d+) open now$/, '$1 trucks · $2 abiertos ahora'],
     [/^(\d+) open$/, '$1 abiertos'],
     [/^(\d+) trucks? listed$/, '$1 trucks en la lista'],
+    [/^🕒 Today: (.+)$/, '🕒 Hoy: $1'],
+    [/^Today: (.+)$/, 'Hoy: $1'],
     [/^Today (.+)$/, function (m, rest) { var t = lookup(rest); return 'Hoy ' + (t == null ? rest : t); }],
     [/^(.+) is an? (.+) food truck in (.+)\.$/, '$1 es un food truck de $2 en $3.'],
     // vendor panel, truck page and dashboard lines with names, times or numbers inside
