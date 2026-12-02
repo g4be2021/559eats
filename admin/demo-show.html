@@ -40,16 +40,42 @@
   .pick button small { display: block; font-weight: 500; font-size: 14px; opacity: .9; margin-top: 6px; }
   .pick button.alt { background: rgba(255,255,255,.14); }
   .note { font-size: 13px !important; opacity: .6 !important; }
+
+  /* Guide: a short walkthrough bar at the bottom, the panel sits above it */
+  #coach { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; background: #2d1a14; color: #fff; padding: 14px 18px; padding-bottom: max(14px, env(safe-area-inset-bottom)); display: none; align-items: center; gap: 14px; box-shadow: 0 -6px 24px rgba(0,0,0,.25); }
+  #coach.on { display: flex; }
+  #coach .step { font-weight: 800; font-size: 14px; color: #F5B301; white-space: nowrap; }
+  #coach .say { flex: 1; font-size: clamp(17px, 2.4vw, 22px); line-height: 1.3; font-weight: 600; }
+  #coach button { border: 0; border-radius: 99px; padding: 13px 20px; font-weight: 800; font-size: 16px; cursor: pointer; white-space: nowrap; }
+  #coach .back { background: rgba(255,255,255,.14); color: #fff; }
+  #coach .next { background: #E8512A; color: #fff; }
+  body.coaching #gear { bottom: calc(var(--coach-h, 0px) + 10px); }
+  body.coaching #menu { bottom: calc(var(--coach-h, 0px) + 66px); }
+  @media (max-width: 600px) { #coach { flex-wrap: wrap; } #coach .say { flex-basis: 100%; order: -1; } #coach .step { margin-right: auto; } }
+
+  /* Last screen: how to sign up */
+  #done { position: fixed; inset: 0; z-index: 9; background: #2d1a14; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 22px; text-align: center; padding: 28px; }
+  #done.on { display: flex; }
+  #done h2 { font-family: 'Matcha Boom', Georgia, serif; font-weight: 400; font-size: clamp(34px, 7vw, 60px); color: #E8512A; line-height: 1.05; }
+  #done p { font-size: clamp(18px, 3.4vw, 24px); line-height: 1.4; max-width: 640px; opacity: .92; }
+  #done .join { background: #FFF4E8; color: #2d1a14; border-radius: 24px; padding: 22px 28px; font-weight: 800; font-size: clamp(22px, 4.4vw, 34px); line-height: 1.3; }
+  #done .join b { color: #E8512A; }
+  #done .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  #done button { border: 0; border-radius: 99px; padding: 14px 22px; font-weight: 800; font-size: 17px; background: rgba(255,255,255,.14); color: #fff; cursor: pointer; }
 </style>
 </head>
 <body>
 <div id="wrap"><iframe id="panel" title="Vendor panel"></iframe></div>
+
+<div id="coach" role="status" aria-live="polite"><span class="step" id="c-step"></span><span class="say" id="c-say"></span><button class="back" id="c-back" onclick="go(-1)"></button><button class="next" id="c-next" onclick="go(1)"></button></div>
+<div id="done"><h2 id="d-title"></h2><p id="d-text"></p><div class="join" id="d-join"></div><div class="row"><button onclick="replay()" id="d-again"></button><button onclick="freePlay()" id="d-free"></button></div></div>
 
 <button id="gear" onclick="toggleMenu()" aria-label="Demo controls">⚙️</button>
 <div id="menu">
   <div class="seg"><button data-m="tablet" onclick="setMode('tablet')" data-t="tab"></button><button data-m="phone" onclick="setMode('phone')" data-t="ph"></button></div>
   <div class="seg"><button data-l="en" onclick="setL('en')">English</button><button data-l="es" onclick="setL('es')">Español</button></div>
   <button class="mbtn" id="fs" onclick="fullscreen()"></button>
+  <button class="mbtn" onclick="replay()" data-t="guide"></button>
   <button class="mbtn" onclick="restart()" data-t="reset"></button>
   <button class="mbtn" onclick="location.href='/admin/demo'" data-t="new"></button>
 </div>
@@ -74,6 +100,30 @@ const PANEL = '/dashboard?demo=1&embed=1';
 // Width the panel is laid out at before it is scaled to fill the screen
 const WIDTH = { tablet: 860, phone: 390 };
 const TXT = {
+  en: { guide: '▶ Play the guide again', back: 'Back', next: 'Next', last: 'Finish', of: 'of',
+    doneT: "That's it.", doneP: 'Free to list. Update from your phone in seconds, or just text us and we do it for you.',
+    join: 'Text <b>JOIN</b> to <b>(757) 970-3964</b><br>and your truck goes on the map.', again: '↺ Show me again', free: '👆 Let me try it',
+    steps: [
+      'This box shows what customers see on the map right now.',
+      'Open for the day? Tap <b>📍 I\'m open now</b>. Go ahead, try it.',
+      'Pick how long you\'re open and confirm. Your pin goes live on the map.',
+      'Got a special today? Tap <b>⭐ Post a special</b> and it shows on your pin until midnight.',
+      'Different spot each day? Add your week once. Your pin moves there by itself.',
+      'No time? Just text us where you are, or call. We update it for you.',
+    ] },
+  es: { guide: '▶ Ver la guía otra vez', back: 'Atrás', next: 'Siguiente', last: 'Terminar', of: 'de',
+    doneT: '¡Así de fácil!', doneP: 'Es gratis. Lo actualiza desde su celular en segundos, o nos manda un texto y nosotros lo hacemos.',
+    join: 'Mande <b>JOIN</b> al <b>(757) 970-3964</b><br>y su troca aparece en el mapa.', again: '↺ Verlo otra vez', free: '👆 Déjeme probarlo',
+    steps: [
+      'Aquí ve lo que sus clientes ven en el mapa ahorita.',
+      '¿Ya abrió? Toque <b>📍 Ya abrí</b>. Pruébelo.',
+      'Escoja hasta qué hora está abierto y confirme. Su punto aparece en el mapa.',
+      '¿Tiene especial hoy? Toque <b>⭐ Publicar especial</b> y sale en su punto hasta la medianoche.',
+      '¿Cambia de lugar cada día? Ponga su semana una vez. Su punto se mueve solo.',
+      '¿No tiene tiempo? Mándenos un texto o llame con dónde está. Nosotros lo actualizamos.',
+    ] },
+};
+const TXT2 = {
   en: { tab: '🖥 Tablet', ph: '📱 Phone', fs: '⛶ Full screen', fsx: '✕ Exit full screen', reset: '↺ Start over', new: '✏️ New truck',
     intro: 'This is your vendor panel. Everything you need to run your listing.',
     tabBig: '🖥 Tablet', tabSub: 'Tablet layout, full screen', phBig: '📱 Phone', phSub: 'Phone layout, full screen',
@@ -83,6 +133,7 @@ const TXT = {
     tabBig: '🖥 Tableta', tabSub: 'Vista de tableta, pantalla completa', phBig: '📱 Celular', phSub: 'Vista de celular, pantalla completa',
     note: 'Toque ⚙️ en la esquina para cambiar, cambiar el idioma o poner pantalla completa.' },
 };
+Object.keys(TXT2).forEach((k) => Object.assign(TXT[k], TXT2[k]));
 let L = 'en'; try { L = localStorage.getItem('559eats_lang') === 'es' ? 'es' : 'en'; } catch (e) {}
 const tx = (k) => TXT[L][k];
 let mode = new URLSearchParams(location.search).get('d') === 'phone' ? 'phone' : 'tablet';
@@ -96,11 +147,11 @@ function paint() {
   document.documentElement.lang = L;
 }
 // The panel follows this switch live through lang.js
-function setL(l) { L = l; try { localStorage.setItem('559eats_lang', l); } catch (e) {} paint(); }
+function setL(l) { L = l; try { localStorage.setItem('559eats_lang', l); } catch (e) {} paint(); if (step >= 0 && step < STEPS.length && coach.classList.contains('on')) setTimeout(() => show(step), 300); if (document.getElementById('done').classList.contains('on')) finish(); }
 
 // Lay the panel out at tablet or phone width, then scale it so it fills the screen edge to edge
 function fit() {
-  const w = window.innerWidth, h = window.innerHeight;
+  const w = window.innerWidth, h = window.innerHeight - (typeof coachH === 'function' ? coachH() : 0);
   const k = w / WIDTH[mode];
   panel.style.width = (w / k) + 'px';
   panel.style.height = (h / k) + 'px';
@@ -115,7 +166,7 @@ function setMode(m) {
   document.getElementById('menu').classList.remove('open');
 }
 function toggleMenu() { document.getElementById('menu').classList.toggle('open'); }
-function restart() { panel.src = PANEL; document.getElementById('menu').classList.remove('open'); }
+function restart() { replay(); }
 
 function fullscreen() {
   const el = document.documentElement;
@@ -127,6 +178,72 @@ document.addEventListener('fullscreenchange', () => { paint(); fit(); });
 let lock = null;
 async function awake() { try { lock = await navigator.wakeLock.request('screen'); } catch (e) {} }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && lock !== null) awake(); });
+
+
+// ── Guide: walks the vendor through the 5 things they use every day ──
+const STEPS = [
+  { sel: '.now-box' },
+  { sel: '#btn-live', advanceOnTap: true },
+  { sel: '#live-box' },
+  { sel: 'button[onclick="openSpecial()"]' },
+  { sel: '#spots-box' },
+  { find: 'Easier: text' },
+];
+let step = -1, guideOn = true;
+const coach = document.getElementById('coach');
+function doc() { try { return panel.contentDocument; } catch (e) { return null; } }
+function target(i) {
+  const d = doc(); if (!d) return null; const st = STEPS[i];
+  if (st.sel) return d.querySelector(st.sel);
+  return [...d.querySelectorAll('#tab-today p')].find((p) => p.textContent.includes(st.find) || p.querySelector('strong')) || null;
+}
+function clearHl() { const d = doc(); if (d) d.querySelectorAll('.coach-hl').forEach((e) => e.classList.remove('coach-hl')); }
+function addStyle() {
+  const d = doc(); if (!d || d.getElementById('coach-css')) return;
+  const st = d.createElement('style'); st.id = 'coach-css';
+  st.textContent = '.coach-hl{position:relative;z-index:50;outline:4px solid #E8512A;outline-offset:6px;border-radius:14px;box-shadow:0 0 0 9999px rgba(20,10,5,.45);transition:box-shadow .25s}';
+  d.head.appendChild(st);
+}
+function coachH() { const h = coach.classList.contains('on') ? coach.offsetHeight : 0; document.body.style.setProperty('--coach-h', h + 'px'); return h; }
+function show(i) {
+  step = i; clearHl();
+  if (i >= STEPS.length) return finish();
+  const t = TXT[L];
+  document.getElementById('c-step').textContent = (i + 1) + ' ' + t.of + ' ' + STEPS.length;
+  document.getElementById('c-say').innerHTML = t.steps[i];
+  document.getElementById('c-back').textContent = t.back;
+  document.getElementById('c-back').style.visibility = i ? 'visible' : 'hidden';
+  document.getElementById('c-next').textContent = i === STEPS.length - 1 ? t.last : t.next;
+  coach.classList.add('on'); document.body.classList.add('coaching'); fit();
+  const d = doc(); if (!d) return;
+  const lb = d.getElementById('live-box');
+  // the hours box only opens after the vendor taps "I'm open now"; open it if we jump straight to that step
+  if (i === 2 && lb && getComputedStyle(lb).display === 'none' && panel.contentWindow.openLive) panel.contentWindow.openLive();
+  if (i !== 2 && lb) lb.style.display = 'none';
+  const el = target(i); if (!el) return;
+  addStyle(); el.classList.add('coach-hl');
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (STEPS[i].advanceOnTap) el.addEventListener('click', () => { if (step === i) setTimeout(() => show(i + 1), 350); }, { once: true });
+}
+function go(n) { show(Math.max(0, step + n)); }
+function finish() {
+  step = STEPS.length; clearHl(); coach.classList.remove('on'); document.body.classList.remove('coaching'); fit();
+  const t = TXT[L];
+  document.getElementById('d-title').textContent = t.doneT;
+  document.getElementById('d-text').textContent = t.doneP;
+  document.getElementById('d-join').innerHTML = t.join;
+  document.getElementById('d-again').textContent = t.again;
+  document.getElementById('d-free').textContent = t.free;
+  document.getElementById('done').classList.add('on');
+}
+function replay() { document.getElementById('done').classList.remove('on'); document.getElementById('menu').classList.remove('open'); guideOn = true; panel.src = PANEL; }
+function freePlay() { document.getElementById('done').classList.remove('on'); guideOn = false; clearHl(); }
+// start the guide once the panel has drawn its buttons
+panel.addEventListener('load', () => {
+  if (!guideOn || !panel.getAttribute('src')) return;
+  let tries = 0;
+  const wait = setInterval(() => { tries++; const d = doc(); const m = d && d.getElementById('main-content'); if ((m && m.style.display !== 'none' && d.getElementById('btn-live')) || tries > 40) { clearInterval(wait); show(0); } }, 150);
+});
 
 paint(); fit();
 function begin(m) {

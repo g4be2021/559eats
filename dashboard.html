@@ -1383,13 +1383,14 @@
         if (method === 'DELETE') { const id = (path.match(/id=eq\.([^&]+)/) || [])[1]; D.stops = D.stops.filter((x) => x.id !== id); return null; }
         return D.stops;
       }
-      if (t === 'truck_views') return [{ page_views: 14, map_views: 37 }];
-      if (t === 'review_stats') return [{ avg_rating: 4.7, ratings: 12 }];
-      if (t === 'checkin_stats') return [{ week: 5, total: 31 }];
+      // No made-up numbers in the demo: a new vendor starts at zero, so show what they will really see
+      if (t === 'truck_views' || t === 'review_stats' || t === 'checkin_stats') return [];
       return [];
     };
     api = async (path, method = 'GET', body = null) => { const out = await demoApi(path, method, body); if (method !== 'GET') keep(); return out; };
     subApi = async () => ({ error: 'Billing is turned off in the demo.' });
+    // Keep the demo to what a vendor uses every day
+    document.addEventListener('DOMContentLoaded', () => { ['res-tab-btn'].forEach((id) => { const b = document.getElementById(id); if (b) b.style.display = 'none'; }); document.querySelectorAll('.tab-btn').forEach((b) => { if (/Billing|Reservations/.test(b.textContent)) b.style.display = 'none'; }); });
     document.addEventListener('DOMContentLoaded', () => {}, { once: true });
     const bar = document.createElement('div');
     bar.style.cssText = 'position:sticky;top:0;z-index:200;background:#7c3aed;color:#fff;font:700 15px DM Sans,sans-serif;padding:10px 14px;text-align:center';
