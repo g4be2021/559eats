@@ -281,6 +281,11 @@
         <div class="form-group"><label>Instagram</label><input type="text" id="f-instagram" placeholder="@yourtruck" /></div>
         <div class="form-group"><label>Facebook page link</label><input type="url" id="f-facebook" placeholder="https://facebook.com/yourtruck" /></div>
         <div class="form-group full"><label>Payment accepted</label><div id="f-accepts" style="display:flex;gap:14px;flex-wrap:wrap;font-size:14px;padding-top:6px"></div></div>
+        <div class="form-group full"><label>How customers can order (delivery or online)</label>
+          <div style="font-size:13px;color:var(--ink-muted);margin:2px 0 8px">Paste your DoorDash, Uber Eats, Grubhub or online ordering link. 559eats checks each link before it shows on your page.</div>
+          <div id="ol-list"></div>
+          <div style="display:flex;gap:8px;margin-top:8px"><input type="url" id="ol-url" placeholder="https://www.doordash.com/store/..." style="flex:1" onkeydown="if(event.key==='Enter'){event.preventDefault();addOrderLink()}"><button type="button" class="btn" id="ol-add" onclick="addOrderLink()" style="white-space:nowrap">Add link</button></div>
+        </div>
         <div class="form-group full"><label>Description</label><textarea id="f-description" placeholder="What do you serve? What are you known for?"></textarea></div>
       </div>
       <button class="save-btn" onclick="saveBasicInfo()">Save changes</button>
@@ -550,6 +555,7 @@
     document.getElementById('f-lng').value = restaurant.longitude || '';
     document.getElementById('f-instagram').value = restaurant.instagram || '';
     document.getElementById('f-facebook').value = restaurant.facebook || '';
+    renderOrderLinks();
     document.getElementById('f-accepts').innerHTML = PAY_TYPES.map(t => `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="${t}" ${(restaurant.accepts||[]).includes(t)?'checked':''}> ${t}</label>`).join('');
     document.getElementById('view-page-link').href = DEMO ? '/restaurant?id=' + restaurant.id + '&demo=1' : '/truck/' + restaurant.id;
     menuItems = Array.isArray(restaurant.menu) ? restaurant.menu : [];
@@ -1209,6 +1215,44 @@
     const t = document.getElementById('toast');
     t.textContent = msg; t.classList.add('show');
     setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // ── Order / delivery links: saved now, shown on the public page only after 559eats checks them ──
+  const OL_NAME = { doordash: 'DoorDash', ubereats: 'Uber Eats', grubhub: 'Grubhub', online: 'Online ordering', other: 'Link' };
+  function renderOrderLinks() {
+    const box = document.getElementById('ol-list'); if (!box || !restaurant) return;
+    const links = Array.isArray(restaurant.order_links) ? restaurant.order_links : [];
+    box.innerHTML = links.length ? links.map((l) => {
+      const st = l.status === 'verified' ? '<span style="color:#136c34;font-weight:700">✅ Checked, showing on your page</span>'
+        : l.status === 'rejected' ? `<span style="color:#9b2c2c;font-weight:700">❌ Not shown: ${Truck.esc(l.reason || "we couldn't confirm it")}</span>`
+        : '<span style="color:#8a6200;font-weight:700">⏳ Being checked by 559eats</span>';
+      return `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--border,#eee);border-radius:10px;margin-bottom:6px;font-size:14px"><div style="min-width:0"><b>${Truck.esc(OL_NAME[l.type] || 'Link')}</b> <a href="${Truck.esc(l.url)}" target="_blank" rel="noopener" style="word-break:break-all;color:var(--ink-muted,#777);font-size:12px">${Truck.esc(l.url.replace(/^https?:\/\//, '').slice(0, 60))}</a><div style="margin-top:2px">${st}</div></div><button type="button" onclick="removeOrderLink('${encodeURIComponent(l.url)}')" style="background:none;border:0;color:#9b2c2c;font-weight:700;cursor:pointer">Remove</button></div>`;
+    }).join('') : '<div style="font-size:14px;color:var(--ink-muted,#777)">No links yet.</div>';
+  }
+  async function olCall(body) {
+    if (DEMO) { // demo: pretend the check passed for known ordering sites
+      const links = restaurant.order_links || [];
+      if (body.a === 'add') { const known = /doordash|ubereats|grubhub|toasttab|square|clover|chownow/.test(body.url); links.push({ url: body.url, type: /doordash/.test(body.url) ? 'doordash' : /ubereats/.test(body.url) ? 'ubereats' : /grubhub/.test(body.url) ? 'grubhub' : known ? 'online' : 'other', status: known ? 'verified' : 'pending' }); }
+      if (body.a === 'remove') return { links: links.filter((l) => l.url !== body.url) };
+      return { links };
+    }
+    const r = await fetch('/api/order-links', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ ...body, restaurant_id: restaurant.id }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Something went wrong');
+    return d;
+  }
+  async function addOrderLink() {
+    const inp = document.getElementById('ol-url'), btn = document.getElementById('ol-add'), url = inp.value.trim();
+    if (!url) return inp.focus();
+    btn.disabled = true; btn.textContent = 'Checking...';
+    try { const d = await olCall({ a: 'add', url }); restaurant.order_links = d.links; inp.value = ''; renderOrderLinks();
+      const l = d.links.find((x) => x.url.replace(/\/$/, '') === (/^https?:/i.test(url) ? url : 'https://' + url).replace(/\/$/, ''));
+      showToast(l && l.status === 'verified' ? 'Checked! It shows on your page now.' : 'Saved. 559eats will check it and it shows once confirmed.');
+    } catch (e) { showToast(e.message); }
+    btn.disabled = false; btn.textContent = 'Add link';
+  }
+  async function removeOrderLink(u) {
+    try { const d = await olCall({ a: 'remove', url: decodeURIComponent(u) }); restaurant.order_links = d.links; renderOrderLinks(); } catch (e) { showToast(e.message); }
   }
 
   // ── DEMO MODE (/dashboard?demo=1): a pretend truck. Nothing is saved or shown to customers. ──
