@@ -12,72 +12,46 @@
 <style>
   @font-face { font-family: 'Matcha Boom'; src: url(/fonts/MatchaBoom.woff2) format('woff2'); font-display: swap; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; overflow: hidden; }
-  body { font-family: 'DM Sans', -apple-system, 'Segoe UI', Roboto, sans-serif; background: #2d1a14; color: #fff; display: flex; flex-direction: column; height: 100dvh; }
+  html, body { height: 100%; overflow: hidden; background: #fff; }
+  body { font-family: 'DM Sans', -apple-system, 'Segoe UI', Roboto, sans-serif; color: #fff; }
   button { font-family: inherit; cursor: pointer; }
 
-  /* Top bar */
-  .bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); flex: 0 0 auto; }
-  .logo { font-family: 'Matcha Boom', Georgia, serif; font-size: 24px; color: #E8512A; }
-  .who { font-family: 'Matcha Boom', Georgia, serif; font-size: 20px; margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .btn { border: 0; border-radius: 99px; padding: 10px 16px; font-weight: 700; font-size: 15px; background: rgba(255,255,255,.12); color: #fff; white-space: nowrap; }
-  .btn.hot { background: #E8512A; }
-  .seg { display: flex; background: rgba(255,255,255,.12); border-radius: 99px; padding: 4px; flex: 0 0 auto; }
-  .seg button { border: 0; background: none; color: #fff; padding: 8px 13px; border-radius: 99px; font-weight: 800; font-size: 14px; white-space: nowrap; }
+  /* The vendor panel fills the whole screen. It is drawn at tablet or phone width and scaled to fit. */
+  #wrap { position: fixed; inset: 0; overflow: hidden; background: #fff; }
+  #panel { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; }
+
+  /* Small corner button that opens the demo controls */
+  #gear { position: fixed; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 5; width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(45,26,20,.55); color: #fff; font-size: 20px; }
+  #menu { position: fixed; right: 10px; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 56px); z-index: 5; background: #2d1a14; border-radius: 18px; padding: 12px; display: none; flex-direction: column; gap: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.35); min-width: 240px; }
+  #menu.open { display: flex; }
+  .seg { display: flex; background: rgba(255,255,255,.12); border-radius: 99px; padding: 4px; }
+  .seg button { flex: 1; border: 0; background: none; color: #fff; padding: 10px 12px; border-radius: 99px; font-weight: 800; font-size: 15px; white-space: nowrap; }
   .seg button.on { background: #fff; color: #2d1a14; }
-
-  /* Screens fill everything under the bar */
-  .stage { flex: 1; min-height: 0; display: flex; gap: 8px; padding: 0 8px 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
-  .pane { flex: 1; min-width: 0; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: #fff; }
-  .pane .label { background: #3d2a22; color: #fff; font-weight: 800; font-size: 15px; padding: 9px 14px; flex: 0 0 auto; }
-  .pane iframe { flex: 1; width: 100%; border: 0; display: block; background: #fff; }
-
-  /* Phone: one screen at a time, switch with the big tabs at the bottom */
-  body.phone .bar .who, body.phone .bar .hide-phone { display: none; }
-  body.phone .bar { gap: 6px; padding-left: 8px; padding-right: 8px; }
-  body.phone .logo { margin-right: auto; font-size: 22px; }
-  body.phone .stage { padding: 0; gap: 0; }
-  body.phone .pane { border-radius: 0; }
-  body.phone .pane .label { display: none; }
-  body.phone .pane:not(.show) { display: none; }
-  .tabs { display: none; }
-  body.phone .tabs { display: flex; gap: 6px; padding: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom)); background: #2d1a14; flex: 0 0 auto; }
-  .tabs button { flex: 1; border: 0; border-radius: 14px; min-height: 52px; font-weight: 800; font-size: 16px; background: rgba(255,255,255,.12); color: #fff; }
-  .tabs button.on { background: #fff; color: #2d1a14; }
-
-  /* Narrow screens: drop the truck name and New truck so the bar fits */
-  @media (max-width: 900px) { .bar .who, .bar .hide-phone { display: none; } .logo { margin-right: auto; } }
-  /* Tablet held upright: stack the two screens */
-  @media (orientation: portrait) { body.tablet .stage { flex-direction: column; } }
+  .mbtn { border: 0; border-radius: 12px; padding: 12px; font-weight: 700; font-size: 15px; background: rgba(255,255,255,.12); color: #fff; text-align: left; }
 
   /* Start screen */
   .start { position: fixed; inset: 0; z-index: 10; background: #2d1a14; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 18px; text-align: center; padding: 24px; overflow: auto; }
   .start h1 { font-family: 'Matcha Boom', Georgia, serif; font-size: clamp(30px, 7vw, 46px); color: #E8512A; font-weight: 400; line-height: 1.1; }
   .start p { font-size: clamp(16px, 3.6vw, 20px); opacity: .85; max-width: 560px; line-height: 1.4; }
+  .start .seg { width: min(320px, 100%); }
   .start .seg button { font-size: 18px; padding: 11px 20px; }
   .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: min(560px, 100%); }
-  .pick button { border: 0; border-radius: 20px; padding: 20px 12px; background: #E8512A; color: #fff; font-weight: 800; font-size: 20px; line-height: 1.25; }
+  .pick button { border: 0; border-radius: 20px; padding: 22px 12px; background: #E8512A; color: #fff; font-weight: 800; font-size: 21px; line-height: 1.25; }
   .pick button small { display: block; font-weight: 500; font-size: 14px; opacity: .9; margin-top: 6px; }
   .pick button.alt { background: rgba(255,255,255,.14); }
-  .small-note { font-size: 13px !important; opacity: .6 !important; }
+  .note { font-size: 13px !important; opacity: .6 !important; }
 </style>
 </head>
-<body class="tablet">
-<div class="bar">
-  <span class="logo">559eats</span>
-  <span class="who" id="who"></span>
-  <div class="seg"><button data-l="en" onclick="setL('en')">EN</button><button data-l="es" onclick="setL('es')">ES</button></div>
-  <div class="seg" title="Screen"><button data-m="tablet" onclick="setMode('tablet')" data-t="tab"></button><button data-m="phone" onclick="setMode('phone')" data-t="ph"></button></div>
-  <button class="btn hide-phone" data-t="new" onclick="location.href='/admin/demo'"></button>
-  <button class="btn hot" id="fs" onclick="fullscreen()"></button>
-</div>
-<div class="stage">
-  <div class="pane show" id="p-page"><div class="label" data-t="cust"></div><iframe id="f-page" title="Customer view"></iframe></div>
-  <div class="pane" id="p-panel"><div class="label" data-t="yours"></div><iframe id="f-panel" title="Vendor panel"></iframe></div>
-</div>
-<div class="tabs">
-  <button id="t-page" class="on" onclick="show('page')" data-t="cust"></button>
-  <button id="t-panel" onclick="show('panel')" data-t="yours"></button>
+<body>
+<div id="wrap"><iframe id="panel" title="Vendor panel"></iframe></div>
+
+<button id="gear" onclick="toggleMenu()" aria-label="Demo controls">⚙️</button>
+<div id="menu">
+  <div class="seg"><button data-m="tablet" onclick="setMode('tablet')" data-t="tab"></button><button data-m="phone" onclick="setMode('phone')" data-t="ph"></button></div>
+  <div class="seg"><button data-l="en" onclick="setL('en')">English</button><button data-l="es" onclick="setL('es')">Español</button></div>
+  <button class="mbtn" id="fs" onclick="fullscreen()"></button>
+  <button class="mbtn" onclick="restart()" data-t="reset"></button>
+  <button class="mbtn" onclick="location.href='/admin/demo'" data-t="new"></button>
 </div>
 
 <div class="start" id="start">
@@ -88,32 +62,31 @@
     <button onclick="begin('tablet')"><span data-t="tabBig"></span><small data-t="tabSub"></small></button>
     <button class="alt" onclick="begin('phone')"><span data-t="phBig"></span><small data-t="phSub"></small></button>
   </div>
-  <p class="small-note" data-t="note"></p>
+  <p class="note" data-t="note"></p>
 </div>
 <script>
-const ID = '00000000-0000-0000-0000-000000000000';
 let data = null; try { data = JSON.parse(localStorage.getItem('559eats_demo') || 'null'); } catch (e) {}
 if (!data || !data.R) location.replace('/admin/demo');
 const R = (data && data.R) || {};
-function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-document.getElementById('who').textContent = R.name || '';
 document.getElementById('s-name').textContent = R.name || 'Your truck on 559eats';
 
-const URLS = { page: `/restaurant?id=${ID}&demo=1&embed=1`, panel: '/dashboard?demo=1&embed=1' };
+const PANEL = '/dashboard?demo=1&embed=1';
+// Width the panel is laid out at before it is scaled to fill the screen
+const WIDTH = { tablet: 860, phone: 390 };
 const TXT = {
-  en: { cust: "📱 What customers see", yours: '🧑‍🍳 What you use', new: '✏️ New truck', fs: '⛶ Full screen', fsx: '✕ Exit', tab: 'Tablet', ph: 'Phone',
-    intro: "Here's your page the way customers see it, and how easy it is for you to update your spot and hours.",
-    tabBig: '🖥 Tablet', tabSub: 'Both screens side by side', phBig: '📱 Phone', phSub: 'One screen at a time',
-    note: 'You can switch between Tablet and Phone any time from the top bar.' },
-  es: { cust: '📱 Lo que ve el cliente', yours: '🧑‍🍳 Lo que usted usa', new: '✏️ Otro negocio', fs: '⛶ Pantalla completa', fsx: '✕ Salir', tab: 'Tableta', ph: 'Celular',
-    intro: 'Así ven los clientes su página, y así de fácil es actualizar dónde está y su horario.',
-    tabBig: '🖥 Tableta', tabSub: 'Las dos pantallas juntas', phBig: '📱 Celular', phSub: 'Una pantalla a la vez',
-    note: 'Puede cambiar entre Tableta y Celular cuando quiera desde la barra de arriba.' },
+  en: { tab: '🖥 Tablet', ph: '📱 Phone', fs: '⛶ Full screen', fsx: '✕ Exit full screen', reset: '↺ Start over', new: '✏️ New truck',
+    intro: 'This is your vendor panel. Everything you need to run your listing.',
+    tabBig: '🖥 Tablet', tabSub: 'Tablet layout, full screen', phBig: '📱 Phone', phSub: 'Phone layout, full screen',
+    note: 'Tap ⚙️ in the corner any time to switch, change language or go full screen.' },
+  es: { tab: '🖥 Tableta', ph: '📱 Celular', fs: '⛶ Pantalla completa', fsx: '✕ Salir de pantalla completa', reset: '↺ Empezar de nuevo', new: '✏️ Otro negocio',
+    intro: 'Este es su panel de vendedor. Todo lo que necesita para manejar su página.',
+    tabBig: '🖥 Tableta', tabSub: 'Vista de tableta, pantalla completa', phBig: '📱 Celular', phSub: 'Vista de celular, pantalla completa',
+    note: 'Toque ⚙️ en la esquina para cambiar, cambiar el idioma o poner pantalla completa.' },
 };
 let L = 'en'; try { L = localStorage.getItem('559eats_lang') === 'es' ? 'es' : 'en'; } catch (e) {}
 const tx = (k) => TXT[L][k];
 let mode = new URLSearchParams(location.search).get('d') === 'phone' ? 'phone' : 'tablet';
-let view = 'page';
+const panel = document.getElementById('panel');
 
 function paint() {
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = tx(el.getAttribute('data-t')); });
@@ -122,52 +95,46 @@ function paint() {
   document.getElementById('fs').textContent = document.fullscreenElement ? tx('fsx') : tx('fs');
   document.documentElement.lang = L;
 }
-// The truck page and vendor panel follow this switch live through lang.js
+// The panel follows this switch live through lang.js
 function setL(l) { L = l; try { localStorage.setItem('559eats_lang', l); } catch (e) {} paint(); }
+
+// Lay the panel out at tablet or phone width, then scale it so it fills the screen edge to edge
+function fit() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const k = w / WIDTH[mode];
+  panel.style.width = (w / k) + 'px';
+  panel.style.height = (h / k) + 'px';
+  panel.style.transform = `scale(${k})`;
+}
+window.addEventListener('resize', fit);
 
 function setMode(m) {
   mode = m;
-  document.body.className = m;
   history.replaceState(null, '', '?d=' + m);
-  show(view); paint();
+  fit(); paint();
+  document.getElementById('menu').classList.remove('open');
 }
-function show(v) {
-  view = v;
-  ['page', 'panel'].forEach((k) => {
-    document.getElementById('t-' + k).classList.toggle('on', k === v);
-    document.getElementById('p-' + k).classList.toggle('show', k === v);
-  });
-}
-
-// When the vendor changes something in their panel, refresh the customer view so it shows right away
-const fPage = document.getElementById('f-page'), fPanel = document.getElementById('f-panel');
-let t = null;
-window.addEventListener('storage', (e) => {
-  if (e.key !== '559eats_demo') return;
-  clearTimeout(t);
-  t = setTimeout(() => { fPage.src = URLS.page; }, 700);
-});
+function toggleMenu() { document.getElementById('menu').classList.toggle('open'); }
+function restart() { panel.src = PANEL; document.getElementById('menu').classList.remove('open'); }
 
 function fullscreen() {
   const el = document.documentElement;
   if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
 }
-document.addEventListener('fullscreenchange', paint);
+document.addEventListener('fullscreenchange', () => { paint(); fit(); });
 
 // Keep the screen on during the demo
 let lock = null;
 async function awake() { try { lock = await navigator.wakeLock.request('screen'); } catch (e) {} }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && lock !== null) awake(); });
 
-document.body.className = mode;
-paint();
+paint(); fit();
 function begin(m) {
   document.getElementById('start').style.display = 'none';
   setMode(m);
   if (!document.fullscreenElement) fullscreen();
   awake();
-  fPage.src = URLS.page; fPanel.src = URLS.panel;
-  show('page');
+  panel.src = PANEL;
 }
 </script>
 </body>
