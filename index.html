@@ -299,6 +299,8 @@
       r._icon = Truck.cuisineIcon(r.cuisine_type);
       r._vtype = Truck.vendorType(r);
       r._order = Truck.orderInfo(r);
+      r._area = Truck.deliveryArea(r);
+      if (r._area) { r._order.delivers = true; r._deliversHere = me ? Truck.inArea(r._area, me) : null; }
       r._dist = me && r._pos ? Math.min(Truck.distanceMiles(me, r._pos), ...Truck.sameTimeSpots(r).map((x) => Truck.distanceMiles(me, [x.latitude, x.longitude]))) : null;
       r._tier = Truck.tier(r);
       r._feat = r._tier > 0;
@@ -356,7 +358,7 @@
 
     function popupHtml(t) {
       const s = t._status, pos = t._pos;
-      const d = pos ? Truck.directionsLinks(pos[0], pos[1], t.name) : null;
+      const d = pos && !t._area ? Truck.directionsLinks(pos[0], pos[1], t.name) : null;
       const fav = Truck.favs().has(t.id);
       const pillCls = t._live ? 'live' : s.state === 'open' ? 'open' : '';
       return `<div class="pop-photo" id="pp-${t.id}">${t._icon}</div>
@@ -368,6 +370,7 @@
           ${s.todayText && !t._live ? `<div class="pop-line">🕒 Today: ${esc(s.todayText)}</div>` : ''}
           ${t._spot && !t._live ? `<div class="pop-line">📍 ${esc(t._spot)}</div>` : ''}
           ${t.special && Truck.future(t.special_until) ? `<div class="pop-special">⭐ ${esc(t.special)}</div>` : ''}
+          ${t._area ? `<div class="pop-line">🛵 <strong>Delivery only</strong>${t._area.miles ? ` · up to ${t._area.miles} mi` : ''}${t._deliversHere === true ? ' · <strong style="color:#1f9d55">delivers to you</strong>' : t._deliversHere === false ? ' · not to your spot' : ''}</div>` : ''}
           ${t._order && t._order.links.length ? `<div class="pop-line">${t._order.links.map((o) => `<a href="${esc(o.url)}" target="_blank" rel="noopener" style="font-weight:700;margin-right:10px">${o.icon} ${esc(o.label)}</a>`).join('')}</div>` : ''}
           <div class="pop-actions">
             ${d ? `<a class="primary" href="${d.google}" target="_blank" rel="noopener">Directions</a>` : ''}
@@ -409,6 +412,7 @@
         m._open = t._status.state === 'open';
         m.bindPopup(() => popupHtml(t), { maxWidth: 300, autoPanPaddingTopLeft: [20, 80] });
         m.on('popupopen', () => { select(t.id, false); loadPhoto(t); Truck.trackView(t.id, 'map'); history.replaceState(null, '', '?truck=' + t.id); });
+        if (t._area) { let ar = null; m.on('popupopen', () => { ar = L.polygon(t._area.polygon, { color: '#1f9d55', weight: 2, fillOpacity: 0.12, interactive: false }).addTo(map); }); m.on('popupclose', () => { if (ar) map.removeLayer(ar); }); }
         m.on('popupclose', () => { if (selected === t.id) select(null, false); history.replaceState(null, '', location.pathname); });
         (t._tier === 3 ? premiumLayer : cluster).addLayer(m); markers[t.id] = m;
         // More than one spot open at the same time: one pin per extra spot
@@ -574,7 +578,7 @@
 
     async function init() {
       try {
-        const cols = 'id,name,cuisine_type,neighborhood,address,latitude,longitude,phone,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,is_featured,sponsored_until,sponsor_tier,vendor_type,home_based,order_links';
+        const cols = 'id,name,cuisine_type,neighborhood,address,latitude,longitude,phone,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,is_featured,sponsored_until,sponsor_tier,vendor_type,home_based,order_links,delivery_area';
         const [r1, r2, r3] = await Promise.all([
           fetch(`${SUPA}/rest/v1/restaurants?select=${cols}&is_active=eq.true&order=name.asc&limit=1000`, { headers: H }),
           fetch(`${SUPA}/rest/v1/hours?select=restaurant_id,day_of_week,open_time,close_time,is_closed&limit=10000`, { headers: H }),

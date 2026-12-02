@@ -145,7 +145,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
 (async()=>{
   const id=new URLSearchParams(location.search).get('id')||window.TRUCK_ID||(location.pathname.match(/\/truck\/([0-9a-f-]{36})/)||[])[1];
   if(!id||!/^[0-9a-f-]{36}$/i.test(id)) return notFound();
-  const cols='id,name,cuisine_type,neighborhood,address,latitude,longitude,phone,website,description,is_food_truck,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,menu,instagram,facebook,accepts,is_featured,sponsored_until,sponsor_tier,hours_source,vendor_type,home_based,order_links';
+  const cols='id,name,cuisine_type,neighborhood,address,latitude,longitude,phone,website,description,is_food_truck,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,menu,instagram,facebook,accepts,is_featured,sponsored_until,sponsor_tier,hours_source,vendor_type,home_based,order_links,delivery_area';
   const [rows,hours,photos,stops]=await Promise.all([
     get(`restaurants?id=eq.${id}&select=${cols}&limit=1`),
     get(`hours?restaurant_id=eq.${id}&select=restaurant_id,day_of_week,open_time,close_time,is_closed`),
@@ -168,12 +168,13 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
     d.cuisine_type?`<span class="tag">${icon} ${esc(d.cuisine_type)}</span>`:'',
     d.vendor_type&&d.vendor_type!=='truck'?`<span class="tag">${esc(Truck.VENDOR_TYPES[d.vendor_type]||'')}</span>`:'',
     d.neighborhood?`<span class="tag">${esc(d.neighborhood)}</span>`:'',
-    Truck.orderInfo(d).delivers?`<span class="tag">🛵 Delivers</span>`:'',
+    Truck.orderInfo(d).delivers||Truck.deliveryArea(d)?`<span class="tag">🛵 Delivers</span>`:'',
     Truck.tier(d)?`<span class="tag" style="background:${Truck.tier(d)===3?'linear-gradient(90deg,#f5b301,#ffd95a);color:#1a1310':Truck.tier(d)===2?'#fff4cc;color:#8a6200':'#f9ede8;color:#c73e18'}">★ ${Truck.TIERS[Truck.tier(d)]}</span>`:'',
   ].join('');
 
   // action buttons
-  const dir=pos?Truck.directionsLinks(pos[0],pos[1],d.name):null;
+  const area=Truck.deliveryArea(d);
+  const dir=pos&&!area?Truck.directionsLinks(pos[0],pos[1],d.name):null;
   const favOn=()=>Truck.favs().has(d.id);
   const renderActions=()=>{document.getElementById('actions').innerHTML=[
     dir?`<a class="act primary" href="${dir.google}" target="_blank" rel="noopener">🧭 Directions</a>`:'',
@@ -200,11 +201,13 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
   if(pos){
     const nx=!live&&Truck.nextStop(d);
     if(nx){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='📍 Next spot today';document.getElementById('todayText').innerHTML=`<strong>${esc(nx.label)}</strong><div class="muted" style="font-size:.88rem;margin-top:2px">${esc(Truck.fmtTime(nx.start_time))} – ${esc(Truck.fmtTime(nx.end_time))}</div>`;}
+    else if(!live&&area){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='🛵 Delivery area';document.getElementById('todayText').innerHTML=`<span class="muted">Delivery only${area.miles?`, up to ${area.miles} miles`:''}${d.neighborhood?` around ${esc(d.neighborhood)}`:''}. The shaded area on the map is where they deliver.</span>`;}
     else if(!live){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='📍 Usual spot';document.getElementById('todayText').innerHTML=`<span class="muted">${esc(d.address||d.neighborhood||'')}</span><div class="muted" style="font-size:.8rem;margin-top:4px">Trucks move. Check the status above before you head out.</div>`;}
     const multi=Truck.sameTimeSpots(d);
     if(multi.length){const openNow=Truck.currentStop(d)!=null;document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent=openNow?'📍 Open now at':'📍 Today at';document.getElementById('todayText').innerHTML=multi.map(x=>`<div><strong>${esc(x.label)}</strong> <span class="muted" style="font-size:.88rem">${esc(Truck.fmtTime(x.start_time))} – ${esc(Truck.fmtTime(x.end_time))}</span></div>`).join('');}
     const mm=L.map('miniMap',{scrollWheelZoom:false,dragging:!L.Browser.mobile}).setView(pos,15);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19}).addTo(mm);
+    if(area){L.polygon(area.polygon,{color:'#1f9d55',weight:2,fillOpacity:0.15}).addTo(mm);mm.fitBounds(L.polygon(area.polygon).getBounds(),{padding:[10,10]});}
     if(multi.length>1){const b=L.latLngBounds(multi.map(x=>[x.latitude,x.longitude]));multi.slice(1).forEach(x=>L.marker([x.latitude,x.longitude],{title:x.label}).addTo(mm));mm.fitBounds(b.extend(pos),{padding:[30,30]});}
     L.marker(pos,{icon:L.divIcon({className:'',html:`<div style="width:42px;height:42px;border-radius:50%;background:#fff;border:3px solid ${live?'#2563eb':st.state==='open'?'#1f9d55':st.state==='closed'?'#dc2626':'#b9aea9'};display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 3px 10px rgba(0,0,0,.25)">${icon}</div>`,iconSize:[42,42],iconAnchor:[21,21]})}).addTo(mm);
   }
