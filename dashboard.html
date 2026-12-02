@@ -1379,7 +1379,7 @@
       }
       if (t === 'stops') {
         D.stops = D.stops || [{ id: 's1', restaurant_id: R.id, day_of_week: 'Saturday', on_date: null, start_time: '11:00:00', end_time: '16:00:00', label: 'River Park', latitude: 36.848, longitude: -119.79 }];
-        if (method === 'POST') { const row = { ...body, id: 's' + Date.now() }; D.stops.push(row); return [row]; }
+        if (method === 'POST') { const row = { ...body, id: 's' + Date.now() + Math.random().toString(36).slice(2, 6) }; D.stops.push(row); return [row]; }
         if (method === 'DELETE') { const id = (path.match(/id=eq\.([^&]+)/) || [])[1]; D.stops = D.stops.filter((x) => x.id !== id); return null; }
         return D.stops;
       }
