@@ -332,42 +332,6 @@
       <button class="big go" onclick="dvSave()">✅ Confirm my delivery area</button>
     </div>
 
-    <div class="card" id="permit-card" style="display:none">
-      <div class="card-title">📄 Your food permit</div>
-      <p style="font-size:15px;color:var(--ink-muted);margin-bottom:12px">Delivery-only businesses need a county permit. 559eats checks it before your listing shows on the map.</p>
-      <select id="pm-type" class="big-input" style="margin-bottom:10px">
-        <option value="">What kind of permit?</option>
-        <option value="commercial_kitchen">Commercial or shared kitchen (health permit)</option>
-        <option value="caterer">Caterer (health permit)</option>
-        <option value="cottage_food">Cottage food registration (Class A or B)</option>
-      </select>
-      <input type="text" id="pm-number" class="big-input" maxlength="60" placeholder="Permit or registration number">
-      <div id="pm-status" style="font-size:15px;font-weight:700;margin:12px 0"></div>
-      <button class="big go" onclick="pmSave()">💾 Save permit</button>
-    </div>
-
-    <div class="card" id="usual-card">
-      <div class="card-title">📍 Your usual spot</div>
-      <p style="font-size:15px;color:var(--ink-muted);margin-bottom:12px">Where your pin sits when you haven't tapped "I'm open now". Type the address or cross streets, or stand at your spot and use your phone's location.</p>
-      <input type="text" id="u-search" class="big-input" placeholder="Blackstone &amp; Shields, Fresno" />
-      <div class="big-grid" style="margin-top:12px;margin-bottom:0">
-        <button class="big light" onclick="findUsual()">🔎 Find this address</button>
-        <button class="big light" onclick="useGpsForUsual()">📱 Use where I'm standing</button>
-      </div>
-      <div id="u-found" style="font-size:16px;font-weight:700;margin:14px 0 4px"></div>
-      <input type="hidden" id="f-lat" /><input type="hidden" id="f-lng" />
-      <button class="big go" onclick="saveLocation()">💾 Save my usual spot</button>
-    </div>
-  </div>
-
-  <!-- TAB: RESERVATIONS -->
-  <div class="tab-panel" id="tab-reservations">
-    <div class="stats-row">
-      <div class="stat-card"><div class="stat-num" id="r-total">—</div><div class="stat-label">Total</div></div>
-      <div class="stat-card"><div class="stat-num" id="r-pending">—</div><div class="stat-label">Pending</div></div>
-      <div class="stat-card"><div class="stat-num" id="r-confirmed">—</div><div class="stat-label">Confirmed</div></div>
-      <div class="stat-card"><div class="stat-num" id="r-today">—</div><div class="stat-label">Today</div></div>
-    </div>
     <div class="filter-pills">
       <button class="pill active" id="rp-all" onclick="filterReservations('all')">All</button>
       <button class="pill" id="rp-pending" onclick="filterReservations('pending')">Pending</button>
@@ -1258,7 +1222,7 @@
     setTimeout(() => t.classList.remove('show'), 3500);
   }
 
-  // ── Delivery-only businesses: big buttons mean "taking orders", plus a delivery area map and permit ──
+  // ── Delivery-only businesses: big buttons mean "taking orders", plus a delivery area map ──
   function applyDeliveryMode() {
     const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
     document.getElementById('btn-live').innerHTML = '🛵 Taking orders now<small>Show me as open until the time I pick</small>';
@@ -1267,13 +1231,8 @@
     document.getElementById('btn-golive').textContent = '🛵 I\'m taking orders';
     ['spot-label', 't-spot', 't-gps-status', 'home-warn'].forEach((id) => show(id, false));
     show('usual-card', false); show('home-card', false); show('spots-box', false);
-    show('deliv-card', true); show('permit-card', true);
+    show('deliv-card', true);
     const fa = document.getElementById('f-address'); if (fa && fa.closest('.form-group')) fa.closest('.form-group').style.display = 'none';
-    document.getElementById('pm-type').value = restaurant.permit_type || '';
-    document.getElementById('pm-number').value = restaurant.permit_number || '';
-    document.getElementById('pm-status').innerHTML = restaurant.permit_verified ? '<span style="color:#136c34">✅ Checked by 559eats. You can show on the map.</span>'
-      : restaurant.permit_number ? '<span style="color:#8a6200">⏳ 559eats is checking your permit. You\'ll get a text when you\'re live.</span>'
-      : '<span style="color:#9b2c2c">Add your permit so we can put you on the map.</span>';
     dvInit();
   }
   let dv = null; // { map, center, miles, pts, draw, layer }
@@ -1322,12 +1281,6 @@
     const area = { mode: dv.draw ? 'draw' : 'radius', miles: dv.draw ? null : dv.miles, lat, lng, polygon, confirmed_at: new Date().toISOString() };
     if (!confirm(dv.draw ? 'Save this delivery area?' : `Save: you deliver up to ${dv.miles} miles from your kitchen?`)) return;
     await patchRestaurant({ delivery_area: area, latitude: lat, longitude: lng, address: null }, '✅ Delivery area saved');
-  }
-  async function pmSave() {
-    const t = document.getElementById('pm-type').value, n = document.getElementById('pm-number').value.trim();
-    if (!t || !n) return showToast('Pick the permit type and type the number');
-    const ok = await patchRestaurant({ permit_type: t, permit_number: n }, '📄 Saved. 559eats will check it.');
-    if (ok) applyDeliveryMode();
   }
 
   // ── Order / delivery links: saved now, shown on the public page only after 559eats checks them ──

@@ -104,16 +104,16 @@ async function loadOl() {
 // Delivery-only businesses: their listing stays off the map until you confirm the permit is real
 async function loadPm() {
   let rows = [];
-  try { rows = await Admin.api('restaurants?select=id,name,phone,permit_type,permit_number,neighborhood,delivery_area&vendor_type=eq.delivery&permit_verified=eq.false&permit_number=not.is.null&limit=50'); } catch (e) { return; }
+  try { rows = await Admin.api('restaurants?select=id,name,phone,permit_type,permit_number,neighborhood,delivery_area&vendor_type=eq.delivery&permit_verified=eq.false&limit=50'); } catch (e) { return; }
   const box = $('pmq');
   if (!rows || !rows.length) { box.innerHTML = ''; return; }
   const T = { commercial_kitchen: 'Commercial kitchen health permit', caterer: 'Caterer health permit', cottage_food: 'Cottage food registration' };
   box.innerHTML = `<div style="background:#fff8e6;border:2px solid #f5b301;border-radius:14px;padding:14px 16px;margin:12px 0">
-    <div style="font-weight:800;margin-bottom:6px">📄 ${rows.length} delivery permit${rows.length === 1 ? '' : 's'} to check</div>
+    <div style="font-weight:800;margin-bottom:6px">📄 ${rows.length} delivery-only business${rows.length === 1 ? '' : 'es'} waiting on your permit check</div>
     <div style="font-size:.85rem;color:#6b5f58;margin-bottom:8px">Look up each permit with Fresno County Environmental Health (or the county they're in). Only confirm if the number, business name and type match. Fresno County does not allow home kitchen restaurants (MEHKO), so a home kitchen with no permit can't be listed.</div>
     ${rows.map((r) => `<div style="border-top:1px solid #f0e2b6;padding:10px 0">
       <b>${esc(r.name)}</b>${r.neighborhood ? ' · ' + esc(r.neighborhood) : ''}${r.phone ? ' · ' + esc(r.phone) : ''}
-      <div style="margin:4px 0">${esc(T[r.permit_type] || r.permit_type || 'Permit')} <b>#${esc(r.permit_number)}</b> · ${r.delivery_area ? '✅ delivery area drawn' : '⚠️ no delivery area yet'}</div>
+      <div style="margin:4px 0">${r.permit_number ? esc(T[r.permit_type] || r.permit_type || 'Permit') + ' <b>#' + esc(r.permit_number) + '</b> · ' : ''}${r.delivery_area ? '✅ delivery area drawn' : '⚠️ no delivery area yet'}</div>
       <button onclick="pmAct('${r.id}',true)">✅ Permit checked, put them on the map</button> <button onclick="pmAct('${r.id}',false)">❌ Can't confirm</button>
     </div>`).join('')}</div>`;
 }
