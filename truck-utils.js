@@ -249,18 +249,14 @@
 })();
 
 // Circular badge "logo" for vendors without a photo. Same name -> same badge every time.
-// Color, ring pattern, center shape, font and bottom word all vary by name so neighbors look different.
 (function () {
   const PAL = [
     ['#E8512A', '#7a2410'], ['#1f7a5a', '#0d3b2b'], ['#2f5d9e', '#152c4f'], ['#b23a48', '#5a1621'],
     ['#d99a1e', '#6b4a08'], ['#6a3d9a', '#341c4f'], ['#0f7c8c', '#063c44'], ['#8a5a2b', '#43290f'],
     ['#c2410c', '#5c1d04'], ['#3f6212', '#1e300a'], ['#be185d', '#5a0b2c'], ['#334155', '#111827'],
-    ['#0e7490', '#2d1a14'], ['#a16207', '#1a1310'], ['#15803d', '#5a1621'], ['#7c3aed', '#1e1b4b'],
   ];
   const STOP = new Set(['el', 'la', 'los', 'las', 'the', 'de', 'del', 'y', 'and', '&', 'n', 'food', 'truck', 'trucks', 'taco', 'tacos', 'taqueria', 'mexican', 'kitchen', 'cafe', 'co', 'llc', 'inc', '559', 'mi', 'su', 'a', 'of', 'en']);
-  const GENERIC = /^(mexican|street|food|american|other|various)$/i;
-  const FONTS = ["'Playfair Display',Georgia,serif", "Inter,'Arial Black',Arial,sans-serif", "Georgia,'Times New Roman',serif"];
-  function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return (h ^ (h >>> 15)) >>> 0; }
+  function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
   function clean(name) {
     return String(name || '').replace(/^(taco truck|food truck|truck)\s*:\s*/i, '').replace(/\s+(food truck|taco truck)$/i, '').replace(/[^\p{L}\p{N}'&!.\s-]/gu, '').replace(/\s+/g, ' ').trim();
   }
@@ -272,56 +268,29 @@
     if (key.length === 1) { const w = key[0]; return (w.match(/^\d+$/) ? w.slice(0, 3) : w[0]).toUpperCase(); }
     return (key[0][0] + key[1][0]).toUpperCase();
   }
-  function bottomWord(r) {
-    const w = String((r && r.cuisine_type) || '').split(/[,&/]| and /i).map((x) => x.trim()).find((x) => x && !GENERIC.test(x.split(' ')[0]));
-    const t = (w || '').split(' ').filter((x) => !GENERIC.test(x)).join(' ').toUpperCase();
-    return t && t.length <= 12 ? t : '559';
-  }
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  // center shapes
-  function scallop(r, n) { let d = ''; for (let i = 0; i <= n * 2; i++) { const a = (Math.PI * i) / n - Math.PI / 2; const rr = i % 2 ? r : r * 0.9; d += (i ? 'L' : 'M') + (50 + rr * Math.cos(a)).toFixed(2) + ',' + (50 + rr * Math.sin(a)).toFixed(2); } return d + 'Z'; }
-  function poly(r, n, rot) { let d = ''; for (let i = 0; i < n; i++) { const a = (2 * Math.PI * i) / n + rot; d += (i ? 'L' : 'M') + (50 + r * Math.cos(a)).toFixed(2) + ',' + (50 + r * Math.sin(a)).toFixed(2); } return d + 'Z'; }
-  function center(shape, r, fill, stroke) {
-    const st = `stroke="${stroke}" stroke-opacity=".7" stroke-width="1.4"`;
-    if (shape === 1) return `<path d="${scallop(r + 1.5, 14)}" fill="${fill}" ${st}/>`;
-    if (shape === 2) return `<path d="${poly(r + 2, 8, Math.PI / 8)}" fill="${fill}" ${st}/>`;
-    if (shape === 3) return `<circle cx="50" cy="50" r="${r}" fill="${fill}" ${st}/><circle cx="50" cy="50" r="${r - 3.5}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".9"/>`;
-    return `<circle cx="50" cy="50" r="${r}" fill="${fill}" ${st}/>`;
-  }
-  function ringDeco(p, rIn, rOut) {
-    if (p === 1) { let s = ''; for (let i = 0; i < 40; i++) { const a = (2 * Math.PI * i) / 40; s += `<circle cx="${(50 + rOut * Math.cos(a)).toFixed(2)}" cy="${(50 + rOut * Math.sin(a)).toFixed(2)}" r=".9" fill="#fff" fill-opacity=".55"/>`; } return s; }
-    if (p === 2) return `<circle cx="50" cy="50" r="${rOut}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1" stroke-dasharray="2.4 2"/>`;
-    if (p === 3) return `<circle cx="50" cy="50" r="${rOut}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".7"/><circle cx="50" cy="50" r="${rOut - 1.8}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".7"/>`;
-    if (p === 4) { let s = ''; for (let i = 0; i < 24; i++) { const a = (2 * Math.PI * i) / 24; s += `<path d="M${(50 + rIn * Math.cos(a)).toFixed(2)},${(50 + rIn * Math.sin(a)).toFixed(2)}L${(50 + (rIn + 4) * Math.cos(a)).toFixed(2)},${(50 + (rIn + 4) * Math.sin(a)).toFixed(2)}" stroke="#fff" stroke-opacity=".3" stroke-width="1"/>`; } return s; }
-    return `<circle cx="50" cy="50" r="${rOut}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>`;
-  }
   function badge(r, size) {
     size = size || 48;
     const name = (r && r.name) || '';
-    const h = hash(name.toLowerCase().trim());
+    const h = hash(name.toLowerCase());
     const [c1, c2] = PAL[h % PAL.length];
-    const pat = (h >>> 4) % 5, shape = (h >>> 8) % 4, font = FONTS[(h >>> 12) % FONTS.length];
-    const swap = (h >>> 16) % 3 === 0; // some badges get a light center
-    const cFill = swap ? '#fbf3e8' : c1, cText = swap ? c2 : '#fff';
     const ini = initials(name);
     const fs = ini.length === 1 ? 46 : ini.length === 2 ? 38 : 30;
     const uid = 'b' + h.toString(36) + size;
     if (size < 64) {
-      return `<svg class="vbadge" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${esc(name)}"><circle cx="50" cy="50" r="49" fill="${c2}"/>${center(shape, 40, cFill, '#fff')}<text x="50" y="50" dy=".35em" text-anchor="middle" font-family="${font}" font-weight="800" font-size="${fs}" fill="${cText}">${esc(ini)}</text></svg>`;
+      return `<svg class="vbadge" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${esc(name)}"><circle cx="50" cy="50" r="49" fill="${c1}"/><circle cx="50" cy="50" r="41" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.5"/><text x="50" y="50" dy=".35em" text-anchor="middle" font-family="'Playfair Display',Georgia,serif" font-weight="800" font-size="${fs}" fill="#fff">${esc(ini)}</text></svg>`;
     }
     let ring = clean(name).toUpperCase();
     if (ring.length > 30) ring = ring.slice(0, 29).trim() + '…';
     const fsRing = Math.max(6.4, Math.min(11, 150 / (ring.length * 0.92)));
     const ls = fsRing > 9 ? 1.6 : 0.8;
-    const bw = bottomWord(r);
-    const bfs = bw.length > 8 ? 6.2 : 7.6;
     return `<svg class="vbadge" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${esc(name)}">
 <defs><path id="${uid}t" d="M17.96,68.5 A37,37 0 1,1 82.04,68.5"/><path id="${uid}b" d="M24.3,73.7 A35,35 0 0,0 75.7,73.7"/></defs>
-<circle cx="50" cy="50" r="49.5" fill="${c2}"/>${ringDeco(pat, 29, 46)}
-${center(shape, 28.5, cFill, '#fff')}
+<circle cx="50" cy="50" r="49.5" fill="${c2}"/><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>
+<circle cx="50" cy="50" r="29" fill="${c1}"/><circle cx="50" cy="50" r="29" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/>
 <text font-family="Inter,Arial,sans-serif" font-weight="700" font-size="${fsRing.toFixed(2)}" letter-spacing="${ls}" fill="#fff"><textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${esc(ring)}</textPath></text>
-<text font-family="Inter,Arial,sans-serif" font-weight="600" font-size="${bfs}" letter-spacing="1.4" fill="#fff" fill-opacity=".85"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle" dominant-baseline="hanging">★ ${esc(bw)} ★</textPath></text>
-<text x="50" y="50" dy=".35em" text-anchor="middle" font-family="${font}" font-weight="800" font-size="${(fs * 0.62).toFixed(1)}" fill="${cText}">${esc(ini)}</text></svg>`;
+<text font-family="Inter,Arial,sans-serif" font-weight="600" font-size="7.6" letter-spacing="1.6" fill="#fff" fill-opacity=".85"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle" dominant-baseline="hanging">★ 559 ★</textPath></text>
+<text x="50" y="50" dy=".35em" text-anchor="middle" font-family="'Playfair Display',Georgia,serif" font-weight="800" font-size="${(fs * 0.62).toFixed(1)}" fill="#fff">${esc(ini)}</text></svg>`;
   }
   window.Truck.badge = badge;
   window.Truck.initials = initials;
