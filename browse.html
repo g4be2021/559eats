@@ -100,7 +100,7 @@ function render(){
     const ph=photos[t.id];
     const sc=t._live?'live':t._s.state==='open'?'open':'';
     return `<a class="c ${t._tier?'t'+t._tier:''}" href="/truck/${t.id}">
-      <div class="ph" ${ph?`style="background-image:url('${ph.replace(/'/g,'%27')}')"`:''}>${ph?'':t._icon}
+      <div class="ph" ${ph?`style="background-image:url('${ph.replace(/'/g,'%27')}')"`:''}>${ph?'':Truck.badge(t,120)}
         <span class="st ${sc}">${esc(t._s.label)}</span>
         ${t._tier?`<span class="tb t${t._tier}">★ ${Truck.TIERS[t._tier]}</span>`:''}
         <button class="fav ${favs.has(t.id)?'on':''}" data-fav="${t.id}" title="Save">${favs.has(t.id)?'❤':'♡'}</button>

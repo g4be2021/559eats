@@ -53,6 +53,7 @@
     .card:hover { background: var(--cream); }
     .card.active { background: var(--orange-light); border-color: var(--orange); }
     .avatar { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; background: var(--cream); border: 3px solid var(--closed); flex-shrink: 0; position: relative; }
+    .avatar .vbadge { display: block; }
     .avatar.open { border-color: var(--green); background: var(--green-light); }
     .avatar.unknown { border-style: dashed; border-color: #b9aea9; }
     .avatar .live-dot { position: absolute; top: -3px; right: -3px; width: 14px; height: 14px; border-radius: 50%; background: var(--live); border: 2px solid #fff; }
@@ -353,7 +354,7 @@
 
     function pinHtml(t) {
       const cls = t._live ? 'live' : t._status.state;
-      return `<div class="pin-wrap ${t._tier ? 't' + t._tier : ''}" data-id="${t.id}" style="--d:${Math.min(pinIdx++, 40) * 0.035}s"><div class="pin ${cls} ${t._tier ? 't' + t._tier : ''}" title="${Truck.VENDOR_TYPES[t._vtype]}">${Truck.vendorIcon(t._vtype, t._tier === 3 ? 34 : t._tier === 2 ? 30 : 26)}${t._icon !== '🚚' ? `<span class="cz">${t._icon}</span>` : ''}${t._tier >= 2 || t._tier === 1 ? '<span class="star">★</span>' : ''}</div><div class="pin-label">${esc(t.name)}</div></div>`;
+      return `<div class="pin-wrap ${t._tier ? 't' + t._tier : ''}" data-id="${t.id}" style="--d:${Math.min(pinIdx++, 40) * 0.035}s"><div class="pin ${cls} ${t._tier ? 't' + t._tier : ''}" title="${Truck.VENDOR_TYPES[t._vtype]}">${Truck.vendorIcon(t._vtype, t._tier === 3 ? 34 : t._tier === 2 ? 30 : 26)}${t._tier >= 2 || t._tier === 1 ? '<span class="star">★</span>' : ''}</div><div class="pin-label">${esc(t.name)}</div></div>`;
     }
 
     function popupHtml(t) {
@@ -361,7 +362,7 @@
       const d = pos && !t._area ? Truck.directionsLinks(pos[0], pos[1], t.name) : null;
       const fav = Truck.favs().has(t.id);
       const pillCls = t._live ? 'live' : s.state === 'open' ? 'open' : '';
-      return `<div class="pop-photo" id="pp-${t.id}">${t._icon}</div>
+      return `<div class="pop-photo" id="pp-${t.id}">${Truck.badge(t, 92)}</div>
         <div class="pop-body">
           <div class="pop-name">${esc(t.name)}${t._tier ? `<span class="feat-tag t${t._tier}">★ ${Truck.TIERS[t._tier]}</span>` : ''}</div>
           <div class="pop-meta">${esc([t.cuisine_type, t.neighborhood].filter(Boolean).join(' · '))}${t._dist != null ? ' · ' + t._dist.toFixed(1) + ' mi' : ''}</div>
@@ -451,7 +452,7 @@
       }
       el.innerHTML = list.map((t) => `
         <div class="card ${selected === t.id ? 'active' : ''} ${t._tier ? 't' + t._tier : ''}" data-id="${t.id}">
-          <div class="avatar ${t._status.state}">${t._icon}${t._live ? '<span class="live-dot" title="Here now"></span>' : ''}</div>
+          <div class="avatar ${t._status.state}">${Truck.badge(t, 42)}${t._live ? '<span class="live-dot" title="Here now"></span>' : ''}</div>
           <div class="card-body">
             <div class="card-name">${esc(t.name)}${t._tier ? `<span class="feat-tag t${t._tier}">★ ${Truck.TIERS[t._tier]}</span>` : ''}${t._order && t._order.delivers ? ' <span title="Delivers">🛵</span>' : ''}</div>
             <div class="card-meta">${esc([t.cuisine_type, t._live ? t._live.note : t.neighborhood].filter(Boolean).join(' · '))}${t._dist != null ? ' · ' + t._dist.toFixed(1) + ' mi' : ''}</div>
