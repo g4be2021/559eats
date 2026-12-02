@@ -45,6 +45,8 @@
   .tabs button { flex: 1; border: 0; border-radius: 14px; min-height: 52px; font-weight: 800; font-size: 16px; background: rgba(255,255,255,.12); color: #fff; }
   .tabs button.on { background: #fff; color: #2d1a14; }
 
+  /* Narrow screens: drop the truck name and New truck so the bar fits */
+  @media (max-width: 900px) { .bar .who, .bar .hide-phone { display: none; } .logo { margin-right: auto; } }
   /* Tablet held upright: stack the two screens */
   @media (orientation: portrait) { body.tablet .stage { flex-direction: column; } }
 
