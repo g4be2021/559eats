@@ -307,6 +307,45 @@
       </div>
     </div>
 
+    <div class="card" id="deliv-card" style="display:none">
+      <div class="card-title">🛵 Where you deliver</div>
+      <ol style="font-size:15px;line-height:1.6;margin:0 0 12px 20px;color:var(--ink)">
+        <li><b>Tap the map where you cook</b>, or tap "Use where I am" if you're in your kitchen. Customers never see this spot or your address.</li>
+        <li><b>Pick how far you deliver</b> with the slider. Or tap "✏️ Draw my own area" and tap around the neighborhoods you cover (at least 3 taps).</li>
+        <li><b>Check the shaded area</b> is right, then tap "✅ Confirm my delivery area".</li>
+      </ol>
+      <div class="big-grid" style="margin-bottom:10px">
+        <button class="big light" onclick="dvGps()">📱 Use where I am</button>
+        <button class="big light" id="dv-mode" onclick="dvToggleDraw()">✏️ Draw my own area</button>
+      </div>
+      <div id="dv-map" style="height:340px;border-radius:14px;overflow:hidden;border:1.5px solid var(--card-border)"></div>
+      <div id="dv-radius-row" style="margin:14px 0 4px">
+        <label style="font-size:16px;font-weight:700">How far do you deliver? <span id="dv-miles-l">5 miles</span></label>
+        <input type="range" id="dv-miles" min="1" max="25" value="5" style="width:100%;height:36px" oninput="dvMiles(this.value)">
+      </div>
+      <div id="dv-draw-row" style="display:none;margin:12px 0 4px;font-size:15px">
+        <span id="dv-pts">Tap the map to outline your area.</span>
+        <button class="btn" type="button" onclick="dvUndo()" style="margin-left:8px">↩ Undo</button>
+        <button class="btn" type="button" onclick="dvClear()">Clear</button>
+      </div>
+      <div id="dv-status" style="font-size:15px;font-weight:700;margin:10px 0"></div>
+      <button class="big go" onclick="dvSave()">✅ Confirm my delivery area</button>
+    </div>
+
+    <div class="card" id="permit-card" style="display:none">
+      <div class="card-title">📄 Your food permit</div>
+      <p style="font-size:15px;color:var(--ink-muted);margin-bottom:12px">Delivery-only businesses need a county permit. 559eats checks it before your listing shows on the map.</p>
+      <select id="pm-type" class="big-input" style="margin-bottom:10px">
+        <option value="">What kind of permit?</option>
+        <option value="commercial_kitchen">Commercial or shared kitchen (health permit)</option>
+        <option value="caterer">Caterer (health permit)</option>
+        <option value="cottage_food">Cottage food registration (Class A or B)</option>
+      </select>
+      <input type="text" id="pm-number" class="big-input" maxlength="60" placeholder="Permit or registration number">
+      <div id="pm-status" style="font-size:15px;font-weight:700;margin:12px 0"></div>
+      <button class="big go" onclick="pmSave()">💾 Save permit</button>
+    </div>
+
     <div class="card" id="usual-card">
       <div class="card-title">📍 Your usual spot</div>
       <p style="font-size:15px;color:var(--ink-muted);margin-bottom:12px">Where your pin sits when you haven't tapped "I'm open now". Type the address or cross streets, or stand at your spot and use your phone's location.</p>
@@ -838,6 +877,7 @@
     return todayAtLocal(document.getElementById('t-until').value || '20:00');
   }
   function applyHomeMode() {
+    if (restaurant && restaurant.vendor_type === 'delivery') return applyDeliveryMode();
     const home = !!(restaurant && restaurant.home_based);
     document.getElementById('btn-live').innerHTML = home ? '🏠 I\'m selling now<small>Show my spot until the time I pick</small>' : '📍 I\'m open now<small>Put me on the map</small>';
     document.getElementById('btn-done').innerHTML = home ? '🛑 Stop selling<small>Hide my location now</small>' : '✅ Done for today<small>Take me off the map for now</small>';
@@ -857,6 +897,7 @@
     if (ok) { applyHomeMode(); if (!on) switchTab('listing', document.querySelectorAll('.tab-btn')[1]); }
   }
   async function hereNow() {
+    if (restaurant.vendor_type === 'delivery') { document.getElementById('live-box').style.display = 'none'; return patchRestaurant({ open_override: 'open', open_override_until: untilIso() }, '🛵 You show as taking orders'); }
     const st = document.getElementById('t-gps-status');
     st.textContent = 'Getting your location...';
     try {
@@ -867,7 +908,7 @@
       if (ok) document.getElementById('live-box').style.display = 'none';
     } catch (e) { st.textContent = e.message; showToast(e.message); }
   }
-  async function leaveSpot() { await patchRestaurant({ today_until: new Date().toISOString(), today_lat: restaurant.home_based ? null : restaurant.today_lat, today_lng: restaurant.home_based ? null : restaurant.today_lng }, restaurant.home_based ? '🛑 Location hidden. See you next time!' : 'Spot cleared. See you next time!'); }
+  async function leaveSpot() { if (restaurant.vendor_type === 'delivery') return patchRestaurant({ open_override: 'closed', open_override_until: endOfTodayLocal() }, '🛑 You show as not taking orders'); await patchRestaurant({ today_until: new Date().toISOString(), today_lat: restaurant.home_based ? null : restaurant.today_lat, today_lng: restaurant.home_based ? null : restaurant.today_lng }, restaurant.home_based ? '🛑 Location hidden. See you next time!' : 'Spot cleared. See you next time!'); }
   async function setOverride(mode) {
     if (mode === 'closed' && !confirm('Mark closed for the rest of today?')) return;
     await patchRestaurant(mode ? { open_override: mode, open_override_until: endOfTodayLocal(), ...(mode === 'closed' ? { today_until: new Date().toISOString() } : {}) } : { open_override: null, open_override_until: null },
@@ -1215,6 +1256,78 @@
     const t = document.getElementById('toast');
     t.textContent = msg; t.classList.add('show');
     setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // ── Delivery-only businesses: big buttons mean "taking orders", plus a delivery area map and permit ──
+  function applyDeliveryMode() {
+    const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
+    document.getElementById('btn-live').innerHTML = '🛵 Taking orders now<small>Show me as open until the time I pick</small>';
+    document.getElementById('btn-done').innerHTML = '🛑 Stop taking orders<small>Show me as closed for today</small>';
+    document.getElementById('live-title').textContent = '🛵 How long are you taking orders?';
+    document.getElementById('btn-golive').textContent = '🛵 I\'m taking orders';
+    ['spot-label', 't-spot', 't-gps-status', 'home-warn'].forEach((id) => show(id, false));
+    show('usual-card', false); show('home-card', false); show('spots-box', false);
+    show('deliv-card', true); show('permit-card', true);
+    const fa = document.getElementById('f-address'); if (fa && fa.closest('.form-group')) fa.closest('.form-group').style.display = 'none';
+    document.getElementById('pm-type').value = restaurant.permit_type || '';
+    document.getElementById('pm-number').value = restaurant.permit_number || '';
+    document.getElementById('pm-status').innerHTML = restaurant.permit_verified ? '<span style="color:#136c34">✅ Checked by 559eats. You can show on the map.</span>'
+      : restaurant.permit_number ? '<span style="color:#8a6200">⏳ 559eats is checking your permit. You\'ll get a text when you\'re live.</span>'
+      : '<span style="color:#9b2c2c">Add your permit so we can put you on the map.</span>';
+    dvInit();
+  }
+  let dv = null; // { map, center, miles, pts, draw, layer }
+  function dvLoadLeaflet() {
+    if (window.L) return Promise.resolve();
+    return new Promise((ok, bad) => {
+      const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(c);
+      const j = document.createElement('script'); j.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; j.onload = ok; j.onerror = bad; document.head.appendChild(j);
+    });
+  }
+  async function dvInit() {
+    if (dv) { setTimeout(() => dv.map.invalidateSize(), 50); return; }
+    await dvLoadLeaflet();
+    const a = restaurant.delivery_area || {};
+    dv = { center: a.lat ? [a.lat, a.lng] : null, miles: a.miles || 5, pts: a.mode === 'draw' && Array.isArray(a.polygon) ? a.polygon.slice() : [], draw: a.mode === 'draw', layer: null, dot: null };
+    dv.map = L.map('dv-map', { scrollWheelZoom: false }).setView(dv.center || [36.78, -119.79], dv.center ? 11 : 10);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 18 }).addTo(dv.map);
+    dv.map.on('click', (e) => { if (dv.draw) { dv.pts.push([+e.latlng.lat.toFixed(4), +e.latlng.lng.toFixed(4)]); } else { dv.center = [e.latlng.lat, e.latlng.lng]; } dvDraw(); });
+    document.getElementById('dv-miles').value = dv.miles; dvMiles(dv.miles, true);
+    if (dv.draw) dvSetMode(true); dvDraw();
+    setTimeout(() => dv.map.invalidateSize(), 100);
+  }
+  function dvCircle(c, miles) { const pts = []; for (let i = 0; i < 24; i++) { const a = (i / 24) * 2 * Math.PI, dLat = (miles / 69) * Math.sin(a), dLng = (miles / (69 * Math.cos(c[0] * Math.PI / 180))) * Math.cos(a); pts.push([+(c[0] + dLat).toFixed(4), +(c[1] + dLng).toFixed(4)]); } return pts; }
+  function dvDraw() {
+    if (!dv) return;
+    if (dv.layer) dv.map.removeLayer(dv.layer); if (dv.dot) dv.map.removeLayer(dv.dot);
+    const st = document.getElementById('dv-status');
+    if (dv.center) dv.dot = L.circleMarker(dv.center, { radius: 7, color: '#E8512A', fillOpacity: 1 }).addTo(dv.map).bindTooltip('Your kitchen (never shown)');
+    const poly = dv.draw ? dv.pts : dv.center ? dvCircle(dv.center, dv.miles) : [];
+    if (poly.length >= 2) dv.layer = L.polygon(poly, { color: '#1f9d55', weight: 2, fillOpacity: 0.18 }).addTo(dv.map);
+    if (dv.draw) document.getElementById('dv-pts').textContent = dv.pts.length < 3 ? `Tap the map to outline your area (${dv.pts.length} of at least 3 taps).` : `${dv.pts.length} points. Tap more to adjust, or confirm below.`;
+    st.textContent = !dv.center ? '👆 First tap the map where you cook.' : dv.draw && dv.pts.length < 3 ? '' : '👇 Looks right? Tap Confirm.';
+  }
+  function dvMiles(v, quiet) { if (!dv) return; dv.miles = +v; document.getElementById('dv-miles-l').textContent = v + (v == 1 ? ' mile' : ' miles'); if (!quiet) dvDraw(); }
+  function dvSetMode(draw) { dv.draw = draw; document.getElementById('dv-radius-row').style.display = draw ? 'none' : ''; document.getElementById('dv-draw-row').style.display = draw ? '' : 'none'; document.getElementById('dv-mode').textContent = draw ? '⭕ Use miles instead' : '✏️ Draw my own area'; }
+  function dvToggleDraw() { if (!dv) return; dvSetMode(!dv.draw); if (dv.draw && !dv.pts.length && dv.center) showToast('Tap around the area you deliver to'); dvDraw(); }
+  function dvUndo() { dv.pts.pop(); dvDraw(); }
+  function dvClear() { dv.pts = []; dvDraw(); }
+  async function dvGps() { try { const c = await getGps(); if (!dv) await dvInit(); dv.center = [c.latitude, c.longitude]; dv.map.setView(dv.center, 11); dvDraw(); } catch (e) { showToast(e.message); } }
+  async function dvSave() {
+    if (!dv || !dv.center) return showToast('First tap the map where you cook');
+    if (dv.draw && dv.pts.length < 3) return showToast('Tap at least 3 points around your area');
+    const polygon = dv.draw ? dv.pts : dvCircle(dv.center, dv.miles);
+    // Only a rough spot (about half a mile) is saved, so the kitchen address can't be found
+    const lat = +dv.center[0].toFixed(2), lng = +dv.center[1].toFixed(2);
+    const area = { mode: dv.draw ? 'draw' : 'radius', miles: dv.draw ? null : dv.miles, lat, lng, polygon, confirmed_at: new Date().toISOString() };
+    if (!confirm(dv.draw ? 'Save this delivery area?' : `Save: you deliver up to ${dv.miles} miles from your kitchen?`)) return;
+    await patchRestaurant({ delivery_area: area, latitude: lat, longitude: lng, address: null }, '✅ Delivery area saved');
+  }
+  async function pmSave() {
+    const t = document.getElementById('pm-type').value, n = document.getElementById('pm-number').value.trim();
+    if (!t || !n) return showToast('Pick the permit type and type the number');
+    const ok = await patchRestaurant({ permit_type: t, permit_number: n }, '📄 Saved. 559eats will check it.');
+    if (ok) applyDeliveryMode();
   }
 
   // ── Order / delivery links: saved now, shown on the public page only after 559eats checks them ──

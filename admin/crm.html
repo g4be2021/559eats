@@ -330,6 +330,7 @@ function renderSignup(m, p) {
       ${c.vendor_type ? `<dt>Type</dt><dd>${esc(c.vendor_type)}</dd>` : ''}
       ${c.social || app.instagram ? `<dt>Social</dt><dd>${esc(c.social || app.instagram)}</dd>` : ''}
       ${c.other_details ? `<dt>Also said</dt><dd>${esc(c.other_details)}</dd>` : ''}
+      ${(c.website_application || {}).permit_number ? `<dt>📄 Permit</dt><dd><b style="color:#8a6200">${esc({ commercial_kitchen: 'Commercial kitchen', caterer: 'Caterer', cottage_food: 'Cottage food' }[c.website_application.permit_type] || c.website_application.permit_type || '')} #${esc(c.website_application.permit_number)}</b><br><span style="font-size:.85rem">Delivery only. Look this permit up with Fresno County Environmental Health before approving. It stays off the map until you confirm it on Live activity.</span></dd>` : ''}
       <dt>Signed up by</dt><dd>${esc({ phone_call: '📞 Phone call', inbound_sms: '💬 Text', website_apply: '🌐 Website form', met_in_person: '🤝 In person' }[p.source] || p.source || '')}</dd>
       <dt>OK to text?</dt><dd>${c.sms_consent?.given || app.sms_consent ? '✅ Yes' : '❌ No, call them'}</dd>
       ${c.phone_call ? `<dt>Call summary</dt><dd>${esc(c.phone_call.summary || '')}${c.phone_call.recording_url ? ` <a href="${esc(c.phone_call.recording_url)}" target="_blank" rel="noopener">▶ Listen</a>` : ''}</dd>` : ''}

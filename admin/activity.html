@@ -49,7 +49,7 @@
   <div class="counts" id="counts"></div>
   <div class="chips" id="chips"></div>
   <div class="bar"><span id="upd">Loading...</span><button onclick="markSeen()">Mark all seen</button><button id="nbtn" onclick="askNotify()">🔔 Pop-up alerts on this device</button></div>
-  <div id="revq"></div><div id="olq"></div>
+  <div id="revq"></div><div id="olq"></div><div id="pmq"></div>
   <div id="feed"></div>
 </div>
 <script src="/admin-auth.js"></script>
@@ -67,7 +67,7 @@ const FILTERS = { all: 'Everything', signup: 'Signups', text: 'Texts in', call: 
 
 async function doLogin() { try { await Admin.login($('pwd').value); start(); } catch (e) { $('err').textContent = e.message; } }
 Admin.check().then((ok) => ok ? start() : ($('login').style.display = 'block'));
-function start() { $('login').style.display = 'none'; $('app').style.display = 'block'; load(); loadRev(); loadOl(); setInterval(load, 20000); setInterval(loadRev, 60000); setInterval(loadOl, 60000); updNotifyBtn(); }
+function start() { $('login').style.display = 'none'; $('app').style.display = 'block'; load(); loadRev(); loadOl(); loadPm(); setInterval(load, 20000); setInterval(loadPm, 60000); setInterval(loadRev, 60000); setInterval(loadOl, 60000); updNotifyBtn(); }
 
 // Customer comments wait here until you approve them. Stars already count.
 async function loadRev() {
@@ -100,6 +100,28 @@ async function loadOl() {
       <div style="font-size:.85rem;color:#556;margin-bottom:8px">${esc(r.reason || 'Not checked yet.')}</div>
       <button onclick="olAct('${r.restaurant_id}','${encodeURIComponent(r.url)}','verified')">✅ It's them, show it</button> <button onclick="olAct('${r.restaurant_id}','${encodeURIComponent(r.url)}','rejected')">❌ Not them / dead link</button>
     </div>`).join('')}</div>`;
+}
+// Delivery-only businesses: their listing stays off the map until you confirm the permit is real
+async function loadPm() {
+  let rows = [];
+  try { rows = await Admin.api('restaurants?select=id,name,phone,permit_type,permit_number,neighborhood,delivery_area&vendor_type=eq.delivery&permit_verified=eq.false&permit_number=not.is.null&limit=50'); } catch (e) { return; }
+  const box = $('pmq');
+  if (!rows || !rows.length) { box.innerHTML = ''; return; }
+  const T = { commercial_kitchen: 'Commercial kitchen health permit', caterer: 'Caterer health permit', cottage_food: 'Cottage food registration' };
+  box.innerHTML = `<div style="background:#fff8e6;border:2px solid #f5b301;border-radius:14px;padding:14px 16px;margin:12px 0">
+    <div style="font-weight:800;margin-bottom:6px">📄 ${rows.length} delivery permit${rows.length === 1 ? '' : 's'} to check</div>
+    <div style="font-size:.85rem;color:#6b5f58;margin-bottom:8px">Look up each permit with Fresno County Environmental Health (or the county they're in). Only confirm if the number, business name and type match. Fresno County does not allow home kitchen restaurants (MEHKO), so a home kitchen with no permit can't be listed.</div>
+    ${rows.map((r) => `<div style="border-top:1px solid #f0e2b6;padding:10px 0">
+      <b>${esc(r.name)}</b>${r.neighborhood ? ' · ' + esc(r.neighborhood) : ''}${r.phone ? ' · ' + esc(r.phone) : ''}
+      <div style="margin:4px 0">${esc(T[r.permit_type] || r.permit_type || 'Permit')} <b>#${esc(r.permit_number)}</b> · ${r.delivery_area ? '✅ delivery area drawn' : '⚠️ no delivery area yet'}</div>
+      <button onclick="pmAct('${r.id}',true)">✅ Permit checked, put them on the map</button> <button onclick="pmAct('${r.id}',false)">❌ Can't confirm</button>
+    </div>`).join('')}</div>`;
+}
+async function pmAct(id, ok) {
+  if (ok && !confirm('You looked up this permit and it matches? They will show on the map.')) return;
+  await Admin.api(`restaurants?id=eq.${id}`, 'PATCH', ok ? { permit_verified: true, is_active: true, status: 'approved' } : { permit_number: null });
+  await Admin.api('crm_activity', 'POST', [{ restaurant_id: id, outcome: 'note', note: ok ? 'Delivery permit checked by admin. Listing turned on.' : 'Could not confirm delivery permit. Cleared it; listing stays off the map.', by: (Admin.info() || {}).name || null }]);
+  loadPm();
 }
 async function olAct(id, url, status) {
   await fetch('/api/order-links', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token') || '') }, body: JSON.stringify({ a: 'set', restaurant_id: id, url: decodeURIComponent(url), status }) });
