@@ -67,8 +67,8 @@
 <body>
 <div id="wrap"><iframe id="panel" title="Vendor panel"></iframe></div>
 
-<div id="coach" role="status" aria-live="polite"><span class="step" id="c-step"></span><span class="say" id="c-say"></span><button class="back" id="c-back" onclick="go(-1)"></button><button class="next" id="c-next" onclick="go(1)"></button></div>
-<div id="done"><h2 id="d-title"></h2><p id="d-text"></p><div class="join" id="d-join"></div><div class="row"><button onclick="replay()" id="d-again"></button><button onclick="freePlay()" id="d-free"></button></div></div>
+<div id="coach" role="status" aria-live="polite"><span class="step" id="c-step"></span><span class="say" id="c-say"></span><button class="back" id="c-lang" onclick="setL(L === 'es' ? 'en' : 'es')"></button><button class="back" id="c-back" onclick="go(-1)"></button><button class="next" id="c-next" onclick="go(1)"></button></div>
+<div id="done"><h2 id="d-title"></h2><p id="d-text"></p><div class="join" id="d-join"></div><div class="row"><button onclick="setL(L === 'es' ? 'en' : 'es')" id="d-lang"></button><button onclick="replay()" id="d-again"></button><button onclick="freePlay()" id="d-free"></button></div></div>
 
 <button id="gear" onclick="toggleMenu()" aria-label="Demo controls">⚙️</button>
 <div id="menu">
@@ -99,10 +99,19 @@ document.getElementById('s-name').textContent = R.name || 'Your truck on 559eats
 const PANEL = '/dashboard?demo=1&embed=1';
 // Width the panel is laid out at before it is scaled to fill the screen
 const WIDTH = { tablet: 860, phone: 390 };
+const IS_DELIVERY_TXT = R.vendor_type === 'delivery';
 const TXT = {
-  en: { guide: '▶ Play the guide again', back: 'Back', next: 'Next', last: 'Finish', of: 'of',
+  en: { guide: '▶ Play the guide again',
+    dsteps: [
+      'This box shows what customers see on the map right now.',
+      'Taking orders? Tap <b>🛵 Taking orders now</b>. Go ahead, try it.',
+      'Pick how long you\'re taking orders and confirm. You show as open on the map.',
+      'Got a special today? Tap <b>⭐ Post a special</b> and it shows until midnight.',
+      'Show how far you deliver: tap where you cook, pick the miles or draw your own area, then confirm. People in that area see you.',
+      'No time? Just text or call us. We update it for you.',
+    ], back: 'Back', next: 'Next', last: 'Finish', of: 'of',
     doneT: "That's it.", doneP: 'Free to list. Update from your phone in seconds, or just text us and we do it for you.',
-    join: 'Text <b>JOIN</b> to <b>(757) 970-3964</b><br>and your truck goes on the map.', again: '↺ Show me again', free: '👆 Let me try it',
+    join: IS_DELIVERY_TXT ? 'Text <b>JOIN</b> to <b>(757) 970-3964</b><br>and we\'ll set up your delivery area.' : 'Text <b>JOIN</b> to <b>(757) 970-3964</b><br>and your truck goes on the map.', again: '↺ Show me again', free: '👆 Let me try it',
     steps: [
       'This box shows what customers see on the map right now.',
       'Open for the day? Tap <b>📍 I\'m open now</b>. Go ahead, try it.',
@@ -111,9 +120,17 @@ const TXT = {
       'Different spot each day? Add your week once. Your pin moves there by itself.',
       'No time? Just text us where you are, or call. We update it for you.',
     ] },
-  es: { guide: '▶ Ver la guía otra vez', back: 'Atrás', next: 'Siguiente', last: 'Terminar', of: 'de',
+  es: { guide: '▶ Ver la guía otra vez',
+    dsteps: [
+      'Aquí ve lo que sus clientes ven en el mapa ahorita.',
+      '¿Ya está tomando pedidos? Toque <b>🛵 Tomando pedidos</b>. Pruébelo.',
+      'Escoja hasta qué hora toma pedidos y confirme. Sale como abierto en el mapa.',
+      '¿Tiene especial hoy? Toque <b>⭐ Publicar especial</b> y sale hasta la medianoche.',
+      'Marque hasta dónde entrega: toque dónde cocina, escoja las millas o dibuje su zona, y confirme. Los clientes de esa zona lo ven.',
+      '¿No tiene tiempo? Mándenos un texto o llame. Nosotros lo actualizamos.',
+    ], back: 'Atrás', next: 'Siguiente', last: 'Terminar', of: 'de',
     doneT: '¡Así de fácil!', doneP: 'Es gratis. Lo actualiza desde su celular en segundos, o nos manda un texto y nosotros lo hacemos.',
-    join: 'Mande <b>JOIN</b> al <b>(757) 970-3964</b><br>y su troca aparece en el mapa.', again: '↺ Verlo otra vez', free: '👆 Déjeme probarlo',
+    join: IS_DELIVERY_TXT ? 'Mande <b>JOIN</b> al <b>(757) 970-3964</b><br>y le ponemos su zona de entrega.' : 'Mande <b>JOIN</b> al <b>(757) 970-3964</b><br>y su troca aparece en el mapa.', again: '↺ Verlo otra vez', free: '👆 Déjeme probarlo',
     steps: [
       'Aquí ve lo que sus clientes ven en el mapa ahorita.',
       '¿Ya abrió? Toque <b>📍 Ya abrí</b>. Pruébelo.',
@@ -181,13 +198,21 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 // ── Guide: walks the vendor through the 5 things they use every day ──
-const STEPS = [
+const IS_DELIVERY = R.vendor_type === 'delivery';
+const STEPS = IS_DELIVERY ? [
+  { sel: '.now-box' },
+  { sel: '#btn-live', advanceOnTap: true },
+  { sel: '#live-box' },
+  { sel: 'button[onclick="openSpecial()"]' },
+  { sel: '#deliv-card', tab: 'listing' },
+  { find: '(757) 970-3964' },
+] : [
   { sel: '.now-box' },
   { sel: '#btn-live', advanceOnTap: true },
   { sel: '#live-box' },
   { sel: 'button[onclick="openSpecial()"]' },
   { sel: '#spots-box' },
-  { find: 'Easier: text' },
+  { find: '(757) 970-3964' },
 ];
 let step = -1, guideOn = true;
 const coach = document.getElementById('coach');
@@ -195,7 +220,7 @@ function doc() { try { return panel.contentDocument; } catch (e) { return null; 
 function target(i) {
   const d = doc(); if (!d) return null; const st = STEPS[i];
   if (st.sel) return d.querySelector(st.sel);
-  return [...d.querySelectorAll('#tab-today p')].find((p) => p.textContent.includes(st.find) || p.querySelector('strong')) || null;
+  return [...d.querySelectorAll('#tab-today p')].find((p) => p.textContent.includes(st.find)) || null;
 }
 function clearHl() { const d = doc(); if (d) d.querySelectorAll('.coach-hl').forEach((e) => e.classList.remove('coach-hl')); }
 function addStyle() {
@@ -210,12 +235,16 @@ function show(i) {
   if (i >= STEPS.length) return finish();
   const t = TXT[L];
   document.getElementById('c-step').textContent = (i + 1) + ' ' + t.of + ' ' + STEPS.length;
-  document.getElementById('c-say').innerHTML = t.steps[i];
+  document.getElementById('c-say').innerHTML = (IS_DELIVERY ? t.dsteps : t.steps)[i];
+  document.getElementById('c-lang').textContent = L === 'es' ? 'English' : 'Español';
   document.getElementById('c-back').textContent = t.back;
   document.getElementById('c-back').style.visibility = i ? 'visible' : 'hidden';
   document.getElementById('c-next').textContent = i === STEPS.length - 1 ? t.last : t.next;
   coach.classList.add('on'); document.body.classList.add('coaching'); fit();
   const d = doc(); if (!d) return;
+  const want = STEPS[i].tab || 'today';
+  const tb = [...d.querySelectorAll('.tab-btn')].find((b) => (b.getAttribute('onclick') || '').includes("'" + want + "'"));
+  if (tb && !tb.classList.contains('active') && panel.contentWindow.switchTab) panel.contentWindow.switchTab(want, tb);
   const lb = d.getElementById('live-box');
   // the hours box only opens after the vendor taps "I'm open now"; open it if we jump straight to that step
   if (i === 2 && lb && getComputedStyle(lb).display === 'none' && panel.contentWindow.openLive) panel.contentWindow.openLive();
@@ -234,6 +263,7 @@ function finish() {
   document.getElementById('d-join').innerHTML = t.join;
   document.getElementById('d-again').textContent = t.again;
   document.getElementById('d-free').textContent = t.free;
+  document.getElementById('d-lang').textContent = L === 'es' ? 'English' : 'Español';
   document.getElementById('done').classList.add('on');
 }
 function replay() { document.getElementById('done').classList.remove('on'); document.getElementById('menu').classList.remove('open'); guideOn = true; panel.src = PANEL; }
