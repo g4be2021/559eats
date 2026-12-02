@@ -60,7 +60,8 @@
     <input id="city" value="Fresno" autocomplete="off">
     <label for="ig">Instagram (optional)</label>
     <input id="ig" placeholder="e.g. tacoselguero" autocomplete="off">
-    <button class="go" id="go" onclick="start('/admin/demo-show')">📲 Start tablet demo</button>
+    <button class="go" id="go" onclick="start('/admin/demo-show?d=tablet')">🖥 Start demo on tablet</button>
+    <button class="go" id="go2" style="margin-top:10px;background:#3d2a22" onclick="start('/admin/demo-show?d=phone')">📱 Start demo on phone</button>
     <div class="alt">
       <a href="#" onclick="start('/dashboard?demo=1');return false">🧑‍🍳 Vendor panel</a>
       <a href="#" onclick="start('/?demo=1');return false">🗺 Their pin on the map</a>
@@ -96,16 +97,16 @@ async function start(dest) {
   if (!name) { $('err').textContent = 'Type the truck name first.'; $('name').focus(); return; }
   if (!spot) { $('err').textContent = 'Type where they park first.'; $('spot').focus(); return; }
   if (!on.size) { $('err').textContent = 'Pick at least one day.'; return; }
-  const btn = $('go'); btn.disabled = true; btn.textContent = 'Finding the spot...';
+  const btn = $(/phone/.test(dest) ? 'go2' : 'go'), btnText = btn.textContent; btn.disabled = true; btn.textContent = 'Finding the spot...';
   let lat = 36.7806, lng = -119.7903, address = `${spot}, ${city}, CA`;
   try {
     const tok = localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token') || '';
     const j = await (await fetch('/api/geocode?address=' + encodeURIComponent(`${spot}, ${city}, CA`), { headers: { Authorization: 'Bearer ' + tok } })).json();
     const g = j.results && j.results[0];
     if (g) { lat = g.geometry.location.lat; lng = g.geometry.location.lng; address = g.formatted_address.replace(/, USA$/, ''); }
-    else { btn.disabled = false; btn.textContent = '📲 Start tablet demo'; $('err').textContent = "Couldn't find that spot on the map. Try cross streets, like Blackstone & Shields."; return; }
+    else { btn.disabled = false; btn.textContent = btnText; $('err').textContent = "Couldn't find that spot on the map. Try cross streets, like Blackstone & Shields."; return; }
   } catch (e) {
-    btn.disabled = false; btn.textContent = '📲 Start tablet demo'; $('err').textContent = "Couldn't look up the spot. Are you signed in to admin?"; return;
+    btn.disabled = false; btn.textContent = btnText; $('err').textContent = "Couldn't look up the spot. Are you signed in to admin?"; return;
   }
   const id = '00000000-0000-0000-0000-000000000000', o = $('open').value || '17:00', c = $('close').value || '22:00';
   const ig = $('ig').value.trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/$/, '');

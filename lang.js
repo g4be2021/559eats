@@ -784,6 +784,8 @@
 "Plan updated ✨": "Plan actualizado ✨",
 "Something went wrong": "Algo salió mal",
 "Tap a day first": "Primero pique un día",
+"Tap one or more days. Add as many spots as you want.": "Pique uno o más días. Agregue todos los lugares que quiera.",
+"📅 Spot added! Add another one any time.": "📅 ¡Lugar agregado! Puede agregar otro cuando quiera.",
 "Type an address or cross streets first": "Primero escriba una dirección o calles",
 "Type where you will be": "Escriba dónde va a estar",
 "Type your special first": "Primero escriba su especial",
