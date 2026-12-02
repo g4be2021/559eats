@@ -1041,6 +1041,8 @@
     var saved = null;
     try { saved = localStorage.getItem(KEY) || localStorage.getItem('vendor_lang'); } catch (e) {}
     setLang(q || saved || 'en', !!q);
+    // Another tab or frame switched the language (e.g. the tablet demo's switch): follow it live
+    window.addEventListener('storage', function (e) { if (e.key === KEY && (e.newValue === 'es' || e.newValue === 'en') && e.newValue !== lang) setLang(e.newValue, false); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
