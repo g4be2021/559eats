@@ -11,7 +11,7 @@
 <style>
   :root{--green:#1f9d55;--green-light:#e6f6ec}
   .hero{position:relative;height:340px;margin-top:64px;background:linear-gradient(135deg,#2d1a14,#4a2218) center/cover no-repeat;display:flex;align-items:center;justify-content:center}
-  .hero-emoji{font-size:6rem;opacity:.9}
+  .hero-emoji{font-size:6rem;opacity:.9;filter:drop-shadow(0 6px 18px rgba(0,0,0,.35))}.hero-emoji .vbadge{display:block}
   .hero::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75),rgba(0,0,0,.05) 60%)}
   .hero-info{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:26px 32px;max-width:1100px;margin:0 auto}
   .hero h1{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,4.5vw,2.9rem);color:#fff;line-height:1.1;text-shadow:0 2px 14px rgba(0,0,0,.5)}
@@ -72,7 +72,7 @@
 <body>
 <nav id="nav"><a href="/" class="nav-logo">559eats</a><div class="nav-links"><a href="/">Map</a><a href="/browse">Browse</a><a href="/events">Events</a><a href="/catering">Catering</a><a href="/apply" class="nav-cta">List your truck</a></div></nav>
 
-<div class="hero" id="hero"><div class="hero-emoji" id="heroEmoji">🚚</div>
+<div class="hero" id="hero"><div class="hero-emoji" id="heroEmoji"></div>
   <div class="hero-info"><h1 id="rName">Loading&hellip;</h1><div class="tags" id="tags"></div></div>
 </div>
 <div class="actions" id="actions"></div>
@@ -161,7 +161,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
   document.getElementById('rName').textContent=d.name;
   const up=Truck.upcomingStops(d,7);
   if(up.length){document.getElementById('schedSec').style.display='block';document.getElementById('sched').innerHTML=up.map(g=>`<div style="margin-bottom:10px"><div style="font-weight:700">${esc(g.label)}</div>${g.stops.map(x=>{const dir=Truck.directionsLinks(x.latitude,x.longitude,x.label);return `<div class="hours-row"><span>${esc(Truck.fmtTime(x.start_time))} – ${esc(Truck.fmtTime(x.end_time))}</span><span><a href="${dir.google}" target="_blank" rel="noopener">${esc(x.label)}</a>${x.extra?' <span class="muted" style="font-size:.85rem">(2nd truck)</span>':''}</span></div>`;}).join('')}</div>`).join('');}
-  document.getElementById('heroEmoji').textContent=icon;
+  document.getElementById('heroEmoji').innerHTML=Truck.badge(d,150);
   if(photos.length){const h=document.getElementById('hero');h.style.backgroundImage=`url("${photos[0].url.replace(/"/g,'%22')}")`;document.getElementById('heroEmoji').style.display='none';}
   document.getElementById('tags').innerHTML=[
     `<span class="tag ${live?'live':st.state==='open'?'open':''}">${esc(st.label)}</span>`,
@@ -209,7 +209,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19}).addTo(mm);
     if(area){L.polygon(area.polygon,{color:'#1f9d55',weight:2,fillOpacity:0.15}).addTo(mm);mm.fitBounds(L.polygon(area.polygon).getBounds(),{padding:[10,10]});}
     if(multi.length>1){const b=L.latLngBounds(multi.map(x=>[x.latitude,x.longitude]));multi.slice(1).forEach(x=>L.marker([x.latitude,x.longitude],{title:x.label}).addTo(mm));mm.fitBounds(b.extend(pos),{padding:[30,30]});}
-    L.marker(pos,{icon:L.divIcon({className:'',html:`<div style="width:42px;height:42px;border-radius:50%;background:#fff;border:3px solid ${live?'#2563eb':st.state==='open'?'#1f9d55':st.state==='closed'?'#dc2626':'#b9aea9'};display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 3px 10px rgba(0,0,0,.25)">${icon}</div>`,iconSize:[42,42],iconAnchor:[21,21]})}).addTo(mm);
+    L.marker(pos,{icon:L.divIcon({className:'',html:`<div style="width:42px;height:42px;border-radius:50%;background:#fff;border:3px solid ${live?'#2563eb':st.state==='open'?'#1f9d55':st.state==='closed'?'#dc2626':'#b9aea9'};display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 3px 10px rgba(0,0,0,.25)">${Truck.badge(d,34)}</div>`,iconSize:[42,42],iconAnchor:[21,21]})}).addTo(mm);
   }
   if(!pos&&d.home_based){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='🏠 Sells from home';document.getElementById('todayText').innerHTML='<span class="muted">Their pickup spot shows here only while they are selling. Check back or follow them for their next sale.</span>';}
 
@@ -255,7 +255,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
   // nearby trucks, closest first
   const others=await get(`restaurants?select=id,name,cuisine_type,neighborhood,latitude,longitude&is_active=eq.true&id=neq.${id}&limit=500`);
   const near=others.filter(o=>o.latitude&&o.longitude&&pos).map(o=>({...o,dist:Truck.distanceMiles(pos,[o.latitude,o.longitude])})).sort((a,b)=>a.dist-b.dist).slice(0,5);
-  document.getElementById('nearby').innerHTML=near.length?near.map(o=>`<a class="nb" href="/truck/${o.id}"><div class="nb-ico">${Truck.cuisineIcon(o.cuisine_type)}</div><div><div class="nb-name">${esc(o.name)}</div><div class="nb-meta">${esc([o.cuisine_type,o.dist.toFixed(1)+' mi'].filter(Boolean).join(' · '))}</div></div></a>`).join(''):'';
+  document.getElementById('nearby').innerHTML=near.length?near.map(o=>`<a class="nb" href="/truck/${o.id}"><div class="nb-ico">${Truck.badge(o,40)}</div><div><div class="nb-name">${esc(o.name)}</div><div class="nb-meta">${esc([o.cuisine_type,o.dist.toFixed(1)+' mi'].filter(Boolean).join(' · '))}</div></div></a>`).join(''):'';
   if(!near.length) document.getElementById('nearbySec').style.display='none';
 })();
 
