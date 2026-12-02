@@ -284,12 +284,14 @@
     if (ring.length > 30) ring = ring.slice(0, 29).trim() + '…';
     const fsRing = Math.max(6.4, Math.min(11, 150 / (ring.length * 0.92)));
     const ls = fsRing > 9 ? 1.6 : 0.8;
+    const bottom = r && r.vendor_type === 'delivery' ? 'DELIVERY ONLY' : '★ 559 ★';
+    const bfs = bottom.length > 8 ? 5.6 : 7.6;
     return `<svg class="vbadge" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${esc(name)}">
-<defs><path id="${uid}t" d="M17.96,68.5 A37,37 0 1,1 82.04,68.5"/><path id="${uid}b" d="M24.3,73.7 A35,35 0 0,0 75.7,73.7"/></defs>
+<defs><path id="${uid}t" d="M17.96,68.5 A37,37 0 1,1 82.04,68.5"/><path id="${uid}b" d="${bottom.length > 8 ? 'M21.33,70.08 A35,35 0 0,0 78.67,70.08' : 'M24.3,73.7 A35,35 0 0,0 75.7,73.7'}"/></defs>
 <circle cx="50" cy="50" r="49.5" fill="${c2}"/><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>
 <circle cx="50" cy="50" r="29" fill="${c1}"/><circle cx="50" cy="50" r="29" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/>
 <text font-family="Inter,Arial,sans-serif" font-weight="700" font-size="${fsRing.toFixed(2)}" letter-spacing="${ls}" fill="#fff"><textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${esc(ring)}</textPath></text>
-<text font-family="Inter,Arial,sans-serif" font-weight="600" font-size="7.6" letter-spacing="1.6" fill="#fff" fill-opacity=".85"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle" dominant-baseline="hanging">★ 559 ★</textPath></text>
+<text font-family="Inter,Arial,sans-serif" font-weight="600" font-size="${bfs}" letter-spacing="${bottom.length > 8 ? 0.9 : 1.6}" fill="#fff" fill-opacity=".85"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle" dominant-baseline="hanging">${bottom}</textPath></text>
 <text x="50" y="50" dy=".35em" text-anchor="middle" font-family="'Playfair Display',Georgia,serif" font-weight="800" font-size="${(fs * 0.62).toFixed(1)}" fill="#fff">${esc(ini)}</text></svg>`;
   }
   window.Truck.badge = badge;
