@@ -117,7 +117,7 @@
     .pin svg { display: block; }
     .pin .cz { position: absolute; bottom: -6px; right: -6px; width: 19px; height: 19px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
     .pin.t3 .cz { width: 23px; height: 23px; font-size: 13px; }
-    .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.closed svg { width: 22px; height: 22px; }
+    .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.closed svg, .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.unknown svg { width: 26px; height: 26px; }
     .lg-shapes { display: flex; gap: 8px; align-items: center; border-left: 1px solid #e8e0da; padding-left: 10px; }
     .lg-shapes span { display: inline-flex; align-items: center; gap: 2px; }
     .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2.5px solid; margin-right: 4px; vertical-align: -1px; }
@@ -150,7 +150,15 @@
     .cluster.has-open { border-color: var(--green); box-shadow: 0 0 0 4px rgba(31,157,85,.22), 0 4px 14px rgba(45,26,20,.35); }
     .cluster i { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); background: var(--green); color: #fff; font-style: normal; font-size: .58rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; white-space: nowrap; border: 1.5px solid #fff; }
     .pin.open { box-shadow: 0 0 0 4px rgba(31,157,85,.2), 0 3px 10px rgba(0,0,0,.25); }
-    .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.closed { opacity: .78; filter: saturate(.55); width: 34px; height: 34px; font-size: 1.05rem; margin: 3px; }
+    .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.closed, .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.unknown { opacity: .5; filter: grayscale(.9); width: 34px; height: 34px; font-size: 1.05rem; margin: 3px; }
+    .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.closed.soon-opening { opacity: .95; filter: none; }
+    .pin.soon-closing { border-color: #f59e0b; }
+    .soon-pill { position: absolute; left: 50%; top: 36px; transform: translateX(-50%); z-index: 2; font-size: 9.5px; font-weight: 800; line-height: 1; padding: 3px 6px; border-radius: 999px; white-space: nowrap; border: 1.5px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); pointer-events: none; }
+    .soon-pill.opening { background: #2d1a14; color: #fff3e8; }
+    .soon-pill.closing { background: #f59e0b; color: #1a1310; }
+    .pin-wrap.t2 .soon-pill { top: 40px; } .pin-wrap.t3 .soon-pill { top: 48px; }
+    .pin-wrap.has-soon .pin-label { top: 56px; }
+    .cluster i.soon { background: #2d1a14; }
     .hood { font-family: 'Matcha Boom', 'Playfair Display', serif; font-size: 12px; letter-spacing: 1px; color: rgba(74,34,24,.55); text-shadow: 0 0 3px #fbf6ef, 0 0 6px #fbf6ef; white-space: nowrap; transform: translate(-50%, -50%); pointer-events: none; text-transform: uppercase; }
     .hood-pane-hidden .hood { display: none; }
     .now-chip { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 500; background: #2d1a14; color: #fff3e8; border: none; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .8rem; font-weight: 700; box-shadow: 0 4px 14px rgba(45,26,20,.3); cursor: pointer; white-space: nowrap; }
@@ -171,7 +179,8 @@
   .night .pin{background:#fff8f1}
   .night .pin.open{box-shadow:0 0 0 4px rgba(31,157,85,.35),0 0 18px 6px rgba(70,220,130,.45),0 3px 10px rgba(0,0,0,.5)}
   .night .pin.live{box-shadow:0 0 18px 6px rgba(244,63,94,.5),0 3px 10px rgba(0,0,0,.5)}
-  .night .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.closed{opacity:.55}
+  .night .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.closed,.night .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.unknown{opacity:.45}
+  .night .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.closed.soon-opening{opacity:.95}
   .night .cluster{box-shadow:0 0 0 3px rgba(232,81,42,.5),0 0 18px 4px rgba(232,81,42,.35)}
   .map-night .legend{background:rgba(35,24,20,.92);color:#e9d9cf}
   .map-night .lg-shapes{border-left-color:#4a3a33}
@@ -233,9 +242,9 @@
     const cluster = L.markerClusterGroup({
       showCoverageOnHover: false, maxClusterRadius: 45, spiderfyOnMaxZoom: true,
       iconCreateFunction: (c) => {
-        const kids = c.getAllChildMarkers(); const open = kids.filter((m) => m._open).length;
+        const kids = c.getAllChildMarkers(); const open = kids.filter((m) => m._open).length; const soonN = kids.filter((m) => m._soonOpen).length;
         const big = kids.length >= 6;
-        return L.divIcon({ className: '', html: `<div class="cluster ${big ? 'big' : ''} ${open ? 'has-open' : ''}"><b>${kids.length}</b>${open ? `<i>${open} open</i>` : ''}</div>`, iconSize: big ? [54, 54] : [46, 46] });
+        return L.divIcon({ className: '', html: `<div class="cluster ${big ? 'big' : ''} ${open ? 'has-open' : ''}"><b>${kids.length}</b>${open || soonN ? `<i class="${open ? '' : 'soon'}">${[open ? open + ' open' : '', soonN ? soonN + ' opening soon' : ''].filter(Boolean).join(' · ')}</i>` : ''}</div>`, iconSize: big ? [54, 54] : [46, 46] });
       },
     });
     map.addLayer(cluster);
@@ -294,6 +303,7 @@
 
     function enrich(r) {
       r._status = Truck.status(r, hours);
+      r._soon = Truck.soon(r, hours, r._status);
       r._live = Truck.liveSpot(r);
       r._pos = Truck.position(r);
       r._spot = (Truck.sameTimeSpots(r)[0] || {}).label || null;
@@ -353,8 +363,9 @@
     }
 
     function pinHtml(t) {
-      const cls = t._live ? 'live' : t._status.state;
-      return `<div class="pin-wrap ${t._tier ? 't' + t._tier : ''}" data-id="${t.id}" style="--d:${Math.min(pinIdx++, 40) * 0.035}s"><div class="pin ${cls} ${t._tier ? 't' + t._tier : ''}" title="${Truck.VENDOR_TYPES[t._vtype]}">${Truck.vendorIcon(t._vtype, t._tier === 3 ? 42 : t._tier === 2 ? 36 : 32)}${t._tier >= 2 || t._tier === 1 ? '<span class="star">★</span>' : ''}</div><div class="pin-label">${esc(t.name)}</div></div>`;
+      const cls = (t._live ? 'live' : t._status.state) + (t._soon ? ' soon-' + t._soon.kind : '');
+      const soonPill = t._soon ? `<span class="soon-pill ${t._soon.kind}">${t._soon.kind === 'opening' ? 'Opens ' + esc(t._soon.at) : 'Closing soon'}</span>` : '';
+      return `<div class="pin-wrap ${t._tier ? 't' + t._tier : ''} ${t._soon ? 'has-soon' : ''}" data-id="${t.id}" style="--d:${Math.min(pinIdx++, 40) * 0.035}s"><div class="pin ${cls} ${t._tier ? 't' + t._tier : ''}" title="${Truck.VENDOR_TYPES[t._vtype]}">${Truck.vendorIcon(t._vtype, t._tier === 3 ? 42 : t._tier === 2 ? 36 : 32)}${t._tier >= 2 || t._tier === 1 ? '<span class="star">★</span>' : ''}</div>${soonPill}<div class="pin-label">${esc(t.name)}</div></div>`;
     }
 
     function popupHtml(t) {
@@ -411,6 +422,7 @@
         if (!t._pos) return;
         const m = L.marker(spread(t._pos), { zIndexOffset: t._tier * 300 + (t._live ? 200 : t._status.state === 'open' ? 100 : 0), icon: L.divIcon({ className: '', html: pinHtml(t), iconSize: t._tier === 3 ? [52, 52] : t._tier === 2 ? [44, 44] : [40, 40], iconAnchor: t._tier === 3 ? [26, 26] : t._tier === 2 ? [22, 22] : [20, 20], popupAnchor: [0, -18] }), riseOnHover: true, title: t.name });
         m._open = t._status.state === 'open';
+        m._soonOpen = !!(t._soon && t._soon.kind === 'opening');
         m.bindPopup(() => popupHtml(t), { maxWidth: 300, autoPanPaddingTopLeft: [20, 80] });
         m.on('popupopen', () => { select(t.id, false); loadPhoto(t); Truck.trackView(t.id, 'map'); history.replaceState(null, '', '?truck=' + t.id); });
         if (t._area) { let ar = null; m.on('popupopen', () => { ar = L.polygon(t._area.polygon, { color: '#1f9d55', weight: 2, fillOpacity: 0.12, interactive: false }).addTo(map); }); m.on('popupclose', () => { if (ar) map.removeLayer(ar); }); }

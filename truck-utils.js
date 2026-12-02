@@ -129,6 +129,37 @@
     return { state: 'closed', label: 'Closed for today', todayText };
   }
 
+  // About to change: { kind: 'opening', at: '5pm' } within 2 hours, or { kind: 'closing', mins } within 45 minutes
+  function soon(r, hoursRows, st) {
+    st = st || status(r, hoursRows);
+    const m = nowLocal().minutes;
+    const minsTo = (ts) => (new Date(ts).getTime() - Date.now()) / 60000;
+    if (st.state === 'open') {
+      let left = null;
+      if (r.open_override === 'open' && future(r.open_override_until)) left = minsTo(r.open_override_until);
+      else {
+        const live = liveSpot(r);
+        if (live) left = minsTo(live.until);
+        else {
+          const today = (hoursRows || []).find((h) => h.restaurant_id === r.id && h.day_of_week === nowLocal().day);
+          const c = today && toMin(today.close_time);
+          if (c != null) left = (c - m + 1440) % 1440;
+        }
+      }
+      return left != null && left > 0 && left <= 45 ? { kind: 'closing', mins: Math.round(left) } : null;
+    }
+    if (st.state !== 'closed') return null;
+    if (r.open_override === 'closed' && future(r.open_override_until)) return null;
+    const nx = nextStop(r);
+    if (nx) { const d = toMin(nx.start_time) - m; return d > 0 && d <= 120 ? { kind: 'opening', at: fmtTime(nx.start_time) } : null; }
+    if (stopsToday(r).length || r.home_based) return null;
+    const today = (hoursRows || []).find((h) => h.restaurant_id === r.id && h.day_of_week === nowLocal().day);
+    if (!today || today.is_closed) return null;
+    const o = toMin(today.open_time); if (o == null) return null;
+    const d = o - m;
+    return d > 0 && d <= 120 ? { kind: 'opening', at: fmtTime(today.open_time) } : null;
+  }
+
   // Lowercase and drop accents, so a search for "cafe" or "café" finds the same truck
   function plain(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 
@@ -245,7 +276,7 @@
       }).catch(() => {});
     } catch (e) {}
   }
-  window.Truck = { tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, stopsToday, extraSpots, currentStop, nextStop, upcomingStops, laAt, todayISO, plain, sameTimeSpots, orderInfo, deliveryArea, inArea, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
+  window.Truck = { tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, soon, stopsToday, extraSpots, currentStop, nextStop, upcomingStops, laAt, todayISO, plain, sameTimeSpots, orderInfo, deliveryArea, inArea, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
 })();
 
 // Circular badge "logo" for vendors without a photo. Same name -> same badge every time.
