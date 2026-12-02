@@ -121,12 +121,6 @@
         <div class="form-row">
           <div class="form-group"><label>Truck name *</label><input type="text" id="bizName" placeholder="e.g. Taqueria El Rey" required></div>
           <div class="form-group"><label>Type *</label><select id="bizType"><option value="">Select...</option><option>Food Truck</option><option>Food Cart</option><option>Pop-up</option><option>Catering</option><option value="Delivery only">Delivery only (no truck or stand)</option></select></div>
-          <div id="permitBox" style="display:none;grid-column:1/-1;background:#fff8e6;border:1.5px solid #f5b301;border-radius:12px;padding:12px 14px">
-            <div style="font-weight:700;margin-bottom:6px">Delivery-only businesses need a county food permit</div>
-            <div style="font-size:.88rem;color:#6b5f58;margin-bottom:10px">We check every permit before a delivery-only business goes on the map. After you're approved, you'll draw your delivery area in your vendor panel.</div>
-            <div class="form-group"><label>Permit type *</label><select id="permitType"><option value="">Select...</option><option value="commercial_kitchen">Commercial or shared kitchen (health permit)</option><option value="caterer">Caterer (health permit)</option><option value="cottage_food">Cottage food registration (Class A or B)</option></select></div>
-            <div class="form-group"><label>Permit or registration number *</label><input type="text" id="permitNumber" maxlength="60" placeholder="e.g. PR0123456"></div>
-          </div>
         </div>
         <div class="form-row">
           <div class="form-group"><label>Owner / Contact name *</label><input type="text" id="ownerName" placeholder="Your name" required></div>
@@ -164,18 +158,16 @@
 </footer>
 <script>document.getElementById('nav').style.display;window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>40),{passive:true});</script>
 <script>
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='bizType'){const b=document.getElementById('permitBox');if(b)b.style.display=e.target.value==='Delivery only'?'block':'none';}});
 async function submitApply(){
   const v=id=>(document.getElementById(id)||{}).value||'';
   const name=v('bizName').trim(), phone=v('phone').trim();
   if(!name||!phone){alert('Please fill in at least your truck name and phone number.');return;}
-  if(v('bizType')==='Delivery only'&&(!v('permitType')||!v('permitNumber').trim())){alert('Delivery-only businesses need to add their permit type and number.');return;}
   const btn=document.querySelector('#applyForm button');
   if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent='Sending...';}
   try{
     const r=await fetch('/api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
       name,phone,type:v('bizType'),owner_name:v('ownerName'),email:v('email'),cuisine:v('cuisine'),
-      neighborhood:v('neighborhood'),address:v('address'),instagram:v('instagram'),notes:v('notes'),website_url:v('website_url'),permit_type:v('permitType'),permit_number:v('permitNumber').trim(),sms_consent:!!(document.getElementById('smsConsent')||{}).checked})});
+      neighborhood:v('neighborhood'),address:v('address'),instagram:v('instagram'),notes:v('notes'),website_url:v('website_url'),sms_consent:!!(document.getElementById('smsConsent')||{}).checked})});
     const d=await r.json().catch(()=>({}));
     if(!r.ok) throw new Error(d.error||'Something went wrong. Please try again.');
     document.getElementById('applyForm').style.display='none';
