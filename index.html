@@ -247,7 +247,7 @@
       iconCreateFunction: (c) => {
         const kids = c.getAllChildMarkers(); const open = kids.filter((m) => m._open).length; const soonN = kids.filter((m) => m._soonOpen).length;
         const big = kids.length >= 6;
-        return L.divIcon({ className: '', html: `<div class="cluster ${big ? 'big' : ''} ${open ? 'has-open' : ''}"><b>${kids.length}</b>${open || soonN ? `<i class="${open ? '' : 'soon'}">${[open ? open + ' open' : '', soonN ? soonN + ' opening soon' : ''].filter(Boolean).join(' · ')}</i>` : ''}</div>`, iconSize: big ? [54, 54] : [46, 46] });
+        return L.divIcon({ className: '', html: `<div class="cluster ${big ? 'big' : ''} ${open ? 'has-open' : ''}"><b>${kids.length}</b>${open ? `<i>${open} open</i>` : soonN ? `<i class="soon">Soon</i>` : ''}</div>`, iconSize: big ? [54, 54] : [46, 46] });
       },
     });
     map.addLayer(cluster);
