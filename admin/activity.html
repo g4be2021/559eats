@@ -49,7 +49,7 @@
   <div class="counts" id="counts"></div>
   <div class="chips" id="chips"></div>
   <div class="bar"><span id="upd">Loading...</span><button onclick="markSeen()">Mark all seen</button><button id="nbtn" onclick="askNotify()">🔔 Pop-up alerts on this device</button></div>
-  <div id="revq"></div>
+  <div id="revq"></div><div id="olq"></div>
   <div id="feed"></div>
 </div>
 <script src="/admin-auth.js"></script>
@@ -67,7 +67,7 @@ const FILTERS = { all: 'Everything', signup: 'Signups', text: 'Texts in', call: 
 
 async function doLogin() { try { await Admin.login($('pwd').value); start(); } catch (e) { $('err').textContent = e.message; } }
 Admin.check().then((ok) => ok ? start() : ($('login').style.display = 'block'));
-function start() { $('login').style.display = 'none'; $('app').style.display = 'block'; load(); loadRev(); setInterval(load, 20000); setInterval(loadRev, 60000); updNotifyBtn(); }
+function start() { $('login').style.display = 'none'; $('app').style.display = 'block'; load(); loadRev(); loadOl(); setInterval(load, 20000); setInterval(loadRev, 60000); setInterval(loadOl, 60000); updNotifyBtn(); }
 
 // Customer comments wait here until you approve them. Stars already count.
 async function loadRev() {
@@ -83,6 +83,27 @@ async function loadRev() {
       <div style="margin:4px 0 8px">${esc(r.comment)}</div>
       <button onclick="revAct('${r.id}','show')">✅ Show</button> <button onclick="revAct('${r.id}','hide')">🙈 Hide comment, keep stars</button> <button onclick="revAct('${r.id}','remove')">🗑 Remove rating</button>
     </div>`).join('')}</div>`;
+}
+// Order/delivery links a vendor sent that the automatic check couldn't confirm. Look each one up, then decide.
+async function loadOl() {
+  let rows = [];
+  try { rows = await (await fetch('/api/order-links?a=pending', { headers: { Authorization: 'Bearer ' + (localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token') || '') } })).json(); } catch (e) { return; }
+  const box = $('olq');
+  if (!Array.isArray(rows) || !rows.length) { box.innerHTML = ''; return; }
+  const NAME = { doordash: 'DoorDash', ubereats: 'Uber Eats', grubhub: 'Grubhub', online: 'Online ordering', other: 'Other site' };
+  box.innerHTML = `<div style="background:#eef6ff;border:2px solid #4a90d9;border-radius:14px;padding:14px 16px;margin:12px 0">
+    <div style="font-weight:800;margin-bottom:6px">🛵 ${rows.length} order link${rows.length === 1 ? '' : 's'} to check</div>
+    <div style="font-size:.85rem;color:#556;margin-bottom:8px">A vendor sent these. They don't show on the site until you confirm them. Open the link and make sure it's the same business (name, city, menu).</div>
+    ${rows.map((r) => `<div style="border-top:1px solid #cfe0f3;padding:10px 0">
+      <b>${esc(r.name)}</b>${r.area ? ' · ' + esc(r.area) : ''} · ${esc(NAME[r.type] || 'Link')}
+      <div style="margin:4px 0"><a href="${esc(r.url)}" target="_blank" rel="noopener" style="word-break:break-all">${esc(r.url)}</a></div>
+      <div style="font-size:.85rem;color:#556;margin-bottom:8px">${esc(r.reason || 'Not checked yet.')}</div>
+      <button onclick="olAct('${r.restaurant_id}','${encodeURIComponent(r.url)}','verified')">✅ It's them, show it</button> <button onclick="olAct('${r.restaurant_id}','${encodeURIComponent(r.url)}','rejected')">❌ Not them / dead link</button>
+    </div>`).join('')}</div>`;
+}
+async function olAct(id, url, status) {
+  await fetch('/api/order-links', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token') || '') }, body: JSON.stringify({ a: 'set', restaurant_id: id, url: decodeURIComponent(url), status }) });
+  loadOl();
 }
 async function revAct(id, what) {
   if (what === 'remove' && !confirm('Remove this rating completely?')) return;

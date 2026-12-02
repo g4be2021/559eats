@@ -126,6 +126,14 @@
   // Lowercase and drop accents, so a search for "cafe" or "café" finds the same truck
   function plain(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 
+  // Ordering / delivery links. Only links 559eats has checked are shown.
+  const ORDER = { doordash: { l: 'DoorDash', i: '🛵', d: 1 }, ubereats: { l: 'Uber Eats', i: '🛵', d: 1 }, grubhub: { l: 'Grubhub', i: '🛵', d: 1 }, online: { l: 'Order online', i: '📲', d: 0 } };
+  function orderInfo(r) {
+    const links = ((r && r.order_links) || []).filter((x) => x && x.status === 'verified' && ORDER[x.type] && safeUrl(x.url))
+      .map((x) => ({ url: x.url, type: x.type, label: ORDER[x.type].l, icon: ORDER[x.type].i, delivery: !!ORDER[x.type].d }));
+    return { links, delivers: links.some((x) => x.delivery), orderAhead: links.length > 0 };
+  }
+
   function cuisineIcon(c) {
     const s = String(c || '').toLowerCase();
     const map = [
@@ -222,5 +230,5 @@
       }).catch(() => {});
     } catch (e) {}
   }
-  window.Truck = { tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, stopsToday, currentStop, nextStop, upcomingStops, laAt, todayISO, plain, sameTimeSpots, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
+  window.Truck = { tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, stopsToday, currentStop, nextStop, upcomingStops, laAt, todayISO, plain, sameTimeSpots, orderInfo, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
 })();
