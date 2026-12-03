@@ -4,6 +4,18 @@
 // (no accents, ñ, ¿ or ¡). If not, the whole heading stays in English so it never renders broken.
 (function () {
   var ES = {
+"Menu pictures": "Fotos del menú",
+"Take a picture of your menu board and add it here. Customers see it on your page. Up to 4 pictures.": "Tómele una foto a su menú y súbala aquí. Los clientes la ven en su página. Hasta 4 fotos.",
+"📷 Add a menu picture": "📷 Agregar foto del menú",
+"No menu pictures yet.": "Todavía no hay fotos del menú.",
+"📷 Menu picture added": "📷 Foto del menú agregada",
+"Menu picture removed": "Foto del menú quitada",
+"Up to 4 menu pictures. Remove one first.": "Hasta 4 fotos del menú. Quite una primero.",
+"Remove typed menu": "Quitar menú escrito",
+"Live on the map": "En el mapa",
+"Waiting for approval": "Esperando aprobación",
+"Delivery only (no truck or stand)": "Solo a domicilio (sin troca ni puesto)",
+"Tacos, birria, pupusas, coffee...": "Tacos, birria, pupusas, café...",
 "Bike cart": "Triciclo",
 "Claim your truck": "Reclame su negocio",
 "It's free. Pick whichever is easier for you.": "Es gratis. Escoja lo que le quede más fácil.",

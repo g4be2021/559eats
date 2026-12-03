@@ -171,7 +171,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
 (async()=>{
   const id=new URLSearchParams(location.search).get('id')||window.TRUCK_ID||(location.pathname.match(/\/truck\/([0-9a-f-]{36})/)||[])[1];
   if(!id||!/^[0-9a-f-]{36}$/i.test(id)) return notFound();
-  const cols='id,name,cuisine_type,neighborhood,address,latitude,longitude,phone,website,description,is_food_truck,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,menu,menu_photos,instagram,facebook,accepts,is_featured,sponsored_until,sponsor_tier,hours_source,vendor_type,home_based,order_links,delivery_area';
+  const cols='id,name,cuisine_type,neighborhood,address,latitude,longitude,phone,website,description,is_food_truck,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,menu,menu_photos,instagram,tiktok,facebook,accepts,is_featured,sponsored_until,sponsor_tier,hours_source,vendor_type,home_based,order_links,delivery_area';
   const [rows,hours,photos,stops]=await Promise.all([
     get(`restaurants?id=eq.${id}&select=${cols}&limit=1`),
     get(`hours?restaurant_id=eq.${id}&select=restaurant_id,day_of_week,open_time,close_time,is_closed`),
@@ -277,6 +277,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
     d.phone?`<div class="info-row">${ico('phone')}<div><strong>Phone</strong><a href="tel:${esc(d.phone)}">${esc(d.phone)}</a></div></div>`:'',
     d.address?`<div class="info-row">${ico('pin')}<div><strong>Usual spot</strong><a href="${dir?dir.google:'#'}" target="_blank" rel="noopener">${esc(d.address)}</a></div></div>`:'',
     ig?`<div class="info-row">${ico('cam')}<div><strong>Instagram</strong><a href="${esc(ig)}" target="_blank" rel="noopener">${esc(d.instagram)}</a></div></div>`:'',
+    d.tiktok?`<div class="info-row">${ico('cam')}<div><strong>TikTok</strong><a href="https://www.tiktok.com/@${encodeURIComponent(String(d.tiktok).replace(/^@/,''))}" target="_blank" rel="noopener">${esc(d.tiktok)}</a></div></div>`:'',
     fb?`<div class="info-row">${ico('users')}<div><strong>Facebook</strong><a href="${esc(fb)}" target="_blank" rel="noopener">Facebook page</a></div></div>`:'',
     web?`<div class="info-row">${ico('globe')}<div><strong>Website</strong><a href="${esc(web)}" target="_blank" rel="noopener">${esc(web.replace(/^https?:\/\//,''))}</a></div></div>`:'',
     Array.isArray(d.accepts)&&d.accepts.length?`<div class="info-row">${ico('card')}<div><strong>Payment</strong><div class="pay">${d.accepts.map(a=>`<span>${esc(a)}</span>`).join('')}</div></div></div>`:'',
