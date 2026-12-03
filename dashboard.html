@@ -170,7 +170,7 @@
 
 <main id="main-content" style="display:none">
   <h1 class="page-title">Your truck <span class="status-badge status-approved" id="status-badge">Approved</span></h1>
-  <p class="page-sub">Tell customers where you are today, update your menu and photos, and manage catering requests. <a id="view-page-link" href="#" target="_blank" style="color:var(--coral);font-weight:600">View your public page →</a></p>
+  <p class="page-sub">Tell customers where you are today, and update your menu and photos. <a id="view-page-link" href="#" target="_blank" style="color:var(--coral);font-weight:600">View your public page →</a></p>
 
   <div id="views-card" style="display:none;background:#fff;border:1px solid var(--card-border);border-radius:12px;padding:14px 16px;margin:0 0 16px;font-size:.95rem"></div>
   <div class="tabs">
@@ -178,7 +178,7 @@
     <button class="tab-btn" onclick="switchTab('listing', this)">📋 My listing</button>
     <button class="tab-btn" onclick="switchTab('menu', this)">🍽 Menu &amp; photos</button>
     <button class="tab-btn" onclick="switchTab('reservations', this)" id="res-tab-btn" style="display:none">📅 Reservations</button>
-    <button class="tab-btn" onclick="switchTab('catering', this)" id="cat-tab-btn">🍽️ Catering</button>
+    <button class="tab-btn" onclick="switchTab('catering', this)" id="cat-tab-btn" style="display:none">🍽️ Catering</button>
     <button class="tab-btn" onclick="switchTab('billing', this)">💳 Billing</button>
   </div>
 
@@ -407,14 +407,14 @@
       <div class="card-title">💳 Payment method</div>
 
       <div id="billing-has-card" class="billing-status has-card" style="display:none">
-        ✅ <strong>Card on file</strong> — booking fees are charged automatically when you confirm catering bookings.
+        ✅ <strong>Card on file</strong> — used for your map plan.
       </div>
       <div id="billing-no-card" class="billing-status no-card" style="display:none">
-        ⚠️ <strong>No card on file</strong> — add one below so the 15% booking fee can be charged when you confirm a catering job.
+        ⚠️ <strong>No card on file</strong> — add one below to pick a map plan.
       </div>
 
       <div class="billing-info">
-        <strong>How commissions work:</strong> When you confirm a catering booking, you enter the price you agreed on with the customer, and 559eats charges a <strong>15% booking fee</strong> on it to the card saved here (capped at 15% of the top of the customer's budget range). This is how we keep the platform running and free for customers.
+        <strong>How billing works:</strong> Your listing is free. If you pick a map plan, it is charged monthly to the card saved here. Switch or cancel any time.
       </div>
 
       <div class="form-group" style="margin-bottom:1rem;">
@@ -546,6 +546,7 @@
       el.innerHTML = (m
         ? `👆 <strong>${m} ${m === 1 ? 'tap' : 'taps'}</strong> on your pin on the map in the last 7 days.`
         : `👆 Your truck is on the map. Post your hours and today's spot so people find you open.`) + (extra ? `<div style="margin-top:6px">${extra}</div>` : '');
+      if (!DEMO && !Truck.tier(restaurant)) el.innerHTML += `<div style="margin-top:10px"><a href="#" onclick="switchTab('billing', document.querySelectorAll('.tab-btn')[5]);return false" style="color:var(--orange);font-weight:700;text-decoration:none">✨ Want more taps? Make your pin glow from $1 a month →</a></div>`;
       el.style.display = 'block';
     } catch (e) {}
   }

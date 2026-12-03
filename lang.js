@@ -4,6 +4,9 @@
 // (no accents, ñ, ¿ or ¡). If not, the whole heading stays in English so it never renders broken.
 (function () {
   var ES = {
+"Truck nights": "Noches de trocas",
+"✨ Want more taps? Make your pin glow from $1 a month →": "✨ ¿Quiere más clientes? Haga que su pin brille desde $1 al mes →",
+"Map supported by": "Mapa patrocinado por",
 "Menu pictures": "Fotos del menú",
 "Take a picture of your menu board and add it here. Customers see it on your page. Up to 4 pictures.": "Tómele una foto a su menú y súbala aquí. Los clientes la ven en su página. Hasta 4 fotos.",
 "📷 Add a menu picture": "📷 Agregar foto del menú",
