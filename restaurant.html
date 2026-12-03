@@ -19,9 +19,16 @@
   .tag{padding:5px 13px;border-radius:999px;font-size:.78rem;font-weight:700;background:rgba(255,255,255,.2);backdrop-filter:blur(6px);color:#fff}
   .tag.open{background:rgba(31,157,85,.92)} .tag.live{background:rgba(37,99,235,.92)}
   .actions{display:flex;gap:8px;flex-wrap:wrap;max-width:1100px;margin:0 auto;padding:18px 24px 0}
-  .act{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:999px;font-weight:700;font-size:.88rem;text-decoration:none;border:1.5px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-family:inherit}
-  .act.primary{background:var(--orange);border-color:var(--orange);color:#fff}
-  .act.fav-on{color:#e11d48;border-color:#fecdd3;background:#fff1f2}
+  .act{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;font-weight:600;font-size:.9rem;letter-spacing:.1px;text-decoration:none;border:1px solid #e6ddd6;background:#fff;color:#2d1a14;cursor:pointer;font-family:inherit;box-shadow:0 1px 2px rgba(45,26,20,.06);transition:transform .15s,box-shadow .15s,border-color .15s}
+  .act:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(45,26,20,.10);border-color:#d8ccc3}
+  .act svg{width:17px;height:17px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .act.quiet{background:transparent;box-shadow:none;border-color:transparent;color:#8a5a44;text-decoration:underline;text-underline-offset:3px;padding-left:6px;padding-right:6px}
+  @media(max-width:640px){.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions .act.primary{grid-column:1/-1}.actions .act.quiet{grid-column:1/-1}}
+  .sec h2 .ico,.info-row .ico{display:inline-flex}.ico svg{width:18px;height:18px;stroke:#b5542f;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .sec h2 .ico{margin-right:8px;vertical-align:-2px}
+  .act.primary{background:#2d1a14;border-color:#2d1a14;color:#fff3e8;box-shadow:0 4px 14px rgba(45,26,20,.22)}
+  .act.primary:hover{background:#3d241b}
+  .act.fav-on{color:#b5542f;border-color:#e8c4b3;background:#fdf3ee}.act.fav-on svg{fill:currentColor}
   .layout{display:grid;grid-template-columns:1fr 330px;gap:32px;max-width:1100px;margin:0 auto;padding:24px 24px 50px}
   .sec{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:22px 24px;margin-bottom:18px}
   .sec h2{font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:12px}
@@ -64,9 +71,27 @@
   .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:3000;cursor:zoom-out}
   .lightbox img{max-width:92vw;max-height:88vh;border-radius:10px}
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 18px;border-radius:999px;font-size:.85rem;display:none;z-index:3000}
-  @media(max-width:860px){.layout{grid-template-columns:1fr}.hero{height:260px}.hero-info{padding:18px}}
+  @media(max-width:860px){.layout{grid-template-columns:1fr}.hero{height:330px;align-items:flex-start;padding-top:64px}.hero-emoji .vbadge{width:118px;height:118px}.hero-info{padding:18px}}
 .leaflet-tile-pane{filter:saturate(.55) brightness(1.04) contrast(.95)}
-</style><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+</style><script>
+  window.IC={
+    nav:'<svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>',
+    phone:'<svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+    map:'<svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>',
+    share:'<svg viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4M12 2v14"/></svg>',
+    heart:'<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+    cal:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    pin:'<svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+    star:'<svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>',
+    bag:'<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>',
+    cam:'<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5"/></svg>',
+    globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>',
+    card:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
+    users:'<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
+  };
+  window.ico=(k)=>`<span class="ico">${IC[k]}</span>`;
+</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
 <link rel="preload" href="/fonts/MatchaBoom.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/brand.css"><script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")</script><style>.embed body>nav,.embed .mobile-nav,.embed .mnav{display:none!important}</style>
 </head>
 <body>
@@ -80,16 +105,16 @@
 <div class="layout">
   <main>
     <div id="special"></div>
-    <div class="sec" id="todaySec" style="display:none"><h2>📍 Where we are today</h2><div id="todayText"></div><div id="miniMap"></div></div>
-    <div class="sec" id="schedSec" style="display:none"><h2>📅 Where to find us this week</h2><div id="sched"></div></div>
+    <div class="sec" id="todaySec" style="display:none"><h2>Where we are today</h2><div id="todayText"></div><div id="miniMap"></div></div>
+    <div class="sec" id="schedSec" style="display:none"><h2>Where to find us this week</h2><div id="sched"></div></div>
     <div class="sec" id="aboutSec"><h2>About</h2><div class="muted" id="rDesc">Loading&hellip;</div></div>
     <div class="sec" id="menuSec" style="display:none"><h2>Menu</h2><div id="menu"></div></div>
     <div class="sec" id="photoSec" style="display:none"><h2>Photos</h2><div class="gallery" id="gallery"></div></div>
-    <div class="sec" id="rateSec"><h2>⭐ Ratings</h2>
+    <div class="sec" id="rateSec"><h2>Ratings</h2>
       <div id="rateSum" class="rate-sum"><span class="muted">No ratings yet.</span></div>
       <div id="checkinLine" class="muted" style="font-size:.88rem;margin-top:4px"></div>
       <p class="muted" style="font-size:.88rem;margin-top:10px">Ratings come only from people who checked in at the truck, so they are real visits.</p>
-      <button type="button" class="act primary" id="checkinBtn" style="margin-top:10px">📍 I'm here, check in</button>
+      <button type="button" class="act primary" id="checkinBtn" style="margin-top:10px">I'm here, check in</button>
       <div id="checkinMsg" class="muted" style="font-size:.88rem;margin-top:8px"></div>
       <form id="rateForm" class="rate-form" hidden>
         <div style="font-weight:700;margin-bottom:6px">How was it?</div>
@@ -165,10 +190,10 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
   if(photos.length){const h=document.getElementById('hero');h.style.backgroundImage=`url("${photos[0].url.replace(/"/g,'%22')}")`;document.getElementById('heroEmoji').style.display='none';document.querySelector('#hero .vscene')?.remove();}
   document.getElementById('tags').innerHTML=[
     `<span class="tag ${live?'live':st.state==='open'?'open':''}">${esc(st.label)}</span>`,
-    d.cuisine_type?`<span class="tag">${icon} ${esc(d.cuisine_type)}</span>`:'',
+    d.cuisine_type?`<span class="tag">${esc(d.cuisine_type)}</span>`:'',
     d.vendor_type&&d.vendor_type!=='truck'?`<span class="tag">${esc(Truck.VENDOR_TYPES[d.vendor_type]||'')}</span>`:'',
     d.neighborhood?`<span class="tag">${esc(d.neighborhood)}</span>`:'',
-    Truck.orderInfo(d).delivers||Truck.deliveryArea(d)?`<span class="tag">🛵 Delivers</span>`:'',
+    Truck.orderInfo(d).delivers||Truck.deliveryArea(d)?`<span class="tag">Delivers</span>`:'',
     Truck.tier(d)?`<span class="tag" style="background:${Truck.tier(d)===3?'linear-gradient(90deg,#f5b301,#ffd95a);color:#1a1310':Truck.tier(d)===2?'#fff4cc;color:#8a6200':'#f9ede8;color:#c73e18'}">★ ${Truck.TIERS[Truck.tier(d)]}</span>`:'',
   ].join('');
 
@@ -176,14 +201,17 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
   const area=Truck.deliveryArea(d);
   const dir=pos&&!area?Truck.directionsLinks(pos[0],pos[1],d.name):null;
   const favOn=()=>Truck.favs().has(d.id);
+
+
+  
   const renderActions=()=>{document.getElementById('actions').innerHTML=[
-    dir?`<a class="act primary" href="${dir.google}" target="_blank" rel="noopener">🧭 Directions</a>`:'',
-    d.phone?`<a class="act" href="tel:${esc(d.phone)}">📞 Call</a>`:'',
-    ...Truck.orderInfo(d).links.map(o=>`<a class="act primary" href="${esc(o.url)}" target="_blank" rel="noopener">${o.icon} ${esc(o.label)}</a>`),
-    `<a class="act" href="/?truck=${d.id}${DEMO?'&demo=1':''}">🗺 See on map</a>`,
-    `<a class="act" href="/catering?truck=${d.id}#quoteSection">🎉 Book for an event</a>`,
-    `<button class="act" id="shareBtn">🔗 Share</button>`,
-    `<button class="act ${favOn()?'fav-on':''}" id="favBtn">${favOn()?'❤ Saved':'♡ Save'}</button>`,
+    dir?`<a class="act primary" href="${dir.google}" target="_blank" rel="noopener">${IC.nav}<span>Directions</span></a>`:'',
+    d.phone?`<a class="act" href="tel:${esc(d.phone)}">${IC.phone}<span>Call</span></a>`:'',
+    ...Truck.orderInfo(d).links.map(o=>`<a class="act primary" href="${esc(o.url)}" target="_blank" rel="noopener">${IC.bag}<span>${esc(o.label)}</span></a>`),
+    `<a class="act" href="/?truck=${d.id}${DEMO?'&demo=1':''}">${IC.map}<span>See on map</span></a>`,
+    `<button class="act" id="shareBtn">${IC.share}<span>Share</span></button>`,
+    `<button class="act ${favOn()?'fav-on':''}" id="favBtn">${IC.heart}<span>${favOn()?'Saved':'Save'}</span></button>`,
+    `<a class="act quiet" href="/catering?truck=${d.id}#quoteSection">${IC.cal}<span>Book for an event</span></a>`,
   ].join('');
     document.getElementById('shareBtn').onclick=async()=>{const r=await Truck.share(d.name+' on 559eats',location.href);if(r==='copied')toast('Link copied');};
     document.getElementById('favBtn').onclick=()=>{Truck.toggleFav(d.id);renderActions();};
@@ -191,7 +219,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
   renderActions();
 
   if(d.special&&Truck.future(d.special_until)){
-    document.getElementById('special').innerHTML=`<div class="special">⭐ ${esc(d.special)}<small>Today's special</small></div>`;
+    document.getElementById('special').innerHTML=`<div class="special">${esc(d.special)}<small>Today's special</small></div>`;
   }
   if(live){
     const until=new Date(live.until).toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'});
@@ -200,11 +228,11 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
   }
   if(pos){
     const nx=!live&&Truck.nextStop(d);
-    if(nx){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='📍 Next spot today';document.getElementById('todayText').innerHTML=`<strong>${esc(nx.label)}</strong><div class="muted" style="font-size:.88rem;margin-top:2px">${esc(Truck.fmtTime(nx.start_time))} – ${esc(Truck.fmtTime(nx.end_time))}</div>`;}
-    else if(!live&&area){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='🛵 Delivery area';document.getElementById('todayText').innerHTML=`<span class="muted">Delivery only${area.miles?`, up to ${area.miles} miles`:''}${d.neighborhood?` around ${esc(d.neighborhood)}`:''}. The shaded area on the map is where they deliver.</span>`;}
-    else if(!live){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='📍 Usual spot';document.getElementById('todayText').innerHTML=`<span class="muted">${esc(d.address||d.neighborhood||'')}</span><div class="muted" style="font-size:.8rem;margin-top:4px">Trucks move. Check the status above before you head out.</div>`;}
+    if(nx){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='Next spot today';document.getElementById('todayText').innerHTML=`<strong>${esc(nx.label)}</strong><div class="muted" style="font-size:.88rem;margin-top:2px">${esc(Truck.fmtTime(nx.start_time))} – ${esc(Truck.fmtTime(nx.end_time))}</div>`;}
+    else if(!live&&area){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='Delivery area';document.getElementById('todayText').innerHTML=`<span class="muted">Delivery only${area.miles?`, up to ${area.miles} miles`:''}${d.neighborhood?` around ${esc(d.neighborhood)}`:''}. The shaded area on the map is where they deliver.</span>`;}
+    else if(!live){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='Usual spot';document.getElementById('todayText').innerHTML=`<span class="muted">${esc(d.address||d.neighborhood||'')}</span><div class="muted" style="font-size:.8rem;margin-top:4px">Trucks move. Check the status above before you head out.</div>`;}
     const multi=Truck.sameTimeSpots(d);
-    if(multi.length){const openNow=Truck.currentStop(d)!=null;document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent=openNow?'📍 Open now at':'📍 Today at';document.getElementById('todayText').innerHTML=multi.map(x=>`<div><strong>${esc(x.label)}</strong> <span class="muted" style="font-size:.88rem">${esc(Truck.fmtTime(x.start_time))} – ${esc(Truck.fmtTime(x.end_time))}</span></div>`).join('');}
+    if(multi.length){const openNow=Truck.currentStop(d)!=null;document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent=openNow?'Open now at':'Today at';document.getElementById('todayText').innerHTML=multi.map(x=>`<div><strong>${esc(x.label)}</strong> <span class="muted" style="font-size:.88rem">${esc(Truck.fmtTime(x.start_time))} – ${esc(Truck.fmtTime(x.end_time))}</span></div>`).join('');}
     const mm=L.map('miniMap',{scrollWheelZoom:false,dragging:!L.Browser.mobile}).setView(pos,15);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19}).addTo(mm);
     if(area){L.polygon(area.polygon,{color:'#1f9d55',weight:2,fillOpacity:0.15}).addTo(mm);mm.fitBounds(L.polygon(area.polygon).getBounds(),{padding:[10,10]});}
@@ -242,13 +270,13 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
 
   const ig=Truck.instagramUrl(d.instagram), fb=Truck.safeUrl(d.facebook), web=Truck.safeUrl(d.website);
   const info=[
-    d.phone?`<div class="info-row"><span>📞</span><div><strong>Phone</strong><a href="tel:${esc(d.phone)}">${esc(d.phone)}</a></div></div>`:'',
-    d.address?`<div class="info-row"><span>📍</span><div><strong>Usual spot</strong><a href="${dir?dir.google:'#'}" target="_blank" rel="noopener">${esc(d.address)}</a></div></div>`:'',
-    ig?`<div class="info-row"><span>📸</span><div><strong>Instagram</strong><a href="${esc(ig)}" target="_blank" rel="noopener">${esc(d.instagram)}</a></div></div>`:'',
-    fb?`<div class="info-row"><span>👍</span><div><strong>Facebook</strong><a href="${esc(fb)}" target="_blank" rel="noopener">Facebook page</a></div></div>`:'',
-    web?`<div class="info-row"><span>🌐</span><div><strong>Website</strong><a href="${esc(web)}" target="_blank" rel="noopener">${esc(web.replace(/^https?:\/\//,''))}</a></div></div>`:'',
-    Array.isArray(d.accepts)&&d.accepts.length?`<div class="info-row"><span>💳</span><div><strong>Payment</strong><div class="pay">${d.accepts.map(a=>`<span>${esc(a)}</span>`).join('')}</div></div></div>`:'',
-    `<div class="info-row"><span>🍽️</span><div><strong>Catering</strong><a href="/catering?truck=${d.id}#quoteSection">Book this truck for an event</a></div></div>`,
+    d.phone?`<div class="info-row">${ico('phone')}<div><strong>Phone</strong><a href="tel:${esc(d.phone)}">${esc(d.phone)}</a></div></div>`:'',
+    d.address?`<div class="info-row">${ico('pin')}<div><strong>Usual spot</strong><a href="${dir?dir.google:'#'}" target="_blank" rel="noopener">${esc(d.address)}</a></div></div>`:'',
+    ig?`<div class="info-row">${ico('cam')}<div><strong>Instagram</strong><a href="${esc(ig)}" target="_blank" rel="noopener">${esc(d.instagram)}</a></div></div>`:'',
+    fb?`<div class="info-row">${ico('users')}<div><strong>Facebook</strong><a href="${esc(fb)}" target="_blank" rel="noopener">Facebook page</a></div></div>`:'',
+    web?`<div class="info-row">${ico('globe')}<div><strong>Website</strong><a href="${esc(web)}" target="_blank" rel="noopener">${esc(web.replace(/^https?:\/\//,''))}</a></div></div>`:'',
+    Array.isArray(d.accepts)&&d.accepts.length?`<div class="info-row">${ico('card')}<div><strong>Payment</strong><div class="pay">${d.accepts.map(a=>`<span>${esc(a)}</span>`).join('')}</div></div></div>`:'',
+    `<div class="info-row">${ico('cal')}<div><strong>Catering</strong><a href="/catering?truck=${d.id}#quoteSection">Book this truck for an event</a></div></div>`,
   ].join('');
   document.getElementById('infoSec').innerHTML='<h2>Info</h2>'+info;
 
@@ -264,7 +292,7 @@ function notFound(){
   document.getElementById('rName').textContent='Truck not found';
   document.getElementById('rDesc').textContent='This listing may have moved or been removed. Try the map to find trucks near you.';
   document.getElementById('hours').innerHTML='';
-  document.getElementById('actions').innerHTML='<a class="act primary" href="/">🗺 Open the truck map</a>';
+  document.getElementById('actions').innerHTML='<a class="act primary" href="/">Open the truck map</a>';
 }
 </script>
 <script>
@@ -302,7 +330,7 @@ function notFound(){
       btn.disabled=false;
       if(!r.ok){msg.textContent=ERR[r.error]||'Could not check in. Try again.';return;}
       try{localStorage.setItem(CK,JSON.stringify({id:r.checkin_id,at:Date.now()}));}catch(e){}
-      toast('📍 Checked in!');showForm();loadRatings();
+      toast('Checked in!');showForm();loadRatings();
     },()=>{btn.disabled=false;msg.textContent=ERR.location_needed;},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
   };
   $('rateForm').onsubmit=async(e)=>{
