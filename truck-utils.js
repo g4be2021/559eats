@@ -325,6 +325,56 @@
 <text font-family="Inter,Arial,sans-serif" font-weight="600" font-size="${bfs}" letter-spacing="${bottom.length > 8 ? 0.9 : 1.6}" fill="#fff" fill-opacity=".85"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle" dominant-baseline="hanging">${bottom}</textPath></text>
 <text x="50" y="50" dy=".35em" text-anchor="middle" font-family="'Playfair Display',Georgia,serif" font-weight="800" font-size="${(fs * 0.62).toFixed(1)}" fill="#fff">${esc(ini)}</text></svg>`;
   }
+
+  // Decorative backdrop behind the badge (map popup + truck page). Colors follow the badge.
+  // Three looks picked by name: striped awning, papel picado, or string lights.
+  function scene(r, kind) {
+    const big = kind === 'hero';
+    const name = (r && r.name) || '';
+    const h = hash(name.toLowerCase());
+    const [c1, c2] = PAL[h % PAL.length];
+    const look = (h >>> 5) % 3;
+    const W = big ? 1200 : 560, H = big ? 340 : 260, uid = 's' + h.toString(36) + (kind || '');
+    const cream = '#fbf3e8', warm = '#ffd27a';
+    let deco = '';
+    if (look === 0) { // striped awning with scalloped edge
+      const n = Math.round(W / 52), sw = W / n;
+      for (let i = 0; i < n; i++) deco += `<rect x="${(i * sw).toFixed(1)}" y="0" width="${(sw + .5).toFixed(1)}" height="46" fill="${i % 2 ? cream : c1}"/>`;
+      let sc = `M0,46`; for (let i = 0; i < n; i++) sc += ` q${(sw / 2).toFixed(1)},26 ${sw.toFixed(1)},0`;
+      deco += `<path d="${sc} V40 H0Z" fill="${c1}"/>`;
+      for (let i = 0; i < n; i++) deco += `<path d="M${(i * sw).toFixed(1)},46 q${(sw / 2).toFixed(1)},26 ${sw.toFixed(1)},0Z" fill="${i % 2 ? cream : c1}"/>`;
+      deco += `<rect x="0" y="0" width="${W}" height="8" fill="${c2}" opacity=".5"/>`;
+    } else if (look === 1) { // papel picado banner
+      const n = Math.round(W / 66), fw = W / n;
+      deco += `<path d="M0,14 Q${W / 2},34 ${W},14" stroke="${cream}" stroke-opacity=".7" stroke-width="1.5" fill="none"/>`;
+      const cols = [c1, cream, warm, '#f472b6', '#38bdf8'];
+      for (let i = 0; i < n; i++) {
+        const x = i * fw + 6, sag = 14 + 20 * Math.sin(Math.PI * (i + .5) / n), w = fw - 12, hh = 52, col = cols[(i + h) % cols.length];
+        deco += `<g transform="translate(${x.toFixed(1)},${sag.toFixed(1)})" opacity=".92"><path d="M0,0H${w.toFixed(1)}V${hh - 8}l-${(w / 6).toFixed(1)},8l-${(w / 6).toFixed(1)},-8l-${(w / 6).toFixed(1)},8l-${(w / 6).toFixed(1)},-8l-${(w / 6).toFixed(1)},8l-${(w / 6).toFixed(1)},-8Z" fill="${col}"/>`
+          + `<circle cx="${(w / 2).toFixed(1)}" cy="20" r="7" fill="${c2}" opacity=".55"/><path d="M${(w / 2 - 12).toFixed(1)},34h24M${(w / 2 - 8).toFixed(1)},10h16" stroke="${c2}" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/></g>`;
+      }
+    } else { // string lights
+      for (let row = 0; row < 2; row++) {
+        const y0 = 10 + row * 34, sag = 30 - row * 6;
+        deco += `<path d="M-10,${y0} Q${W / 2},${y0 + sag * 2} ${W + 10},${y0}" stroke="#1a1310" stroke-opacity=".55" stroke-width="1.6" fill="none"/>`;
+        const nb = Math.round(W / 44);
+        for (let i = 1; i < nb; i++) {
+          const t = i / nb, x = -10 + (W + 20) * t, y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (y0 + sag * 2) + t * t * y0;
+          const col = [warm, '#ff9a8a', '#a7f3d0', '#fde68a'][(i + row + h) % 4];
+          deco += `<circle cx="${x.toFixed(1)}" cy="${(y + 7).toFixed(1)}" r="9" fill="${col}" opacity=".25"/><circle cx="${x.toFixed(1)}" cy="${(y + 7).toFixed(1)}" r="4" fill="${col}"/>`;
+        }
+      }
+    }
+    // soft dots / sparkles in the sky, seeded by name
+    let dots = ''; let sd = h;
+    for (let i = 0; i < (big ? 60 : 26); i++) { sd = (Math.imul(sd, 1103515245) + 12345) >>> 0; const x = sd % W; sd = (Math.imul(sd, 1103515245) + 12345) >>> 0; const y = 70 + sd % (H - 90); dots += `<circle cx="${x}" cy="${y}" r="${1 + (sd % 3)}" fill="#fff" opacity="${(.08 + (sd % 7) / 50).toFixed(2)}"/>`; }
+    return `<svg class="vscene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>`
+      + `<linearGradient id="${uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`
+      + `<radialGradient id="${uid}r" cx=".5" cy=".58" r=".45"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`
+      + `<pattern id="${uid}p" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.4" fill="#fff" opacity=".09"/></pattern></defs>`
+      + `<rect width="${W}" height="${H}" fill="url(#${uid}g)"/><rect width="${W}" height="${H}" fill="url(#${uid}p)"/>${dots}<rect width="${W}" height="${H}" fill="url(#${uid}r)"/>${deco}</svg>`;
+  }
   window.Truck.badge = badge;
+  window.Truck.scene = scene;
   window.Truck.initials = initials;
 })();
