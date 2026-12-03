@@ -82,6 +82,7 @@
 "Loading trucks…": "Cargando food trucks…",
 "Open": "Abierto",
 "Here now": "Aquí ahora",
+"Open now": "Abierto ahora",
 "Closed": "Cerrado",
 "No hours": "Sin horario",
 "☰ List": "☰ Lista",
