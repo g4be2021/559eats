@@ -101,7 +101,9 @@
     /* popup */
     .leaflet-popup-content-wrapper { border-radius: 14px !important; padding: 0 !important; overflow: hidden; box-shadow: 0 10px 34px rgba(0,0,0,.18) !important; }
     .leaflet-popup-content { margin: 0 !important; width: 280px !important; }
-    .pop-photo { height: 110px; background: var(--orange-light) center/cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 2.6rem; }
+    .pop-photo { height: 130px; background: var(--orange-light) center/cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 2.6rem; position: relative; overflow: hidden; padding-top: 18px; box-sizing: border-box; }
+    .pop-photo .vscene { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .pop-photo .vbadge { position: relative; border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 6px 16px rgba(0,0,0,.35); }
     .pop-body { padding: 12px 14px 14px; }
     .pop-name { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.08rem; line-height: 1.2; }
     .pop-meta { font-size: .76rem; color: var(--muted); margin: 3px 0 8px; }
@@ -379,7 +381,7 @@
       const d = pos && !t._area ? Truck.directionsLinks(pos[0], pos[1], t.name) : null;
       const fav = Truck.favs().has(t.id);
       const pillCls = t._live ? 'live' : s.state === 'open' ? 'open' : '';
-      return `<div class="pop-photo" id="pp-${t.id}">${Truck.badge(t, 92)}</div>
+      return `<div class="pop-photo" id="pp-${t.id}">${Truck.scene(t, 'pop')}${Truck.badge(t, 92)}</div>
         <div class="pop-body">
           <div class="pop-name">${esc(t.name)}${t._tier ? `<span class="feat-tag t${t._tier}">★ ${Truck.TIERS[t._tier]}</span>` : ''}</div>
           <div class="pop-meta">${esc([t.cuisine_type, t.neighborhood].filter(Boolean).join(' · '))}${t._dist != null ? ' · ' + t._dist.toFixed(1) + ' mi' : ''}</div>
@@ -409,7 +411,7 @@
       } catch { t._photo = null; }
       if (t._photo) setPhoto(t);
     }
-    function setPhoto(t) { const el = document.getElementById('pp-' + t.id); if (el) { el.style.backgroundImage = `url("${t._photo.replace(/"/g, '%22')}")`; el.textContent = ''; } }
+    function setPhoto(t) { const el = document.getElementById('pp-' + t.id); if (el) { el.style.backgroundImage = `url("${t._photo.replace(/"/g, '%22')}")`; el.textContent = ''; el.style.paddingTop = '0'; } }
 
     let pinIdx = 0;
     function renderMarkers(list) {
