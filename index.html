@@ -36,18 +36,29 @@
     .side-head { padding: 18px 18px 10px; border-bottom: 1px solid var(--border); }
     .side-head h1 { font-family: 'Playfair Display', serif; font-size: 1.35rem; margin-bottom: 4px; }
     .side-sub { font-size: .8rem; color: var(--muted); margin-bottom: 12px; }
+    .ic { width: 15px; height: 15px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: inline-block; vertical-align: -2px; }
     .search { display: flex; gap: 8px; }
-    .search input { flex: 1; border: 1.5px solid var(--border); border-radius: 999px; padding: 10px 16px; font: inherit; font-size: .9rem; outline: none; }
-    .search input:focus { border-color: var(--orange); }
-    .btn-near { border: 1.5px solid var(--border); background: #fff; border-radius: 999px; padding: 0 14px; font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; white-space: nowrap; color: var(--text); }
-    .btn-near.on { background: #2563eb; border-color: #2563eb; color: #fff; }
-    .chips { display: flex; gap: 6px; padding: 10px 18px; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+    .search .field { flex: 1; position: relative; display: flex; align-items: center; }
+    .search .field .ic { position: absolute; left: 14px; color: #a2958f; pointer-events: none; }
+    .search input { flex: 1; width: 100%; height: 44px; border: 1px solid #ebe3dd; background: #f7f3ef; border-radius: 12px; padding: 0 14px 0 40px; font: inherit; font-size: .92rem; color: var(--text); outline: none; transition: background .15s, border-color .15s, box-shadow .15s; -webkit-appearance: none; appearance: none; }
+    .search input::placeholder { color: #a2958f; }
+    .search input:focus { background: #fff; border-color: #cdbfb6; box-shadow: 0 0 0 3px rgba(232,81,42,.12); }
+    .btn-near { height: 44px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid #ebe3dd; background: #fff; border-radius: 12px; padding: 0 14px; font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; white-space: nowrap; color: var(--text); transition: background .15s, border-color .15s; }
+    .btn-near:hover { border-color: #cdbfb6; }
+    .btn-near.on { background: var(--dark); border-color: var(--dark); color: #fff; }
+    .chips { display: flex; gap: 8px; padding: 12px 18px; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
-    .chip { flex-shrink: 0; padding: 6px 12px; border-radius: 999px; font-size: .78rem; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border); background: #fff; color: var(--muted); white-space: nowrap; }
-    .chip:hover { border-color: var(--orange); color: var(--orange); }
-    .chip.on { background: var(--orange); border-color: var(--orange); color: #fff; }
-    .chip.green.on { background: var(--green); border-color: var(--green); }
-    .count { font-size: .78rem; color: var(--muted); padding: 8px 18px 0; }
+    .chip { flex-shrink: 0; height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: .8rem; font-weight: 600; letter-spacing: .1px; cursor: pointer; border: 1px solid #ebe3dd; background: #fff; color: #5b4c45; white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
+    .chip .ic { width: 14px; height: 14px; color: #a2958f; }
+    .chip:hover { border-color: #cdbfb6; color: var(--text); }
+    .chip.on { background: var(--dark); border-color: var(--dark); color: #fff; }
+    .chip.on .ic { color: #fff; }
+    .chip .dot, .now-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); flex-shrink: 0; position: relative; display: inline-block; }
+    .chip .dot::after, .now-chip .dot::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--live); opacity: .5; animation: dotPulse 1.8s ease-out infinite; }
+    .chip.on .dot { background: #7fb0ff; } .chip.on .dot::after { border-color: #7fb0ff; }
+    @keyframes dotPulse { 0% { transform: scale(.6); opacity: .7; } 100% { transform: scale(1.6); opacity: 0; } }
+    .count { font-size: .78rem; color: var(--muted); padding: 10px 18px 0; letter-spacing: .1px; font-variant-numeric: tabular-nums; }
+    .count b { color: var(--live); font-weight: 600; }
     .list { flex: 1; overflow-y: auto; padding: 8px 10px 20px; }
     .card { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 12px; cursor: pointer; border: 1.5px solid transparent; margin-bottom: 4px; }
     .card:hover { background: var(--cream); }
@@ -63,8 +74,13 @@
     .card-status { font-size: .76rem; font-weight: 600; margin-top: 3px; color: var(--gray); }
     .card-status.open { color: var(--green); }
     .card-special { font-size: .74rem; color: var(--orange-dark); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fav { background: none; border: none; font-size: 1.15rem; cursor: pointer; padding: 6px; color: #c9bfba; line-height: 1; }
-    .fav.on { color: #e11d48; }
+    .fav { background: none; border: none; cursor: pointer; padding: 8px; color: #c9bfba; line-height: 0; }
+    .fav .ic { width: 20px; height: 20px; }
+    .fav.on { color: #e11d48; } .fav.on .ic { fill: currentColor; }
+    .pop-line .ic { width: 13px; height: 13px; color: #a2958f; margin-right: 4px; }
+    .pop-actions .ic { width: 13px; height: 13px; margin-right: 4px; vertical-align: -2px; }
+    .pop-actions .on .ic { fill: #e11d48; stroke: #e11d48; }
+    .card-special .ic, .pop-special .ic { width: 13px; height: 13px; margin-right: 4px; fill: currentColor; stroke: none; }
     .empty { padding: 40px 18px; text-align: center; color: var(--muted); font-size: .9rem; }
 
     #map { flex: 1; z-index: 1; }
@@ -142,7 +158,7 @@
       .sidebar { position: absolute; left: 0; right: 0; bottom: 0; top: 64px; width: 100%; border-right: none; transform: translateY(100%); transition: transform .25s; z-index: 600; }
       body:not(.list-view) .sidebar { visibility: hidden; transition: transform .25s, visibility 0s linear .25s; }
       body.list-view .sidebar { transform: translateY(0); visibility: visible; }
-      .view-toggle { display: block; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 900; background: var(--dark); color: #fff; border: none; border-radius: 999px; padding: 12px 22px; font: inherit; font-weight: 700; font-size: .9rem; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+      .view-toggle { display: inline-flex; align-items: center; gap: 8px; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 900; background: var(--dark); color: #fff; border: none; border-radius: 999px; padding: 13px 22px; font: inherit; font-weight: 600; font-size: .9rem; letter-spacing: .2px; box-shadow: 0 8px 24px rgba(26,19,16,.28); }
       .lg-shapes { display: none !important; }
       .legend { top: 10px; bottom: auto; left: 10px; max-width: calc(100% - 70px); padding: 6px 9px; font-size: .68rem; line-height: 1.7; }
     }
@@ -170,8 +186,9 @@
     .cluster i { font-size: .64rem; padding: 2px 7px 1px; }
     .hood { font-family: 'Matcha Boom', 'Playfair Display', serif; font-size: 12px; letter-spacing: 1px; color: rgba(74,34,24,.55); text-shadow: 0 0 3px #fbf6ef, 0 0 6px #fbf6ef; white-space: nowrap; transform: translate(-50%, -50%); pointer-events: none; text-transform: uppercase; }
     .hood-pane-hidden .hood { display: none; }
-    .now-chip { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 500; background: #2d1a14; color: #fff3e8; border: none; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .8rem; font-weight: 700; box-shadow: 0 4px 14px rgba(45,26,20,.3); cursor: pointer; white-space: nowrap; }
-    .now-chip em { font-style: normal; color: #7ee2a8; }
+    .now-chip { display: inline-flex; align-items: center; gap: 8px; position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 500; background: #2d1a14; color: #fff3e8; border: none; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .8rem; font-weight: 700; box-shadow: 0 4px 14px rgba(45,26,20,.3); cursor: pointer; white-space: nowrap; }
+    .now-chip em { font-style: normal; color: #a9c8ff; }
+    .now-chip .dot { background: #7fb0ff; } .now-chip .dot::after { border-color: #7fb0ff; }
     .sponsor-chip { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 500; background: rgba(255,255,255,.95); color: #2d1a14; border: 1px solid #e6ddd6; border-radius: 12px; padding: 7px 12px; font-size: .74rem; text-decoration: none; box-shadow: 0 3px 12px rgba(45,26,20,.15); max-width: calc(100% - 140px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sponsor-chip span { color: #8a7d77; } .sponsor-chip b { color: #2d1a14; }
     @media (max-width: 760px) { .sponsor-chip { bottom: 76px; max-width: calc(100% - 24px); } }
@@ -223,8 +240,8 @@
         <h1>Food truck map</h1>
         <div class="side-sub">Fresno, Clovis &amp; the Central Valley</div>
         <div class="search">
-          <input type="search" id="q" placeholder="Search trucks, food, area..." autocomplete="off" />
-          <button class="btn-near" id="nearBtn" title="Sort by distance from you">📍 Near me</button>
+          <div class="field"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Search trucks, food, area..." autocomplete="off" /></div>
+          <button class="btn-near" id="nearBtn" title="Sort by distance from you"></button>
         </div>
       </div>
       <div class="chips" id="chips"></div>
@@ -236,13 +253,30 @@
       <div class="legend"><span><i class="lg-open" style="border-color:var(--live)"></i>Open now</span><span><i style="border-color:var(--closed)"></i>Closed</span><span><i style="border-color:#b9aea9;border-style:dashed"></i>No hours</span><span class="lg-shapes" id="lgShapes"></span></div>
     </div>
   </div>
-  <button class="view-toggle" id="viewToggle">☰ List</button>
+  <button class="view-toggle" id="viewToggle"></button>
   <div class="toast" id="toast"></div>
 
   <script>
     const SUPA = 'https://wlpugteoycouvvnhamnm.supabase.co';
     const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndscHVndGVveWNvdXZ2bmhhbW5tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MzY3MjksImV4cCI6MjA5MTQxMjcyOX0.RndK-tL1KG7Yg23JxtMqRlv5rECd6ppJubwNwoM2d5g';
     const H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
+    const SV = (d) => `<svg class="ic" viewBox="0 0 24 24">${d}</svg>`;
+    const IC = {
+      locate: SV('<circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/>'),
+      moon: SV('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
+      pin: SV('<path d="M20 10c0 6.5-8 12-8 12s-8-5.5-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="2.8"/>'),
+      bike: SV('<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h5l3-6h4M9 8h3l2 3"/>'),
+      phone: SV('<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>'),
+      heart: SV('<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>'),
+      clock: SV('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+      star: SV('<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>'),
+      map: SV('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>'),
+      list: SV('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r=".6"/><circle cx="3.5" cy="12" r=".6"/><circle cx="3.5" cy="18" r=".6"/>'),
+    };
+    const lbl = (icon, text) => `${icon}<span>${text}</span>`;
+    const NEAR = () => lbl(IC.locate, 'Near me');
+    document.getElementById('nearBtn').innerHTML = NEAR();
+    document.getElementById('viewToggle').innerHTML = lbl(IC.list, 'List');
     const { esc } = Truck;
 
     const map = L.map('map', { zoomControl: false }).setView([36.7468, -119.7726], 11);
@@ -342,10 +376,10 @@
     function buildChips() {
       const cuisines = {};
       trucks.forEach((t) => { const c = (t.cuisine_type || '').trim(); if (c && c !== 'Other') cuisines[c] = (cuisines[c] || 0) + 1; });
-      const base = [['all', 'All'], ['open', '🟢 Open now', 'green'], ['late', '🌙 Open late'], ['live', '📍 Here today'], ...(trucks.some((t) => t._order && t._order.delivers) ? [['deliv', '🛵 Delivers']] : []), ...(trucks.some((t) => t._order && t._order.orderAhead) ? [['order', '📲 Order online']] : []), ['fav', '❤ Saved']];
-      const cz = Object.entries(cuisines).sort((a, b) => b[1] - a[1]).map(([c]) => ['c:' + c, Truck.cuisineIcon(c) + ' ' + c]);
-      document.getElementById('chips').innerHTML = [...base, ...cz].map(([k, l, cls]) =>
-        `<button class="chip ${cls || ''} ${filters.chip === k ? 'on' : ''}" data-k="${esc(k)}">${esc(l)}</button>`).join('');
+      const base = [['all', 'All'], ['open', 'Open now', 'green', '<i class="dot"></i>'], ['late', 'Open late', '', IC.moon], ['live', 'Here today', '', IC.pin], ...(trucks.some((t) => t._order && t._order.delivers) ? [['deliv', 'Delivers', '', IC.bike]] : []), ...(trucks.some((t) => t._order && t._order.orderAhead) ? [['order', 'Order online', '', IC.phone]] : []), ['fav', 'Saved', '', IC.heart]];
+      const cz = Object.entries(cuisines).sort((a, b) => b[1] - a[1]).map(([c]) => ['c:' + c, c]);
+      document.getElementById('chips').innerHTML = [...base, ...cz].map(([k, l, cls, ic]) =>
+        `<button class="chip ${cls || ''} ${filters.chip === k ? 'on' : ''}" data-k="${esc(k)}">${ic || ''}<span>${esc(l)}</span></button>`).join('');
     }
     document.getElementById('chips').addEventListener('click', (e) => {
       const b = e.target.closest('.chip'); if (!b) return;
@@ -399,18 +433,18 @@
           <div class="pop-name">${esc(t.name)}${t._tier ? `<span class="feat-tag t${t._tier}">★ ${Truck.TIERS[t._tier]}</span>` : ''}</div>
           <div class="pop-meta">${esc([t.cuisine_type, t.neighborhood].filter(Boolean).join(' · '))}${t._dist != null ? ' · ' + t._dist.toFixed(1) + ' mi' : ''}</div>
           <span class="pill ${pillCls}">${esc(s.label)}</span>
-          ${t._live && t._live.note ? `<div class="pop-line">📍 <strong>Today:</strong> ${esc(t._live.note)}</div>` : ''}
-          ${s.todayText && !t._live ? `<div class="pop-line">🕒 Today: ${esc(s.todayText)}</div>` : ''}
-          ${t._spot && !t._live ? `<div class="pop-line">📍 ${esc(t._spot)}</div>` : ''}
-          ${t.special && Truck.future(t.special_until) ? `<div class="pop-special">⭐ ${esc(t.special)}</div>` : ''}
-          ${t._area ? `<div class="pop-line">🛵 <strong>Delivery only</strong>${t._area.miles ? ` · up to ${t._area.miles} mi` : ''}${t._deliversHere === true ? ' · <strong style="color:#1f9d55">delivers to you</strong>' : t._deliversHere === false ? ' · not to your spot' : ''}</div>` : ''}
-          ${t._order && t._order.links.length ? `<div class="pop-line">${t._order.links.map((o) => `<a href="${esc(o.url)}" target="_blank" rel="noopener" style="font-weight:700;margin-right:10px">${o.icon} ${esc(o.label)}</a>`).join('')}</div>` : ''}
+          ${t._live && t._live.note ? `<div class="pop-line">${IC.pin}<strong>Today:</strong> ${esc(t._live.note)}</div>` : ''}
+          ${s.todayText && !t._live ? `<div class="pop-line">${IC.clock}Today: ${esc(s.todayText)}</div>` : ''}
+          ${t._spot && !t._live ? `<div class="pop-line">${IC.pin}${esc(t._spot)}</div>` : ''}
+          ${t.special && Truck.future(t.special_until) ? `<div class="pop-special">${IC.star}${esc(t.special)}</div>` : ''}
+          ${t._area ? `<div class="pop-line">${IC.bike}<strong>Delivery only</strong>${t._area.miles ? ` · up to ${t._area.miles} mi` : ''}${t._deliversHere === true ? ' · <strong style="color:#1f9d55">delivers to you</strong>' : t._deliversHere === false ? ' · not to your spot' : ''}</div>` : ''}
+          ${t._order && t._order.links.length ? `<div class="pop-line">${t._order.links.map((o) => `<a href="${esc(o.url)}" target="_blank" rel="noopener" style="font-weight:700;margin-right:10px">${esc(o.label)}</a>`).join('')}</div>` : ''}
           <div class="pop-actions">
             ${d ? `<a class="primary" href="${d.google}" target="_blank" rel="noopener">Directions</a>` : ''}
             <a href="/truck/${t.id}">Menu &amp; info</a>
             ${t.phone ? `<a href="tel:${esc(t.phone)}">Call</a>` : ''}
             <button onclick="shareTruck('${t.id}')">Share</button>
-            <button onclick="favTruck('${t.id}', this)">${fav ? '❤ Saved' : '♡ Save'}</button>
+            <button class="${fav ? 'on' : ''}" onclick="favTruck('${t.id}', this)">${IC.heart}<span>${fav ? 'Saved' : 'Save'}</span></button>
             ${d ? `<a href="${d.apple}" target="_blank" rel="noopener">Apple Maps</a>` : ''}
           </div>
         </div>`;
@@ -480,19 +514,19 @@
       document.getElementById('count').textContent = `${list.length} truck${list.length === 1 ? '' : 's'}${open ? ` · ${open} open now` : ''}${me ? ' · sorted by distance' : ''}`;
       const el = document.getElementById('list');
       if (!list.length) {
-        el.innerHTML = `<div class="empty">${filters.chip === 'fav' ? 'Tap ♡ on any truck to save it here.' : filters.chip === 'live' ? 'No trucks have posted today\'s spot yet.' : filters.chip === 'late' ? 'No trucks open past 10 PM today.' : 'No trucks match that.'}</div>`;
+        el.innerHTML = `<div class="empty">${filters.chip === 'fav' ? 'Tap the heart on any truck to save it here.' : filters.chip === 'live' ? 'No trucks have posted today\'s spot yet.' : filters.chip === 'late' ? 'No trucks open past 10 PM today.' : 'No trucks match that.'}</div>`;
         return;
       }
       el.innerHTML = list.map((t) => `
         <div class="card ${selected === t.id ? 'active' : ''} ${t._tier ? 't' + t._tier : ''}" data-id="${t.id}">
           <div class="avatar ${t._status.state}">${Truck.badge(t, 42)}${t._live ? '<span class="live-dot" title="Here now"></span>' : ''}</div>
           <div class="card-body">
-            <div class="card-name">${esc(t.name)}${t._tier ? `<span class="feat-tag t${t._tier}">★ ${Truck.TIERS[t._tier]}</span>` : ''}${t._order && t._order.delivers ? ' <span title="Delivers">🛵</span>' : ''}</div>
+            <div class="card-name">${esc(t.name)}${t._tier ? `<span class="feat-tag t${t._tier}">★ ${Truck.TIERS[t._tier]}</span>` : ''}${t._order && t._order.delivers ? ` <span title="Delivers" style="color:#a2958f">${IC.bike}</span>` : ''}</div>
             <div class="card-meta">${esc([t.cuisine_type, t._live ? t._live.note : t.neighborhood].filter(Boolean).join(' · '))}${t._dist != null ? ' · ' + t._dist.toFixed(1) + ' mi' : ''}</div>
             <div class="card-status ${t._status.state === 'open' ? 'open' : ''}">${esc(t._status.label)}</div>
-            ${t.special && Truck.future(t.special_until) ? `<div class="card-special">⭐ ${esc(t.special)}</div>` : ''}
+            ${t.special && Truck.future(t.special_until) ? `<div class="card-special">${IC.star}${esc(t.special)}</div>` : ''}
           </div>
-          <button class="fav ${favs.has(t.id) ? 'on' : ''}" data-fav="${t.id}" title="Save">${favs.has(t.id) ? '❤' : '♡'}</button>
+          <button class="fav ${favs.has(t.id) ? 'on' : ''}" data-fav="${t.id}" title="Save">${IC.heart}</button>
         </div>`).join('');
     }
 
@@ -535,14 +569,14 @@
     function openTruck(id) {
       const t = trucks.find((x) => x.id === id); const m = markers[id];
       if (!t) return;
-      document.body.classList.remove('list-view'); document.getElementById('viewToggle').textContent = '☰ List';
+      document.body.classList.remove('list-view'); document.getElementById('viewToggle').innerHTML = lbl(IC.list, 'List');
       if (!m) { location.href = '/truck/' + id; return; }
       if (premiumLayer.hasLayer(m)) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 14)); m.openPopup(); }
       else cluster.zoomToShowLayer(m, () => { map.panTo(m.getLatLng()); m.openPopup(); });
       select(id, true);
     }
 
-    window.favTruck = (id, btn) => { const on = Truck.toggleFav(id); btn.textContent = on ? '❤ Saved' : '♡ Save'; renderList(visible()); };
+    window.favTruck = (id, btn) => { const on = Truck.toggleFav(id); btn.classList.toggle('on', on); btn.innerHTML = lbl(IC.heart, on ? 'Saved' : 'Save'); renderList(visible()); };
     window.shareTruck = async (id) => {
       const t = trucks.find((x) => x.id === id);
       const res = await Truck.share(t.name + ' on 559eats', location.origin + '/truck/' + id);
@@ -575,9 +609,9 @@
       }
       const n = trucks.filter((t) => t._live || t._status.state === 'open').length;
       const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hour12: false }).format(new Date())) % 24;
-      const when = h < 5 || h >= 21 ? '🌙 Late night' : h < 11 ? '☀️ Morning' : h < 15 ? '🌮 Lunch time' : h < 17 ? '🌤 Afternoon' : '🌆 Dinner time';
+      const when = h < 5 || h >= 21 ? 'Late night' : h < 11 ? 'Morning' : h < 15 ? 'Lunch time' : h < 17 ? 'Afternoon' : 'Dinner time';
       el.innerHTML = n
-        ? `${when} in the 559 · <em>${n} truck${n === 1 ? '' : 's'} open now</em>`
+        ? `<i class="dot"></i>${when} in the 559 · <em>${n} truck${n === 1 ? '' : 's'} open now</em>`
         : `${when} in the 559 · no trucks open right now`;
       el.title = filters.chip === 'open' ? 'Show all trucks' : 'Show only open trucks';
     }
@@ -592,16 +626,16 @@
       const arrow = document.querySelector('.locate-btn');
       if (!navigator.geolocation) return toast('Location is not available on this device');
       if (locating) return;
-      locating = true; btn.textContent = '📍 Finding...'; if (arrow) arrow.classList.add('busy');
+      locating = true; btn.innerHTML = lbl(IC.locate, 'Finding...'); if (arrow) arrow.classList.add('busy');
       navigator.geolocation.getCurrentPosition((p) => {
         locating = false; if (arrow) { arrow.classList.remove('busy'); arrow.classList.add('on'); }
-        me = [p.coords.latitude, p.coords.longitude]; btn.textContent = '📍 Near me'; btn.classList.add('on');
+        me = [p.coords.latitude, p.coords.longitude]; btn.innerHTML = NEAR(); btn.classList.add('on');
         if (meMarker) map.removeLayer(meMarker);
         meMarker = L.marker(me, { icon: L.divIcon({ className: '', html: '<div class="me-dot"></div>', iconSize: [18, 18] }), interactive: false }).addTo(map);
         map.setView(me, opts && opts.zoom ? opts.zoom : 13); render();
       }, (err) => {
         locating = false; if (arrow) arrow.classList.remove('busy');
-        btn.textContent = '📍 Near me';
+        btn.innerHTML = NEAR();
         toast(err && err.code === 1 ? 'Location is blocked. Turn it on for this site in your browser settings.' : 'Could not find your location. Try again.');
       }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
     }
@@ -635,7 +669,7 @@
 
     document.getElementById('viewToggle').addEventListener('click', () => {
       const on = document.body.classList.toggle('list-view');
-      document.getElementById('viewToggle').textContent = on ? '🗺 Map' : '☰ List';
+      document.getElementById('viewToggle').innerHTML = on ? lbl(IC.map, 'Map') : lbl(IC.list, 'List');
       if (!on) setTimeout(() => map.invalidateSize(), 260);
     });
 
