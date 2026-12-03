@@ -48,6 +48,7 @@
   .menu-item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f2ece8}
   .menu-item:last-child{border-bottom:none}
   .menu-name{font-weight:600}.menu-desc{font-size:.84rem;color:var(--muted);margin-top:2px}.menu-price{font-weight:700;white-space:nowrap}
+  .menu-pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:6px}.menu-pics img{width:100%;height:auto;border-radius:12px;border:1px solid #e6ddd6;cursor:zoom-in;display:block}
   .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
   .gallery img{width:100%;height:120px;object-fit:cover;border-radius:10px;cursor:zoom-in}
   .info-row{display:flex;gap:12px;margin-bottom:12px;font-size:.9rem;align-items:flex-start}
@@ -108,7 +109,7 @@
     <div class="sec" id="todaySec" style="display:none"><h2>Where we are today</h2><div id="todayText"></div><div id="miniMap"></div></div>
     <div class="sec" id="schedSec" style="display:none"><h2>Where to find us this week</h2><div id="sched"></div></div>
     <div class="sec" id="aboutSec"><h2>About</h2><div class="muted" id="rDesc">Loading&hellip;</div></div>
-    <div class="sec" id="menuSec" style="display:none"><h2>Menu</h2><div id="menu"></div></div>
+    <div class="sec" id="menuSec" style="display:none"><h2>Menu</h2><div class="menu-pics" id="menuPics"></div><div id="menu"></div></div>
     <div class="sec" id="photoSec" style="display:none"><h2>Photos</h2><div class="gallery" id="gallery"></div></div>
     <div class="sec" id="rateSec"><h2>Ratings</h2>
       <div id="rateSum" class="rate-sum"><span class="muted">No ratings yet.</span></div>
@@ -170,7 +171,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
 (async()=>{
   const id=new URLSearchParams(location.search).get('id')||window.TRUCK_ID||(location.pathname.match(/\/truck\/([0-9a-f-]{36})/)||[])[1];
   if(!id||!/^[0-9a-f-]{36}$/i.test(id)) return notFound();
-  const cols='id,name,cuisine_type,neighborhood,address,latitude,longitude,phone,website,description,is_food_truck,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,menu,instagram,facebook,accepts,is_featured,sponsored_until,sponsor_tier,hours_source,vendor_type,home_based,order_links,delivery_area';
+  const cols='id,name,cuisine_type,neighborhood,address,latitude,longitude,phone,website,description,is_food_truck,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,menu,menu_photos,instagram,facebook,accepts,is_featured,sponsored_until,sponsor_tier,hours_source,vendor_type,home_based,order_links,delivery_area';
   const [rows,hours,photos,stops]=await Promise.all([
     get(`restaurants?id=eq.${id}&select=${cols}&limit=1`),
     get(`hours?restaurant_id=eq.${id}&select=restaurant_id,day_of_week,open_time,close_time,is_closed`),
@@ -244,6 +245,9 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
 
   document.getElementById('rDesc').textContent=d.description||`${d.name} is a ${d.cuisine_type?d.cuisine_type.toLowerCase()+' ':''}food truck${d.neighborhood?' in '+d.neighborhood:' in the Fresno area'}.`;
 
+  const menuPics=Array.isArray(d.menu_photos)?d.menu_photos.filter(Boolean):[];
+  if(menuPics.length){document.getElementById('menuSec').style.display='block';const mp=document.getElementById('menuPics');mp.innerHTML=menuPics.map((u,i)=>`<img src="${esc(u)}" alt="${esc(d.name)} menu ${i+1}" loading="lazy">`).join('');
+    mp.onclick=e=>{const img=e.target.closest('img');if(!img)return;document.getElementById('lbImg').src=img.src;document.getElementById('lightbox').style.display='flex';};}
   const menu=Array.isArray(d.menu)?d.menu.filter(m=>m&&m.name):[];
   if(menu.length){document.getElementById('menuSec').style.display='block';document.getElementById('menu').innerHTML=menu.map(m=>`<div class="menu-item"><div><div class="menu-name">${esc(m.name)}</div>${m.desc?`<div class="menu-desc">${esc(m.desc)}</div>`:''}</div>${m.price?`<div class="menu-price">${esc(String(m.price).startsWith('$')?m.price:'$'+m.price)}</div>`:''}</div>`).join('');}
 
