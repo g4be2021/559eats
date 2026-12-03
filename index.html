@@ -172,6 +172,9 @@
     .hood-pane-hidden .hood { display: none; }
     .now-chip { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 500; background: #2d1a14; color: #fff3e8; border: none; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .8rem; font-weight: 700; box-shadow: 0 4px 14px rgba(45,26,20,.3); cursor: pointer; white-space: nowrap; }
     .now-chip em { font-style: normal; color: #7ee2a8; }
+    .sponsor-chip { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 500; background: rgba(255,255,255,.95); color: #2d1a14; border: 1px solid #e6ddd6; border-radius: 12px; padding: 7px 12px; font-size: .74rem; text-decoration: none; box-shadow: 0 3px 12px rgba(45,26,20,.15); max-width: calc(100% - 140px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sponsor-chip span { color: #8a7d77; } .sponsor-chip b { color: #2d1a14; }
+    @media (max-width: 760px) { .sponsor-chip { bottom: 76px; max-width: calc(100% - 24px); } }
     @media (max-width: 760px) { .now-chip { top: 60px; left: 10px; transform: none; font-size: .74rem; padding: 7px 12px; max-width: calc(100% - 70px); overflow: hidden; text-overflow: ellipsis; } }
   .leaflet-tile-pane{filter:grayscale(.5) sepia(.22) saturate(1.25) brightness(1.04) contrast(.92)}
   /* --- motion + night mode --- */
@@ -209,7 +212,7 @@
       <li><a href="/browse">Browse</a></li>
       <li><a href="/" class="active">Map</a></li>
       <li><a href="/events">Events</a></li>
-      <li><a href="/catering">Catering</a></li>
+      <li><a href="/truck-nights">Truck nights</a></li>
       <li><a href="/apply" class="nav-cta">List your truck</a></li>
     </ul>
   </nav>
@@ -270,6 +273,14 @@
     HOODS.forEach(([n, la, ln]) => L.marker([la, ln], { pane: 'hoods', interactive: false, keyboard: false, icon: L.divIcon({ className: '', html: `<div class="hood">${n}</div>`, iconSize: [0, 0] }) }).addTo(map));
     const hoodZoom = () => document.getElementById('map').classList.toggle('hood-pane-hidden', map.getZoom() < 11 || map.getZoom() > 14);
     map.on('zoomend', hoodZoom); hoodZoom();
+    // Local business that sponsors the map (sold by 559eats; set in site_sponsors)
+    fetch(`${SUPA}/rest/v1/site_sponsors?select=name,tagline,url&order=starts_at.desc&limit=1`, { headers: H }).then((r) => r.ok ? r.json() : []).then((rows) => {
+      const sp = rows && rows[0]; if (!sp) return;
+      const a = document.createElement(sp.url ? 'a' : 'div'); a.className = 'sponsor-chip';
+      if (sp.url) { a.href = Truck.safeUrl(sp.url); a.target = '_blank'; a.rel = 'sponsored noopener'; a.addEventListener('click', () => { if (window.va) va('event', { name: 'sponsor_click', sponsor: sp.name }); }); }
+      a.innerHTML = `<span>Map supported by</span> <b>${esc(sp.name)}</b>${sp.tagline ? ` <span>· ${esc(sp.tagline)}</span>` : ''}`;
+      document.getElementById('map').appendChild(a);
+    }).catch(() => {});
     map.on('popupopen moveend', () => setTimeout(unshift, 50));
     // Show truck names on every pin once zoomed in
     const labelZoom = () => document.getElementById('map').classList.toggle('show-labels', map.getZoom() >= 14);

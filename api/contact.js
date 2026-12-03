@@ -24,5 +24,12 @@ module.exports = async (req, res) => {
     console.error('contact save failed', r.status, await r.text());
     return res.status(500).json({ error: 'Could not send your message. Please try again.' });
   }
+  // Truck Nights requests are money leads: text the admin right away
+  if (/^truck nights/i.test(clip(b.topic, 80)) && process.env.ADMIN_PHONE) {
+    try {
+      const { sendSms } = require('./_lib/sms');
+      await sendSms(process.env.ADMIN_PHONE, `559eats: New Truck Nights request from ${clip(b.name, 60) || 'someone'}\n${message.slice(0, 400)}`);
+    } catch (e) { console.error('truck nights alert failed', e && e.message); }
+  }
   return res.status(200).json({ ok: true });
 };
