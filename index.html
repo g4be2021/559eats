@@ -170,7 +170,7 @@
     .now-chip { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 500; background: #2d1a14; color: #fff3e8; border: none; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .8rem; font-weight: 700; box-shadow: 0 4px 14px rgba(45,26,20,.3); cursor: pointer; white-space: nowrap; }
     .now-chip em { font-style: normal; color: #7ee2a8; }
     @media (max-width: 760px) { .now-chip { top: 60px; left: 10px; transform: none; font-size: .74rem; padding: 7px 12px; max-width: calc(100% - 70px); overflow: hidden; text-overflow: ellipsis; } }
-  .leaflet-tile-pane{filter:grayscale(.88) sepia(.28) saturate(1.15) brightness(1.05) contrast(.86)}
+  .leaflet-tile-pane{filter:grayscale(.5) sepia(.22) saturate(1.25) brightness(1.04) contrast(.92)}
   /* --- motion + night mode --- */
   .pin.open::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--live);opacity:0;animation:pulse 1.8s ease-out infinite}
   .pin.live::after{inset:-8px}
@@ -300,7 +300,7 @@
       b.type = 'button'; L.DomEvent.disableClickPropagation(w);
       b.onclick = () => { nightPref = mapEl.classList.contains('night') ? 'off' : 'on'; try { localStorage.setItem('559eats_night', nightPref); } catch {} applyNight(); };
       return w; } });
-    new NightCtl().addTo(map); applyNight(); setInterval(applyNight, 5 * 60e3);
+    // Night map removed: the map always uses the day look.
     // Pins drop in one after another on first load only
     mapEl.classList.add('first-load'); setTimeout(() => mapEl.classList.remove('first-load'), 4000);
 
