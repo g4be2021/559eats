@@ -170,7 +170,7 @@
     <button class="tab-btn active" onclick="switchTab('today', this)">📍 Today</button>
     <button class="tab-btn" onclick="switchTab('listing', this)">📋 My listing</button>
     <button class="tab-btn" onclick="switchTab('menu', this)">🍽 Menu &amp; photos</button>
-    <button class="tab-btn" onclick="switchTab('reservations', this)" id="res-tab-btn">📅 Reservations</button>
+    <button class="tab-btn" onclick="switchTab('reservations', this)" id="res-tab-btn" style="display:none">📅 Reservations</button>
     <button class="tab-btn" onclick="switchTab('catering', this)" id="cat-tab-btn">🍽️ Catering</button>
     <button class="tab-btn" onclick="switchTab('billing', this)">💳 Billing</button>
   </div>
@@ -234,11 +234,11 @@
   <!-- TAB: MENU & PHOTOS -->
   <div class="tab-panel" id="tab-menu">
     <div class="card">
-      <div class="card-title">Menu</div>
-      <p style="font-size:13px;color:var(--ink-muted);margin-bottom:12px">Add your most popular items. Price and description are optional.</p>
-      <div id="menu-rows"></div>
-      <button class="save-btn" style="background:#fff;color:var(--ink);border:1.5px solid var(--border)" onclick="addMenuRow()">+ Add item</button>
-      <button class="save-btn" style="margin-left:8px" onclick="saveMenu()">Save menu</button>
+      <div class="card-title">Menu pictures</div>
+      <p style="font-size:15px;color:var(--ink-muted);margin-bottom:12px">Take a picture of your menu board and add it here. Customers see it on your page. Up to 4 pictures.</p>
+      <div id="menu-pics" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:12px"></div>
+      <label class="big go" style="display:flex;cursor:pointer;min-height:60px">📷 Add a menu picture<input type="file" id="menu-pic-input" accept="image/*" multiple style="display:none" onchange="uploadMenuPics(this.files)" /></label>
+      <div id="old-menu" style="display:none;margin-top:14px;font-size:14px;color:var(--ink-muted)"></div>
     </div>
     <div class="card">
       <div class="card-title">Photos</div>
@@ -256,31 +256,23 @@
         <div class="form-group"><label>Truck name</label><input type="text" id="f-name" placeholder="Your truck name" /></div>
         <div class="form-group">
           <label for="f-vtype">What do you sell from?</label>
-          <select id="f-vtype"><option value="truck">Food truck</option><option value="trailer">Trailer</option><option value="cart">Pushcart (elotes, raspados, hot dogs)</option><option value="bike">Bike cart (paletas, ice cream, coffee)</option><option value="stand">Canopy / puesto (same spot most days)</option><option value="popup">Pop-up (breweries, markets, events)</option></select>
+          <select id="f-vtype"><option value="truck">Food truck</option><option value="trailer">Trailer</option><option value="cart">Pushcart (elotes, raspados, hot dogs)</option><option value="bike">Bike cart (paletas, ice cream, coffee)</option><option value="stand">Canopy / puesto (same spot most days)</option><option value="popup">Pop-up (breweries, markets, events)</option><option value="delivery">Delivery only (no truck or stand)</option></select>
         </div>
         <div class="form-group">
           <label>Cuisine type</label>
-          <select id="f-cuisine">
-            <option value="">Select cuisine</option>
-            <option>Mexican</option><option>Vietnamese</option><option>BBQ</option>
-            <option>Pizza</option><option>Hawaiian Fusion</option><option>Asian Street Food</option>
-            <option>Mexican Street Food</option><option>Burgers</option><option>Breakfast</option>
-            <option>Thai</option><option>Italian</option><option>American</option><option>Other</option>
-          </select>
+          <input type="text" id="f-cuisine" list="cuisine-list" maxlength="60" placeholder="Tacos, birria, pupusas, coffee..." />
+          <datalist id="cuisine-list"><option>Mexican Street Food</option><option>Tacos</option><option>Birria</option><option>Mariscos</option><option>Tamales</option><option>Pupusas, Salvadoran</option><option>Elotes, snacks</option><option>Hot dogs</option><option>Burgers</option><option>BBQ</option><option>Pizza</option><option>Coffee</option><option>Desserts</option><option>Aguas frescas, drinks</option><option>Asian Street Food</option><option>Filipino</option><option>Indian</option><option>Halal / Shawarma</option><option>Breakfast</option><option>American</option></datalist>
         </div>
         <div class="form-group">
           <label>Neighborhood</label>
-          <select id="f-neighborhood">
-            <option value="">Select neighborhood</option>
-            <option>Downtown Fresno</option><option>Tower District</option>
-            <option>Clovis</option><option>Fig Garden</option><option>Fresno State</option>
-            <option>North Fresno</option><option>Sunnyside</option><option>Other</option>
-          </select>
+          <input type="text" id="f-neighborhood" list="area-list" maxlength="40" placeholder="Fresno, Clovis, Madera..." />
+          <datalist id="area-list"><option>Fresno</option><option>Downtown Fresno</option><option>Tower District</option><option>North Fresno</option><option>Southeast Fresno</option><option>West Fresno</option><option>South Fresno</option><option>Fig Garden</option><option>Sunnyside</option><option>Clovis</option><option>Madera</option><option>Sanger</option><option>Selma</option><option>Reedley</option><option>Kerman</option><option>Visalia</option></datalist>
         </div>
         <div class="form-group"><label>Phone number</label><input type="tel" id="f-phone" placeholder="(559) 555-0100" /></div>
-        <div class="form-group full"><label>Usual spot (address or cross streets)</label><input type="text" id="f-address" placeholder="Blackstone Ave &amp; Shields Ave, Fresno" /></div>
+        <input type="hidden" id="f-address" />
         <div class="form-group"><label>Website (optional)</label><input type="url" id="f-website" placeholder="https://yourrestaurant.com" /></div>
         <div class="form-group"><label>Instagram</label><input type="text" id="f-instagram" placeholder="@yourtruck" /></div>
+        <div class="form-group"><label>TikTok</label><input type="text" id="f-tiktok" placeholder="@yourtruck" /></div>
         <div class="form-group"><label>Facebook page link</label><input type="url" id="f-facebook" placeholder="https://facebook.com/yourtruck" /></div>
         <div class="form-group full"><label>Payment accepted</label><div id="f-accepts" style="display:flex;gap:14px;flex-wrap:wrap;font-size:14px;padding-top:6px"></div></div>
         <div class="form-group full"><label>How customers can order (delivery or online)</label>
@@ -582,11 +574,13 @@
     document.getElementById('f-lng').value = restaurant.longitude || '';
     document.getElementById('f-instagram').value = restaurant.instagram || '';
     document.getElementById('f-facebook').value = restaurant.facebook || '';
+    document.getElementById('f-tiktok').value = restaurant.tiktok || '';
     renderOrderLinks();
     document.getElementById('f-accepts').innerHTML = PAY_TYPES.map(t => `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="${t}" ${(restaurant.accepts||[]).includes(t)?'checked':''}> ${t}</label>`).join('');
     document.getElementById('view-page-link').href = DEMO ? '/restaurant?id=' + restaurant.id + '&demo=1' : '/truck/' + restaurant.id;
     menuItems = Array.isArray(restaurant.menu) ? restaurant.menu : [];
     renderMenu();
+    renderMenuPics();
     loadPhotos();
     renderToday();
     applyHomeMode();
@@ -594,7 +588,7 @@
 
     loadViews();
     const badge = document.getElementById('status-badge');
-    badge.textContent = restaurant.status;
+    badge.textContent = restaurant.status === 'approved' ? 'Live on the map' : 'Waiting for approval';
     badge.className = 'status-badge ' + (restaurant.status === 'approved' ? 'status-approved' : 'status-pending');
 
     // Billing card status
@@ -712,11 +706,11 @@
       vendor_type: document.getElementById('f-vtype').value || 'truck',
       neighborhood: document.getElementById('f-neighborhood').value,
       phone: document.getElementById('f-phone').value,
-      ...(restaurant.home_based ? {} : { address: document.getElementById('f-address').value }),
       website: document.getElementById('f-website').value,
       description: document.getElementById('f-description').value,
       instagram: document.getElementById('f-instagram').value.trim() || null,
       facebook: document.getElementById('f-facebook').value.trim() || null,
+      tiktok: document.getElementById('f-tiktok').value.trim().replace(/^https?:\/\/(www\.)?tiktok\.com\//i, '').replace(/^@?/, '@').replace(/^@$/, '') || null,
       accepts: [...document.querySelectorAll('#f-accepts input:checked')].map(i => i.value),
       updated_at: new Date().toISOString()
     });
@@ -919,8 +913,33 @@
     catch (e) { showToast(e.message); }
   }
 
-  // ── MENU ──
+  // ── MENU PICTURES ──
+  function renderMenuPics() {
+    const pics = (restaurant.menu_photos || []).filter(Boolean);
+    document.getElementById('menu-pics').innerHTML = pics.length ? pics.map((u, i) => `<div><img src="${Truck.esc(u)}" style="width:100%;height:130px;object-fit:cover;border-radius:10px;border:1px solid var(--card-border)" alt="" /><button onclick="removeMenuPic(${i})" style="margin-top:4px;font-size:13px;border:1px solid var(--border);background:#fff;border-radius:8px;cursor:pointer;padding:6px 10px;width:100%">Remove</button></div>`).join('') : '<p style="font-size:14px;color:var(--ink-muted)">No menu pictures yet.</p>';
+  }
+  async function uploadMenuPics(files) {
+    if (!files || !files.length) return;
+    const pics = (restaurant.menu_photos || []).filter(Boolean);
+    if (pics.length + files.length > 4) { document.getElementById('menu-pic-input').value = ''; return showToast('Up to 4 menu pictures. Remove one first.'); }
+    for (const f of files) { try { pics.push(await resizeImage(f, 1400)); } catch { showToast('One picture could not be added'); } }
+    document.getElementById('menu-pic-input').value = '';
+    if (await patchRestaurant({ menu_photos: pics }, '📷 Menu picture added')) renderMenuPics();
+  }
+  async function removeMenuPic(i) {
+    if (!confirm('Remove this menu picture?')) return;
+    const pics = (restaurant.menu_photos || []).filter(Boolean); pics.splice(i, 1);
+    if (await patchRestaurant({ menu_photos: pics }, 'Menu picture removed')) renderMenuPics();
+  }
+  // Older typed menus still show on the page; let the owner remove them
   function renderMenu() {
+    const el = document.getElementById('old-menu');
+    const items = (menuItems || []).filter((m) => m && m.name);
+    el.style.display = items.length ? 'block' : 'none';
+    if (items.length) el.innerHTML = `Your page also shows a typed menu (${items.length} items). <button onclick="clearTypedMenu()" style="font-size:13px;border:1px solid var(--border);background:#fff;border-radius:8px;cursor:pointer;padding:6px 10px;margin-left:6px">Remove typed menu</button>`;
+  }
+  async function clearTypedMenu() { if (!confirm('Remove the typed menu from your page?')) return; if (await patchRestaurant({ menu: [] }, 'Typed menu removed')) { menuItems = []; renderMenu(); } }
+  function renderMenuOld() {
     const el = document.getElementById('menu-rows');
     if (!menuItems.length) menuItems = [{ name: '', price: '', desc: '' }];
     el.innerHTML = menuItems.map((m, i) => `
@@ -1356,7 +1375,7 @@
   if (DEMO) {
     const R = { id: '00000000-0000-0000-0000-000000000000', name: 'Demo Tacos El Ejemplo', cuisine_type: 'Tacos', vendor_type: 'truck', neighborhood: '', phone: '(559) 555-0100',
       address: 'Blackstone Ave & Shields Ave, Fresno, CA', latitude: 36.7806, longitude: -119.7903, website: '', description: 'Asada, pastor and birria tacos. This is a demo listing.',
-      instagram: 'demo_tacos', facebook: null, accepts: ['Cash', 'Card'], status: 'approved', menu: [{ name: 'Asada taco', price: '2.50', desc: '' }, { name: 'Birria plate', price: '14', desc: '3 tacos with consomé' }],
+      instagram: 'demo_tacos', facebook: null, accepts: ['Cash', 'Card'], status: 'approved', menu: [], menu_photos: [], tiktok: null,
       home_based: false, today_lat: null, today_lng: null, today_spot: null, today_until: null, open_override: null, open_override_until: null, special: null, special_until: null };
     const D = { hours: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((d, i) => ({ restaurant_id: R.id, day_of_week: d, open_time: '17:00', close_time: '22:00', is_closed: i === 0 })), photos: [] };
     // A truck typed in on /admin/demo replaces the sample truck; changes are kept so the map and truck page match
