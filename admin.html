@@ -1357,15 +1357,22 @@
       list.innerHTML = '<div class="note-empty">No notes yet — add one below</div>';
       return;
     }
-    list.innerHTML = [...currentNotes].reverse().map((n, i) => {
+    list.innerHTML = [...currentNotes].reverse().map((raw, i) => {
       const realIdx = currentNotes.length - 1 - i;
+      // Notes come in two shapes: from this panel {initials,text,timestamp} and from other tools {by,note,at}
+      const who = raw.name || raw.by || '';
+      const n = Object.assign({}, raw, {
+        text: raw.text != null ? raw.text : (raw.note || ''),
+        timestamp: raw.timestamp || raw.at,
+        initials: raw.initials || (/^claude$/i.test(who) ? 'AI' : who ? who.replace(/[^A-Za-z]/g, '').slice(0, 2) : ''),
+      });
       const color = n.color || avatarColor(n.initials || '?');
       const date = new Date(n.timestamp).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
       const time = new Date(n.timestamp).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
       return `<div class="note-item" style="border-left-color:${color}">
         <div class="note-header">
           <div class="note-avatar" style="background:${color}">${(n.initials||'?').toUpperCase()}</div>
-          <span class="note-meta">${n.initials ? n.initials.toUpperCase() : 'Unknown'} · ${date} at ${time}</span>
+          <span class="note-meta">${esc(who || (n.initials ? n.initials.toUpperCase() : 'Unknown'))}${n.timestamp ? ` · ${date} at ${time}` : ''}</span>
           <button class="note-delete" onclick="deleteNote(${realIdx})" title="Delete note">✕</button>
         </div>
         <div class="note-text">${esc(n.text).replace(/\n/g,'<br>')}</div>
