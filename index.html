@@ -70,6 +70,7 @@
     .avatar .live-dot { position: absolute; top: -3px; right: -3px; width: 14px; height: 14px; border-radius: 50%; background: var(--live); border: 2px solid #fff; }
     .card-body { flex: 1; min-width: 0; }
     .card-name { font-weight: 700; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-hit { font-size: .76rem; color: var(--orange-dark); margin-top: 2px; } .card-hit b { font-weight: 700; text-transform: capitalize; }
     .card-meta { font-size: .76rem; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-status { font-size: .76rem; font-weight: 600; margin-top: 3px; color: var(--gray); }
     .card-status.open { color: var(--green); }
@@ -355,6 +356,7 @@
 
     let trucks = [], hours = [], markers = {}, me = null, meMarker = null, selected = null;
     const filters = { chip: 'all', q: '' };
+    { const q0 = new URLSearchParams(location.search).get('q'); if (q0) { filters.q = q0.slice(0, 60); document.getElementById('q').value = filters.q; if (innerWidth <= 760) setTimeout(() => { if (!document.body.classList.contains('list-view')) document.getElementById('viewToggle').click(); }, 400); } }
 
     function enrich(r) {
       r._status = Truck.status(r, hours);
@@ -375,9 +377,9 @@
 
     function buildChips() {
       const cuisines = {};
-      trucks.forEach((t) => { const c = (t.cuisine_type || '').trim(); if (c && c !== 'Other') cuisines[c] = (cuisines[c] || 0) + 1; });
+      trucks.forEach((t) => { const c = catOf(t); if (c) cuisines[c] = (cuisines[c] || 0) + 1; });
       const base = [['all', 'All'], ['open', 'Open now', 'green', '<i class="dot"></i>'], ['late', 'Open late', '', IC.moon], ['live', 'Here today', '', IC.pin], ...(trucks.some((t) => t._order && t._order.delivers) ? [['deliv', 'Delivers', '', IC.bike]] : []), ...(trucks.some((t) => t._order && t._order.orderAhead) ? [['order', 'Order online', '', IC.phone]] : []), ['fav', 'Saved', '', IC.heart]];
-      const cz = Object.entries(cuisines).sort((a, b) => b[1] - a[1]).map(([c]) => ['c:' + c, c]);
+      const cz = CATS.filter(([k]) => cuisines[k]).map(([k, l]) => ['c:' + k, l]);
       document.getElementById('chips').innerHTML = [...base, ...cz].map(([k, l, cls, ic]) =>
         `<button class="chip ${cls || ''} ${filters.chip === k ? 'on' : ''}" data-k="${esc(k)}">${ic || ''}<span>${esc(l)}</span></button>`).join('');
     }
@@ -397,10 +399,26 @@
       if (o == null || c == null) return false;
       return c >= 22 * 60 || c < o;
     }
+    const CATS = [['mexican', 'Mexican'], ['coffee', 'Coffee & drinks'], ['sweets', 'Sweets'], ['burgers', 'Burgers & comfort'], ['snacks', 'Snacks & elotes'], ['world', 'World food']];
+    const CAT_LABEL = Object.fromEntries(CATS);
+    const SYN = { hotdog: ['hot dog', 'dogo'], hotdogs: ['hot dog', 'dogo'], dogos: ['hot dog'], 'hot dog': ['dogo'], shrimp: ['camaron', 'mariscos'], seafood: ['mariscos', 'camaron', 'ceviche'], mariscos: ['ceviche', 'camaron'], dessert: ['churro', 'crepe', 'donut', 'dona', 'cinnamon'], desserts: ['churro', 'crepe', 'donut'], donut: ['dona'], donuts: ['dona'], coffee: ['latte', 'cafe', 'espresso'], cafe: ['coffee', 'latte'], chicken: ['pollo'], pollo: ['chicken'], pork: ['carnitas', 'puerco'], corn: ['elote', 'esquite'], elote: ['esquite', 'corn'], breakfast: ['burrito', 'chilaquiles'], pizza: ['pizza'], soup: ['menudo', 'caldo', 'pozole'], noodles: ['chow mein', 'ramen'] };
+    function catOf(t) {
+      if (t.category) return t.category;
+      const c = Truck.plain(t.cuisine_type + ' ' + t.name);
+      return /mex|taco|birria|burrito|torta|tamal/.test(c) ? 'mexican' : '';
+    }
     function visible() {
       const q = Truck.plain(filters.q), favs = Truck.favs();
       let list = trucks.filter((t) => {
-        if (q && ![t.name, t.cuisine_type, t.neighborhood, t.address, t.today_spot, t.special].some((v) => Truck.plain(v).includes(q))) return false;
+        t._hit = null;
+        if (q) {
+          const qs = [q, q.replace(/\s+/g, ''), q.replace(/s$/, ''), ...(SYN[q] || [])];
+          const has = (v) => { const p = Truck.plain(v); return qs.some((x) => x && (p.includes(x) || p.replace(/\s+/g, '').includes(x))); };
+          if (![t.name, t.cuisine_type, t.neighborhood, t.address, t.today_spot, t.special].some(has)) {
+            const f = (t.foods || []).find(has);
+            if (f) t._hit = f; else if (!has(t.description) && !has(CAT_LABEL[catOf(t)])) return false;
+          }
+        }
         const c = filters.chip;
         if (c === 'open') return t._status.state === 'open';
         if (c === 'late') return isLate(t);
@@ -408,7 +426,7 @@
         if (c === 'fav') return favs.has(t.id);
         if (c === 'deliv') return !!(t._order && t._order.delivers);
         if (c === 'order') return !!(t._order && t._order.orderAhead);
-        if (c.startsWith('c:')) return (t.cuisine_type || '') === c.slice(2);
+        if (c.startsWith('c:')) return catOf(t) === c.slice(2);
         return true;
       });
       const rank = (t) => (t._live ? 0 : t._status.state === 'open' ? 1 : t._status.state === 'unknown' ? 2 : 3);
@@ -523,6 +541,7 @@
           <div class="card-body">
             <div class="card-name">${esc(t.name)}${t._tier ? `<span class="feat-tag t${t._tier}">★ ${Truck.TIERS[t._tier]}</span>` : ''}${t._order && t._order.delivers ? ` <span title="Delivers" style="color:#a2958f">${IC.bike}</span>` : ''}</div>
             <div class="card-meta">${esc([t.cuisine_type, t._live ? t._live.note : t.neighborhood].filter(Boolean).join(' · '))}${t._dist != null ? ' · ' + t._dist.toFixed(1) + ' mi' : ''}</div>
+            ${t._hit ? `<div class="card-hit"><span>Has</span> <b>${esc(t._hit)}</b></div>` : ''}
             <div class="card-status ${t._status.state === 'open' ? 'open' : ''}">${esc(t._status.label)}</div>
             ${t.special && Truck.future(t.special_until) ? `<div class="card-special">${IC.star}${esc(t.special)}</div>` : ''}
           </div>
@@ -675,7 +694,7 @@
 
     async function init() {
       try {
-        const cols = 'id,name,cuisine_type,neighborhood,address,latitude,longitude,phone,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,is_featured,sponsored_until,sponsor_tier,vendor_type,home_based,order_links,delivery_area';
+        const cols = 'id,name,category,foods,description,cuisine_type,neighborhood,address,latitude,longitude,phone,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,is_featured,sponsored_until,sponsor_tier,vendor_type,home_based,order_links,delivery_area';
         const [r1, r2, r3] = await Promise.all([
           fetch(`${SUPA}/rest/v1/restaurants?select=${cols}&is_active=eq.true&order=name.asc&limit=1000`, { headers: H }),
           fetch(`${SUPA}/rest/v1/hours?select=restaurant_id,day_of_week,open_time,close_time,is_closed&limit=10000`, { headers: H }),

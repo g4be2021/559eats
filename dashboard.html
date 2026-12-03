@@ -287,6 +287,7 @@
           <div id="ol-list"></div>
           <div style="display:flex;gap:8px;margin-top:8px"><input type="url" id="ol-url" placeholder="https://www.doordash.com/store/..." style="flex:1" onkeydown="if(event.key==='Enter'){event.preventDefault();addOrderLink()}"><button type="button" class="btn" id="ol-add" onclick="addOrderLink()" style="white-space:nowrap">Add link</button></div>
         </div>
+        <div class="form-group full"><label>What you sell</label><div style="font-size:13px;color:var(--ink-muted);margin:2px 0 8px">List your food and drinks, with commas between them. People who search the map for one of these will find you.</div><input type="text" id="f-foods" maxlength="600" placeholder="Birria tacos, quesabirria, al pastor, horchata, churros" /></div>
         <div class="form-group full"><label>Description</label><textarea id="f-description" placeholder="What do you serve? What are you known for?"></textarea></div>
       </div>
       <button class="save-btn" onclick="saveBasicInfo()">Save changes</button>
@@ -583,6 +584,7 @@
     document.getElementById('f-instagram').value = restaurant.instagram || '';
     document.getElementById('f-facebook').value = restaurant.facebook || '';
     document.getElementById('f-tiktok').value = restaurant.tiktok || '';
+    document.getElementById('f-foods').value = (restaurant.foods || []).join(', ');
     renderOrderLinks();
     document.getElementById('f-accepts').innerHTML = PAY_TYPES.map(t => `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="${t}" ${(restaurant.accepts||[]).includes(t)?'checked':''}> ${t}</label>`).join('');
     document.getElementById('view-page-link').href = DEMO ? '/restaurant?id=' + restaurant.id + '&demo=1' : '/truck/' + restaurant.id;
@@ -718,6 +720,7 @@
       description: document.getElementById('f-description').value,
       instagram: document.getElementById('f-instagram').value.trim() || null,
       facebook: document.getElementById('f-facebook').value.trim() || null,
+      foods: [...new Set(document.getElementById('f-foods').value.split(/[,\n]/).map((x) => x.trim().toLowerCase()).filter(Boolean))].slice(0, 40),
       tiktok: document.getElementById('f-tiktok').value.trim().replace(/^https?:\/\/(www\.)?tiktok\.com\//i, '').replace(/^@?/, '@').replace(/^@$/, '') || null,
       accepts: [...document.querySelectorAll('#f-accepts input:checked')].map(i => i.value),
       updated_at: new Date().toISOString()
@@ -1383,7 +1386,7 @@
   if (DEMO) {
     const R = { id: '00000000-0000-0000-0000-000000000000', name: 'Demo Tacos El Ejemplo', cuisine_type: 'Tacos', vendor_type: 'truck', neighborhood: '', phone: '(559) 555-0100',
       address: 'Blackstone Ave & Shields Ave, Fresno, CA', latitude: 36.7806, longitude: -119.7903, website: '', description: 'Asada, pastor and birria tacos. This is a demo listing.',
-      instagram: 'demo_tacos', facebook: null, accepts: ['Cash', 'Card'], status: 'approved', menu: [], menu_photos: [], tiktok: null,
+      instagram: 'demo_tacos', facebook: null, accepts: ['Cash', 'Card'], status: 'approved', menu: [], menu_photos: [], tiktok: null, foods: ['birria tacos', 'quesabirria', 'al pastor', 'horchata'],
       home_based: false, today_lat: null, today_lng: null, today_spot: null, today_until: null, open_override: null, open_override_until: null, special: null, special_until: null };
     const D = { hours: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((d, i) => ({ restaurant_id: R.id, day_of_week: d, open_time: '17:00', close_time: '22:00', is_closed: i === 0 })), photos: [] };
     // A truck typed in on /admin/demo replaces the sample truck; changes are kept so the map and truck page match
