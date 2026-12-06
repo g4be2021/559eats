@@ -884,6 +884,7 @@
   var PATTERNS = [
     [/^ · (.+) area\. Order ahead(, they deliver)?\. The pickup spot is shared when you order\.$/, function (m, a, dl) { return ' · zona de ' + a + '. Pida con anticipación' + (dl ? ', entregan a domicilio' : '') + '. Le dan el lugar para recoger cuando haga su pedido.'; }],
     [/^They cook from home( in the (.+) area)?\. Order ahead( or ask about delivery)?, and they share the pickup spot when you order\. We never show a home address\.$/, function (m, x, a, dl) { return 'Cocinan desde casa' + (a ? ' en la zona de ' + a : '') + '. Pida con anticipación' + (dl ? ' o pregunte por entrega a domicilio' : '') + ' y le dan el lugar para recoger cuando haga su pedido. Nunca mostramos la dirección de una casa.'; }],
+    [/^(.+) area · order ahead, pickup spot shared when you order$/, 'Zona de $1 · pida con anticipación, le dan el lugar para recoger'],
     [/^(\d+) home kitchens?$/, function (m, n) { return n + (n === '1' ? ' cocina casera' : ' cocinas caseras'); }],
     [/^Home kitchens · (.+) area$/, 'Cocinas caseras · zona de $1'],
     [/^(\d+) ratings?$/, function (m, n) { return n + (n === '1' ? ' calificación' : ' calificaciones'); }],
