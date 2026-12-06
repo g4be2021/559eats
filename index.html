@@ -57,17 +57,24 @@
     .chip.hk .ic { color: #E8512A; }
     .chip.hk.on { background: #E8512A; border-color: #E8512A; color: #fff; }
     .chip.hk.on .ic { color: #fff; }
-    .hk-pill { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; background: #fff; border: 2px solid #E8512A; border-radius: 999px; box-shadow: 0 3px 12px rgba(0,0,0,.18); white-space: nowrap; cursor: pointer; font-family: inherit; }
-    .hk-pill .hk-ic { width: 30px; height: 30px; border-radius: 50%; background: #E8512A; display: flex; align-items: center; justify-content: center; }
-    .hk-pill .hk-ic svg { width: 17px; height: 17px; color: #fff; stroke: #fff; }
-    .hk-pill b { display: block; font-size: .82rem; color: #2d1a14; line-height: 1.1; }
-    .hk-pill small { display: block; font-size: .7rem; color: #8a7a72; line-height: 1.1; }
-    .hk-pop h3 { margin: 0 0 4px; font-size: 1rem; }
-    .hk-pop .hk-note { font-size: .78rem; color: #6b5d56; margin-bottom: 8px; }
-    .hk-row { padding: 8px 0; border-top: 1px solid #f0e8e3; }
-    .hk-row a.hk-name { font-weight: 700; color: #2d1a14; text-decoration: none; }
-    .hk-row .hk-sub { font-size: .76rem; color: #8a7a72; }
-    .hk-row .hk-ways a { font-size: .78rem; font-weight: 700; margin-right: 12px; }
+    .hk-pin { position: relative; width: 40px; height: 40px; border-radius: 50%; background: var(--orange); border: 3px solid #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,.28); transition: transform .15s; }
+    .hk-pin svg { width: 19px; height: 19px; stroke: #fff; color: #fff; }
+    .hk-pin .hk-n { position: absolute; top: -6px; right: -7px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--dark); color: #fff; font-size: 11px; font-weight: 800; line-height: 19px; text-align: center; border: 2px solid #fff; }
+    .hk-wrap:hover .hk-pin { transform: scale(1.12); }
+    .hk-wrap .pin-label { top: 46px; }
+    .hk-pop .pop-body { padding: 14px 14px 6px; }
+    .hk-pop .pop-meta { margin-top: 2px; }
+    .hk-list { max-height: 300px; overflow-y: auto; margin: 10px -14px 0; padding: 0 14px 8px; }
+    .hk-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--border); }
+    .hk-row:first-child { border-top: 0; }
+    .hk-row .hk-badge { flex-shrink: 0; width: 38px; height: 38px; }
+    .hk-row .hk-badge svg { width: 38px; height: 38px; }
+    .hk-row .hk-info { min-width: 0; flex: 1; }
+    .hk-row a.hk-name { display: block; font-weight: 700; font-size: .9rem; color: var(--text); text-decoration: none; }
+    .hk-row .hk-sub { font-size: .75rem; color: #8a7a72; margin-top: 1px; }
+    .hk-ways { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .hk-ways a { text-decoration: none; font-size: .74rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; color: var(--text); }
+    .hk-ways a.primary { background: var(--orange); border-color: var(--orange); color: #fff; }
     .chip .dot, .now-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); flex-shrink: 0; position: relative; display: inline-block; }
     .chip .dot::after, .now-chip .dot::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--live); opacity: .5; animation: dotPulse 1.8s ease-out infinite; }
     .chip.on .dot { background: #7fb0ff; } .chip.on .dot::after { border-color: #7fb0ff; }
@@ -558,9 +565,9 @@
       list.filter((t) => t._home).forEach((t) => { (groups[t._home.label] = groups[t._home.label] || { area: t._home, items: [] }).items.push(t); });
       Object.values(groups).forEach(({ area, items }) => {
         const n = items.length;
-        const icon = L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="hk-pill"><span class="hk-ic">${IC.home}</span><span><b>${n} home ${n === 1 ? 'kitchen' : 'kitchens'}</b><small>${esc(area.label)}</small></span></div>` });
-        const m = L.marker([area.lat, area.lng], { icon, zIndexOffset: 500, title: `${n} home kitchens · ${area.label}` });
-        m.bindPopup(() => `<div class="hk-pop"><h3>Home kitchens · ${esc(area.label)} area</h3><div class="hk-note">They cook from home, so the map only shows the area. Order ahead and they share the pickup spot.</div>${items.map((t) => { const ways = Truck.contactLinks(t); return `<div class="hk-row"><a class="hk-name" href="/truck/${t.id}">${esc(t.name)}</a><div class="hk-sub">${esc([t.cuisine_type, t._status.label].filter(Boolean).join(' · '))}</div>${ways.length ? `<div class="hk-ways">${ways.map((w) => `<a href="${esc(w.url)}" ${w.url.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${esc(w.label)}</a>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`, { maxWidth: 300, maxHeight: 360, autoPanPaddingTopLeft: [20, 80] });
+        const icon = L.divIcon({ className: '', iconSize: [40, 40], iconAnchor: [20, 20], popupAnchor: [0, -18], html: `<div class="hk-wrap pin-wrap"><div class="hk-pin">${IC.home}${n > 1 ? `<span class="hk-n">${n}</span>` : ''}</div><div class="pin-label">${n === 1 ? esc(items[0].name) : `${n} home kitchens`}</div></div>` });
+        const m = L.marker([area.lat, area.lng], { icon, zIndexOffset: 250, riseOnHover: true, title: `${n} home kitchens · ${area.label}` });
+        m.bindPopup(() => `<div class="hk-pop"><div class="pop-body"><div class="pop-name">Home kitchens</div><div class="pop-meta">${esc(area.label)} area · order ahead, pickup spot shared when you order</div><div class="hk-list">${items.map((t) => { const ways = Truck.contactLinks(t); return `<div class="hk-row"><div class="hk-badge">${Truck.badge(t, 38)}</div><div class="hk-info"><a class="hk-name" href="/truck/${t.id}">${esc(t.name)}</a><div class="hk-sub">${esc([t.cuisine_type, t.delivers || t.vendor_type === 'delivery' ? 'Delivers' : ''].filter(Boolean).join(' · '))}</div><div class="hk-ways">${ways.map((w, i) => `<a class="${i === 0 ? 'primary' : ''}" href="${esc(w.url)}" ${w.url.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${esc(w.label)}</a>`).join('')}<a href="/truck/${t.id}">Info</a></div></div></div>`; }).join('')}</div></div></div>`, { maxWidth: 300, minWidth: 260, autoPanPaddingTopLeft: [20, 80] });
         let hc = null;
         m.on('popupopen', () => { hc = L.circle([area.lat, area.lng], { radius: 3200, color: '#E8512A', weight: 2, dashArray: '6 6', fillOpacity: 0.06, interactive: false }).addTo(map); });
         m.on('popupclose', () => { if (hc) map.removeLayer(hc); });
