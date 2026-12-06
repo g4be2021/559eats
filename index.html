@@ -53,6 +53,21 @@
     .chip:hover { border-color: #cdbfb6; color: var(--text); }
     .chip.on { background: var(--dark); border-color: var(--dark); color: #fff; }
     .chip.on .ic { color: #fff; }
+    .chip.hk { border-color: #E8512A; color: #c2410c; background: #fff4ee; font-weight: 700; }
+    .chip.hk .ic { color: #E8512A; }
+    .chip.hk.on { background: #E8512A; border-color: #E8512A; color: #fff; }
+    .chip.hk.on .ic { color: #fff; }
+    .hk-pill { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; background: #fff; border: 2px solid #E8512A; border-radius: 999px; box-shadow: 0 3px 12px rgba(0,0,0,.18); white-space: nowrap; cursor: pointer; font-family: inherit; }
+    .hk-pill .hk-ic { width: 30px; height: 30px; border-radius: 50%; background: #E8512A; display: flex; align-items: center; justify-content: center; }
+    .hk-pill .hk-ic svg { width: 17px; height: 17px; color: #fff; stroke: #fff; }
+    .hk-pill b { display: block; font-size: .82rem; color: #2d1a14; line-height: 1.1; }
+    .hk-pill small { display: block; font-size: .7rem; color: #8a7a72; line-height: 1.1; }
+    .hk-pop h3 { margin: 0 0 4px; font-size: 1rem; }
+    .hk-pop .hk-note { font-size: .78rem; color: #6b5d56; margin-bottom: 8px; }
+    .hk-row { padding: 8px 0; border-top: 1px solid #f0e8e3; }
+    .hk-row a.hk-name { font-weight: 700; color: #2d1a14; text-decoration: none; }
+    .hk-row .hk-sub { font-size: .76rem; color: #8a7a72; }
+    .hk-row .hk-ways a { font-size: .78rem; font-weight: 700; margin-right: 12px; }
     .chip .dot, .now-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); flex-shrink: 0; position: relative; display: inline-block; }
     .chip .dot::after, .now-chip .dot::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--live); opacity: .5; animation: dotPulse 1.8s ease-out infinite; }
     .chip.on .dot { background: #7fb0ff; } .chip.on .dot::after { border-color: #7fb0ff; }
@@ -300,6 +315,7 @@
     map.addLayer(cluster);
     // Premium sponsors never hide inside a cluster bubble
     const premiumLayer = L.layerGroup().addTo(map);
+    const homeLayer = L.layerGroup().addTo(map);
     // Neighborhood names so the map feels like home
     map.createPane('hoods'); map.getPane('hoods').style.zIndex = 450; map.getPane('hoods').style.pointerEvents = 'none';
     const HOODS = [
@@ -379,10 +395,11 @@
       return r;
     }
 
+    const isHomeDel = (t) => !!(t.home_based || t.vendor_type === 'delivery' || (t._order && t._order.delivers));
     function buildChips() {
       const cuisines = {};
       trucks.forEach((t) => { const c = catOf(t); if (c) cuisines[c] = (cuisines[c] || 0) + 1; });
-      const base = [['all', 'All'], ['open', 'Open now', 'green', '<i class="dot"></i>'], ['late', 'Open late', '', IC.moon], ['live', 'Here today', '', IC.pin], ...(trucks.some((t) => t._order && t._order.delivers) ? [['deliv', 'Delivers', '', IC.bike]] : []), ...(trucks.some((t) => t._order && t._order.orderAhead) ? [['order', 'Order online', '', IC.phone]] : []), ...(trucks.some((t) => t.home_based) ? [['home', 'Home kitchens', '', IC.home]] : []), ['fav', 'Saved', '', IC.heart]];
+      const base = [['all', 'All'], ...(trucks.some(isHomeDel) ? [['homedel', 'Home & delivery', 'hk', IC.home]] : []), ['open', 'Open now', 'green', '<i class="dot"></i>'], ['late', 'Open late', '', IC.moon], ['live', 'Here today', '', IC.pin], ...(trucks.some((t) => t._order && t._order.orderAhead) ? [['order', 'Order online', '', IC.phone]] : []), ['fav', 'Saved', '', IC.heart]];
       const cz = CATS.filter(([k]) => cuisines[k]).map(([k, l]) => ['c:' + k, l]);
       document.getElementById('chips').innerHTML = [...base, ...cz].map(([k, l, cls, ic]) =>
         `<button class="chip ${cls || ''} ${filters.chip === k ? 'on' : ''}" data-k="${esc(k)}">${ic || ''}<span>${esc(l)}</span></button>`).join('');
@@ -391,6 +408,7 @@
       const b = e.target.closest('.chip'); if (!b) return;
       filters.chip = filters.chip === b.dataset.k && b.dataset.k !== 'all' ? 'all' : b.dataset.k;
       buildChips(); render();
+      if (filters.chip === 'homedel') { const pts = visible().map((t) => t._pos).filter(Boolean); if (pts.length) map.fitBounds(pts, { padding: [60, 60], maxZoom: 11 }); }
     });
 
     // Open late: today's hours run to 10 PM or later (or past midnight)
@@ -430,7 +448,7 @@
         if (c === 'fav') return favs.has(t.id);
         if (c === 'deliv') return !!(t._order && t._order.delivers);
         if (c === 'order') return !!(t._order && t._order.orderAhead);
-        if (c === 'home') return !!t.home_based;
+        if (c === 'homedel') return isHomeDel(t);
         if (c.startsWith('c:')) return catOf(t) === c.slice(2);
         return true;
       });
@@ -488,7 +506,7 @@
     let pinIdx = 0;
     function renderMarkers(list) {
       pinIdx = 0;
-      cluster.clearLayers(); premiumLayer.clearLayers(); markers = {};
+      cluster.clearLayers(); premiumLayer.clearLayers(); homeLayer.clearLayers(); markers = {};
       // Trucks parked at the same spot get spread in a small ring so their pins don't sit on top of each other
       const key = (p) => (Math.round(p[0] / 0.00025) + ':' + Math.round(p[1] / 0.0003));
       const total = {}, seen = {};
@@ -499,7 +517,7 @@
         return [p[0] + r * Math.sin(a), p[1] + (r * Math.cos(a)) / Math.cos((p[0] * Math.PI) / 180)];
       };
       list.forEach((t) => {
-        if (!t._pos) return;
+        if (!t._pos || t._home) return;
         const m = L.marker(spread(t._pos), { zIndexOffset: t._tier * 300 + (t._live ? 200 : t._status.state === 'open' ? 100 : 0), icon: L.divIcon({ className: '', html: pinHtml(t), iconSize: t._tier === 3 ? [52, 52] : t._tier === 2 ? [44, 44] : [40, 40], iconAnchor: t._tier === 3 ? [26, 26] : t._tier === 2 ? [22, 22] : [20, 20], popupAnchor: [0, -18] }), riseOnHover: true, title: t.name });
         m._open = t._status.state === 'open';
         m._soonOpen = !!(t._soon && t._soon.kind === 'opening');
@@ -531,6 +549,23 @@
           e.on('popupopen', () => { select(t.id, false); loadPhoto(t); Truck.trackView(t.id, 'map'); });
           (t._tier === 3 ? premiumLayer : cluster).addLayer(e);
         });
+      });
+    }
+
+    // Home kitchens: one pill per town or neighborhood, never a pin on a house
+    function renderHomePills(list) {
+      const groups = {};
+      list.filter((t) => t._home).forEach((t) => { (groups[t._home.label] = groups[t._home.label] || { area: t._home, items: [] }).items.push(t); });
+      Object.values(groups).forEach(({ area, items }) => {
+        const n = items.length;
+        const icon = L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="hk-pill"><span class="hk-ic">${IC.home}</span><span><b>${n} home ${n === 1 ? 'kitchen' : 'kitchens'}</b><small>${esc(area.label)}</small></span></div>` });
+        const m = L.marker([area.lat, area.lng], { icon, zIndexOffset: 500, title: `${n} home kitchens · ${area.label}` });
+        m.bindPopup(() => `<div class="hk-pop"><h3>Home kitchens · ${esc(area.label)} area</h3><div class="hk-note">They cook from home, so the map only shows the area. Order ahead and they share the pickup spot.</div>${items.map((t) => { const ways = Truck.contactLinks(t); return `<div class="hk-row"><a class="hk-name" href="/truck/${t.id}">${esc(t.name)}</a><div class="hk-sub">${esc([t.cuisine_type, t._status.label].filter(Boolean).join(' · '))}</div>${ways.length ? `<div class="hk-ways">${ways.map((w) => `<a href="${esc(w.url)}" ${w.url.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${esc(w.label)}</a>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`, { maxWidth: 300, maxHeight: 360, autoPanPaddingTopLeft: [20, 80] });
+        let hc = null;
+        m.on('popupopen', () => { hc = L.circle([area.lat, area.lng], { radius: 3200, color: '#E8512A', weight: 2, dashArray: '6 6', fillOpacity: 0.06, interactive: false }).addTo(map); });
+        m.on('popupclose', () => { if (hc) map.removeLayer(hc); });
+        homeLayer.addLayer(m);
+        items.forEach((t) => { markers[t.id] = m; });
       });
     }
 
@@ -598,7 +633,8 @@
       if (!t) return;
       document.body.classList.remove('list-view'); document.getElementById('viewToggle').innerHTML = lbl(IC.list, 'List');
       if (!m) { location.href = '/truck/' + id; return; }
-      if (premiumLayer.hasLayer(m)) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 14)); m.openPopup(); }
+      if (homeLayer.hasLayer(m)) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 12)); m.openPopup(); }
+      else if (premiumLayer.hasLayer(m)) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 14)); m.openPopup(); }
       else cluster.zoomToShowLayer(m, () => { map.panTo(m.getLatLng()); m.openPopup(); });
       select(id, true);
     }
@@ -625,7 +661,7 @@
     function render() {
       trucks.forEach(enrich);
       const list = visible();
-      renderMarkers(list); renderList(list); nowChip();
+      renderMarkers(list); renderHomePills(list); renderList(list); nowChip();
     }
     function nowChip() {
       let el = document.getElementById('nowChip');
