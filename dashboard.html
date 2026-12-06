@@ -431,12 +431,12 @@
   <div class="tab-panel" id="tab-billing">
     <div class="card" id="featured-card">
       <div class="card-title">Stand out on the map</div>
-      <p style="font-size:13px;color:var(--ink-muted);margin-bottom:12px">Sponsored trucks glow on the map and show up first in the list and search. The higher the plan, the bigger the glow. Cancel anytime; you keep it until the end of the month you paid for. Switching plans is prorated.</p>
+      <p style="font-size:13px;color:var(--ink-muted);margin-bottom:12px">Sponsored trucks glow on the map and show up first in the list and search. Tap a plan to pay securely with Stripe. The higher the plan, the bigger the glow. Cancel anytime; you keep it until the end of the month you paid for. Switching plans is prorated.</p>
       <div id="featured-status" style="font-size:13px;margin-bottom:12px">Checking your plan...</div>
       <div id="tier-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px"></div>
       <button class="save-btn" id="featured-cancel" onclick="cancelFeatured()" style="display:none;background:#fff;color:var(--ink);border:1.5px solid var(--border, #ddd)">Cancel at end of month</button>
     </div>
-    <div class="card">
+    <div class="card" id="card-pm" style="display:none">
       <div class="card-title">Payment method</div>
 
       <div id="billing-has-card" class="billing-status has-card" style="display:none">
@@ -459,7 +459,7 @@
       <p style="font-size:11px;color:var(--ink-faint);margin-top:10px;">Secured by Stripe · We never store your card number</p>
     </div>
 
-    <div class="card">
+    <div class="card" id="card-comm" style="display:none">
       <div class="card-title">Commission history</div>
       <div class="table-wrap" style="margin-bottom:0;">
         <table>
