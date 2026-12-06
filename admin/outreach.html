@@ -9,17 +9,17 @@
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; color: #222; }
   #login { display: flex; align-items: center; justify-content: center; height: 100vh; }
   #login-box { background: #fff; padding: 40px; border-radius: 12px; box-shadow: 0 2px 20px rgba(0,0,0,.1); width: 340px; }
-  #login-box h1 { font-size: 22px; margin-bottom: 6px; color: #c0392b; }
+  #login-box h1 { font-size: 22px; margin-bottom: 6px; color: #2d1a14; }
   #login-box p { color: #666; font-size: 14px; margin-bottom: 20px; }
   input[type=password] { width: 100%; padding: 10px 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; margin-bottom: 12px; }
-  button { width: 100%; padding: 11px; background: #c0392b; color: #fff; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; font-weight: 600; }
+  button { width: 100%; padding: 11px; background: #2d1a14; color: #fff; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; font-weight: 600; }
   button:hover { background: #a93226; }
   #app { display: none; height: 100vh; flex-direction: column; }
   .topbar { background: #fff; padding: 14px 24px; border-bottom: 1px solid #e5e5e5; display: flex; align-items: center; gap: 20px; }
-  .topbar h1 { font-size: 18px; color: #c0392b; flex: 1; }
+  .topbar h1 { font-size: 18px; color: #2d1a14; flex: 1; }
   .stat { font-size: 13px; color: #666; }
   .stat strong { color: #222; }
-  .send-btn { padding: 9px 20px; background: #c0392b; color: #fff; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: 600; white-space: nowrap; }
+  .send-btn { padding: 9px 20px; background: #2d1a14; color: #fff; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: 600; white-space: nowrap; }
   .send-btn:hover { background: #a93226; }
   .send-btn:disabled { background: #ccc; cursor: default; }
   .main { display: flex; flex: 1; overflow: hidden; }
@@ -27,7 +27,7 @@
   .sidebar-header { padding: 14px 16px; border-bottom: 1px solid #f0f0f0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #999; }
   .prospect { padding: 14px 16px; border-bottom: 1px solid #f5f5f5; cursor: pointer; transition: background .15s; }
   .prospect:hover { background: #fafafa; }
-  .prospect.active { background: #fff5f5; border-left: 3px solid #c0392b; }
+  .prospect.active { background: #fff5f5; border-left: 3px solid #2d1a14; }
   .prospect-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
   .prospect-phone { font-size: 12px; color: #888; }
   .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; margin-left: 6px; }
@@ -40,7 +40,7 @@
   .badge-needs_human { background: #ede9fe; color: #5b21b6; }
   .filters { display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid #f0f0f0; flex-wrap: wrap; }
   .filters button { width: auto; padding: 4px 10px; font-size: 12px; background: #f0f0f0; color: #444; font-weight: 500; }
-  .filters button.on { background: #c0392b; color: #fff; }
+  .filters button.on { background: #2d1a14; color: #fff; }
   .box { background: #fff; border: 1px solid #eee; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; font-size: 14px; }
   .box h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #999; margin-bottom: 8px; }
   .box dl { display: grid; grid-template-columns: 140px 1fr; gap: 4px 12px; }
@@ -56,7 +56,7 @@
   .detail-header p { color: #666; font-size: 14px; margin-top: 4px; }
   .thread { display: flex; flex-direction: column; gap: 10px; }
   .msg { max-width: 72%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5; }
-  .msg-out { background: #c0392b; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg-out { background: #2d1a14; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
   .msg-in { background: #f0f0f0; color: #222; align-self: flex-start; border-bottom-left-radius: 4px; }
   .msg-time { font-size: 11px; opacity: .65; margin-top: 4px; }
   .approve-btn { margin-top: 20px; padding: 10px 24px; background: #065f46; color: #fff; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: 600; }
@@ -73,7 +73,7 @@
   .tl { list-style: none; border-left: 2px solid #eee; margin-left: 6px; }
   .tl li { position: relative; padding: 0 0 12px 16px; font-size: 13px; }
   .tl li::before { content: ''; position: absolute; left: -6px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #ccc; }
-  .tl li.k-in::before { background: #6b7280; } .tl li.k-out::before { background: #c0392b; }
+  .tl li.k-in::before { background: #6b7280; } .tl li.k-out::before { background: #2d1a14; }
   .tl li.k-you::before { background: #065f46; } .tl li.k-sys::before { background: #0369a1; }
   .tl .when { color: #999; font-size: 12px; } .tl .what { color: #222; } .tl .msgtxt { color: #555; margin-top: 2px; white-space: pre-wrap; }
   .tabs2 { display: flex; gap: 6px; margin-bottom: 14px; } .tabs2 button { width: auto; padding: 6px 14px; font-size: 13px; background: #f0f0f0; color: #444; font-weight: 500; } .tabs2 button.on { background: #222; color: #fff; }
@@ -88,7 +88,7 @@
     <p>Vendor SMS outreach</p>
     <input type="password" id="pwd" placeholder="Your admin password" />
     <button onclick="doLogin()">Sign In</button>
-    <p id="login-err" style="color:#c0392b;margin-top:10px;display:none"></p>
+    <p id="login-err" style="color:#2d1a14;margin-top:10px;display:none"></p>
   </div>
 </div>
 
@@ -99,10 +99,10 @@
     <span class="stat">In conversation: <strong id="st-talking">-</strong></span>
     <span class="stat">Approved: <strong id="st-approved">-</strong></span>
     <span class="stat">Needs you: <strong id="st-human">-</strong></span>
-    <span class="stat">🚩 AI flagged: <strong id="st-flagged">-</strong></span>
+    <span class="stat">AI flagged: <strong id="st-flagged">-</strong></span>
     <span class="stat">Met, not signed up: <strong id="st-met">-</strong></span>
     <a class="add-btn" href="/admin/met" style="text-decoration:none;color:#fff;border-radius:8px;display:inline-block">+ Truck I met</a>
-    <a href="/admin" style="font-size:13px;color:#c0392b">Back to admin</a>
+    <a href="/admin" style="font-size:13px;color:#2d1a14">Back to admin</a>
   </div>
   <div class="main">
     <div class="sidebar">
@@ -122,7 +122,7 @@
 let prospects = [];
 let selectedId = null;
 let filter = new URLSearchParams(location.search).get('f') || 'all';
-const FILTERS = { all: 'All', flagged: '🚩 AI flagged', met: 'Met in person', awaiting_owner: 'Waiting on you', needs_human: 'Needs you', review: 'In review', collecting: 'Talking', approved: 'Approved', denied: 'Denied', pending: 'Not texted', opted_out: 'Opted out' };
+const FILTERS = { all: 'All', flagged: 'AI flagged', met: 'Met in person', awaiting_owner: 'Waiting on you', needs_human: 'Needs you', review: 'In review', collecting: 'Talking', approved: 'Approved', denied: 'Denied', pending: 'Not texted', opted_out: 'Opted out' };
 
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -187,7 +187,7 @@ function metLine(p) {
   const m = p.collected_data?.met;
   if (!m) return '';
   const d = daysAgo(m.at);
-  const txt = (m.interest === 'hot' ? '🔥 ' : m.interest === 'cold' ? '🧊 ' : '') + (d === 0 ? 'met today' : `met ${d} day${d === 1 ? '' : 's'} ago`);
+  const txt = (m.interest === 'hot' ? '' : m.interest === 'cold' ? '' : '') + (d === 0 ? 'met today' : `met ${d} day${d === 1 ? '' : 's'} ago`);
   const due = m.follow_up ? new Date(m.follow_up) <= new Date() : d >= 3;
   return isMet(p) && due ? ` · <span class="stale">${txt}, follow up</span>` : ` · ${txt}`;
 }
@@ -272,7 +272,7 @@ function metBox(p) {
   return `<div class="box"><h3>Met in person</h3><dl>
       <dt>When</dt><dd>${esc(new Date(m.at).toLocaleString())}${m.by ? ' by ' + esc(m.by) : ''}</dd>
       ${p.collected_data?.contact_name ? `<dt>Talked to</dt><dd>${esc(p.collected_data.contact_name)}${p.collected_data.contact_role ? ' (' + esc(p.collected_data.contact_role) + ')' : ''}</dd>` : ''}
-      ${m.interest ? `<dt>Interest</dt><dd>${{ hot: '🔥 Very', warm: '🙂 Somewhat', cold: '🧊 Not really' }[m.interest] || esc(m.interest)}</dd>` : ''}
+      ${m.interest ? `<dt>Interest</dt><dd>${{ hot: 'Very', warm: 'Somewhat', cold: 'Not really' }[m.interest] || esc(m.interest)}</dd>` : ''}
       ${m.follow_up ? `<dt>Follow up</dt><dd>${esc(new Date(m.follow_up).toLocaleDateString())}</dd>` : ''}
       ${m.gave_card != null ? `<dt>Gave card</dt><dd>${m.gave_card ? 'Yes' : 'No'}</dd>` : ''}
       ${p.collected_data?.sms_consent?.given ? `<dt>Texting</dt><dd>OK to text (${esc(p.collected_data.sms_consent.how || 'consent recorded')})</dd>` : ''}
@@ -352,9 +352,9 @@ function renderDetail() {
       <p>${esc(showPhone(p.phone) || 'no number')} · Status: <span class="badge badge-${esc(p.status)}">${esc(p.status)}</span> · Source: ${esc(p.source || '')}</p></div>
     <div class="tabs2"><button class="${view === 'info' ? 'on' : ''}" onclick="view='info';renderDetail()">Details & texts</button><button class="${view === 'activity' ? 'on' : ''}" onclick="view='activity';renderDetail()">Activity</button></div>
     ${view === 'activity' ? '<div class="box"><h3>Activity (only admins see this)</h3><div id="activity"></div></div>' : `
-    ${isFlagged(p) ? `<div class="box" style="border:2px solid #b91c1c"><h3 style="color:#b91c1c">🚩 AI flagged this signup</h3><p style="margin-bottom:12px">${esc(p.ai_reason || '')}</p>
-      <button class="act" style="background:#065f46" onclick="overrideAI('${p.id}','force_approve')">✅ Approve anyway (goes live + texts them)</button>
-      <button class="act secondary" onclick="overrideAI('${p.id}','deny')">🚫 Deny (no text sent)</button></div>`
+    ${isFlagged(p) ? `<div class="box" style="border:2px solid #b91c1c"><h3 style="color:#b91c1c">AI flagged this signup</h3><p style="margin-bottom:12px">${esc(p.ai_reason || '')}</p>
+      <button class="act" style="background:#065f46" onclick="overrideAI('${p.id}','force_approve')">Approve anyway (goes live + texts them)</button>
+      <button class="act secondary" onclick="overrideAI('${p.id}','deny')">Deny (no text sent)</button></div>`
     : p.ai_decision ? `<div class="box"><h3>AI decision</h3><strong>${esc(p.ai_decision)}</strong>: ${esc(p.ai_reason || '')}</div>` : (p.ai_reason ? `<div class="box"><h3>Note</h3>${esc(p.ai_reason)}</div>` : '')}
     ${metBox(p)}
     ${rows.length ? `<div class="box"><h3>What we have</h3><dl>${rows.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></div>` : ''}
@@ -393,7 +393,7 @@ async function overrideAI(id, action) {
   try {
     const d = await bridge({ action, prospect_id: id });
     if (d.error) throw new Error(d.error);
-    showToast(action === 'force_approve' ? (d.texted ? '✅ Live on the map. They got the "you\'re live" text.' : '✅ Live on the map.') : 'Denied. No text sent.');
+    showToast(action === 'force_approve' ? (d.texted ? 'Live on the map. They got the "you\'re live" text.' : 'Live on the map.') : 'Denied. No text sent.');
   } catch (e) { showToast(e.message); }
   await loadProspects();
 }

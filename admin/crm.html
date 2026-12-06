@@ -7,7 +7,7 @@
 <title>559eats - Trucks</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root { --red: #c0392b; --green: #065f46; --ink: #222; --muted: #777; --line: #ece8e3; --bg: #f6f4f0; }
+  :root { --red: #2d1a14; --green: #065f46; --ink: #222; --muted: #777; --line: #ece8e3; --bg: #f6f4f0; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--ink); }
   button { font-family: inherit; cursor: pointer; }
   input, select, textarea { font: inherit; font-size: 16px; width: 100%; padding: 11px 12px; border: 1px solid #ddd; border-radius: 10px; background: #fff; }
@@ -83,13 +83,13 @@
     <p style="color:#666;font-size:14px;margin:6px 0 14px">Trucks</p>
     <input type="password" id="pwd" placeholder="Your admin password">
     <button class="big" onclick="doLogin()">Sign In</button>
-    <p id="login-err" style="color:var(--red);margin-top:10px;display:none"></p>
+    <p id="login-err" style="color:#b42318;margin-top:10px;display:none"></p>
   </div>
 </div>
 
 <div id="app" style="display:none">
   <header>
-    <h1>🚚 Trucks</h1>
+    <h1>Trucks</h1>
     <a class="old" href="/admin">Old admin</a>
     <button class="metbtn" onclick="openMet()">+ Met a truck</button>
   </header>
@@ -108,7 +108,7 @@
 <!-- Met a truck: one simple screen -->
 <div class="sheet" id="met" onclick="if(event.target===this)closeMet()">
   <div class="panel">
-    <h3>🤝 Met a truck</h3>
+    <h3>Met a truck</h3>
     <p class="hint">Fill what you know. It goes on the map right away.</p>
     <label class="l" for="m-name">Truck name *</label>
     <input id="m-name" placeholder="Tacos Rodriguez" autocomplete="off" oninput="dupeCheck()">
@@ -133,7 +133,7 @@
     </div>
     <label class="l">Language</label>
     <div class="seg" id="m-lang"><button data-v="es" class="on">Español</button><button data-v="en">English</button></div>
-    <label class="toggle" style="background:#f5f3ff;border-color:#ddd6fe"><input type="checkbox" id="m-home"> 🏠 They sell from their house. Hide the address (it stays in our notes only).</label>
+    <label class="toggle" style="background:#f5f3ff;border-color:#ddd6fe"><input type="checkbox" id="m-home"> They sell from their house. Hide the address (it stays in our notes only).</label>
     <label class="toggle"><input type="checkbox" id="m-ok"> They said I can text them. Send the claim link now.</label>
     <label class="l" for="m-notes">Notes</label>
     <textarea id="m-notes" placeholder="Moves around. Busy at lunch."></textarea>
@@ -230,7 +230,7 @@ function renderList() {
   list.sort((a, b) => (b._kind === 'signup') - (a._kind === 'signup') || (b._due ? 1 : 0) - (a._due ? 1 : 0) || String(a.name).localeCompare(String(b.name)));
   $('list').innerHTML = list.length ? list.map((x) => {
     const [c, l] = TAG[x._s] || ['', x._s];
-    const flags = x._kind === 'truck' ? [x.is_stale && x._s !== 'lead' && '⚠️ update needed', !x._hasHours && 'no hours', digits(x.phone).length !== 10 && 'no phone'].filter(Boolean) : [];
+    const flags = x._kind === 'truck' ? [x.is_stale && x._s !== 'lead' && 'update needed', !x._hasHours && 'no hours', digits(x.phone).length !== 10 && 'no phone'].filter(Boolean) : [];
     const sub = x._kind === 'signup' ? ['Signed up ' + ago(x.created_at), x.collected_data?.website_application?.owner_name].filter(Boolean).join(' · ')
       : [x.cuisine_type, x.neighborhood].filter(Boolean).join(' · ');
     return `<div class="row ${selected === x.id ? 'on' : ''}" onclick="pick('${x.id}','${x._kind}')">
@@ -257,19 +257,19 @@ async function renderDetail() {
   m.innerHTML = `<button class="back" onclick="back()">‹ All trucks</button>
     <div class="card"><div class="title">${esc(t.name)}</div>
       <div class="sub" style="margin-top:6px"><span class="tag ${c}">${l}</span> ${esc([t.cuisine_type, t.neighborhood].filter(Boolean).join(' · '))}</div></div>
-    ${t.is_stale ? `<div class="card" style="border-color:#f59e0b;background:#fffbeb"><h2 style="color:#92400e">⚠️ Update needed</h2><div style="font-size:14px">${esc(((t.admin_notes || []).filter((n) => /update needed/i.test(n.note || '')).pop() || {}).note || 'Info may be out of date. Confirm the spot and hours.')}</div><button class="act go" style="margin-top:10px" onclick="markUpdated('${t.id}')">✅ I checked it, info is right</button></div>` : ''}
+    ${t.is_stale ? `<div class="card" style="border-color:#f59e0b;background:#fffbeb"><h2 style="color:#92400e">Update needed</h2><div style="font-size:14px">${esc(((t.admin_notes || []).filter((n) => /update needed/i.test(n.note || '')).pop() || {}).note || 'Info may be out of date. Confirm the spot and hours.')}</div><button class="act go" style="margin-top:10px" onclick="markUpdated('${t.id}')">I checked it, info is right</button></div>` : ''}
     <div class="card"><h2>Do something</h2><div class="acts">
-      ${ph.length === 10 ? `<a class="act primary" href="tel:${ph}">📞 Call ${fmtPhone(ph)}</a>` : ''}
-      ${ph.length === 10 ? `<button class="act go" onclick="textLink('${t.id}')">📱 Text claim link</button>` : ''}
-      ${canText ? `<button class="act" onclick="askSchedule('${t.id}')">🗓 Ask days &amp; spots</button>` : ''}
-      <button class="act" onclick="logOut('${t.id}','no_answer')">📵 No answer</button>
-      <button class="act" onclick="logOut('${t.id}','callback')">🕐 Call back in 2 days</button>
-      <button class="act" onclick="logOut('${t.id}','not_interested')">🙅 Not interested</button>
-      ${t._s === 'lead' ? `<button class="act go" onclick="goLive('${t.id}')">✅ Put on map</button>` : `<a class="act" href="/truck/${t.id}" target="_blank">👀 Their page</a>`}
-      <a class="act" href="/admin/calls.html#${t.id}">✏️ Edit hours &amp; spot</a>
-      <button class="act" style="background:#ede9fe" onclick="toggleHome('${t.id}', ${!t.home_based})">${t.home_based ? '🚚 Show usual spot again' : '🏠 Sells from home (hide address)'}</button>
+      ${ph.length === 10 ? `<a class="act primary" href="tel:${ph}">Call ${fmtPhone(ph)}</a>` : ''}
+      ${ph.length === 10 ? `<button class="act go" onclick="textLink('${t.id}')">Text claim link</button>` : ''}
+      ${canText ? `<button class="act" onclick="askSchedule('${t.id}')">Ask days &amp; spots</button>` : ''}
+      <button class="act" onclick="logOut('${t.id}','no_answer')">No answer</button>
+      <button class="act" onclick="logOut('${t.id}','callback')">Call back in 2 days</button>
+      <button class="act" onclick="logOut('${t.id}','not_interested')">Not interested</button>
+      ${t._s === 'lead' ? `<button class="act go" onclick="goLive('${t.id}')">Put on map</button>` : `<a class="act" href="/truck/${t.id}" target="_blank">Their page</a>`}
+      <a class="act" href="/admin/calls.html#${t.id}">Edit hours &amp; spot</a>
+      <button class="act" style="background:#ede9fe" onclick="toggleHome('${t.id}', ${!t.home_based})">${t.home_based ? 'Show usual spot again' : 'Sells from home (hide address)'}</button>
     </div></div>
-    <div class="card"><h2>📅 Planned spots</h2>
+    <div class="card"><h2>Planned spots</h2>
       <div id="stopList" class="hist"></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
         <select id="s-when"><option value="">Every week on...</option>${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((d) => `<option value="${d}">Every ${d}</option>`).join('')}<option value="date">One day only (pick date)</option></select>
@@ -277,11 +277,11 @@ async function renderDetail() {
         <input type="time" id="s-start" value="11:00"><input type="time" id="s-end" value="14:00">
       </div>
       <input id="s-place" placeholder="Where? e.g. Fresno City College or Cedar & Gettysburg" style="margin-top:8px">
-      <button class="act go" style="width:100%;margin-top:8px" onclick="addStop('${t.id}')">➕ Add spot</button>
+      <button class="act go" style="width:100%;margin-top:8px" onclick="addStop('${t.id}')">Add spot</button>
     </div>
     <div class="card"><h2>Info</h2><dl>
       <dt>Phone</dt><dd>${esc(fmtPhone(t.phone) || 'none')}</dd>
-      <dt>Spot</dt><dd>${t.home_based ? '🏠 Sells from home. Address hidden. Pin shows only while they go live.' : esc(t.address || 'unknown')}</dd>
+      <dt>Spot</dt><dd>${t.home_based ? 'Sells from home. Address hidden. Pin shows only while they go live.' : esc(t.address || 'unknown')}</dd>
       <dt>Hours</dt><dd>${esc(hrsTxt)}</dd>
       ${t.accepts && t.accepts.length ? `<dt>Payment</dt><dd>${esc(t.accepts.join(', '))}</dd>` : ''}
       <dt>Texts</dt><dd>${canText ? 'OK to text' + (t._contact.language === 'es' || t._contact.uses_spanish ? ' (Español)' : '') : 'No permission yet'}</dd>
@@ -310,10 +310,10 @@ async function addStop(id) {
   const row = { restaurant_id: id, day_of_week: when === 'date' ? null : when, on_date: when === 'date' ? date : null, start_time: st, end_time: en, label: place, latitude: g.lat, longitude: g.lng };
   const r = await Admin.fetch('stops', { method: 'POST', body: JSON.stringify(row) });
   if (!r.ok) return toast('Not saved: ' + (await r.text()).slice(0, 80));
-  $('s-place').value = ''; toast('📅 Spot added. The map follows it.'); loadStops(id);
+  $('s-place').value = ''; toast('Spot added. The map follows it.'); loadStops(id);
 }
 async function delStop(sid, id) { if (!confirm('Remove this spot?')) return; await Admin.api(`stops?id=eq.${sid}`, 'DELETE'); loadStops(id); }
-const OUT = { note: '📝 Note', no_answer: '📵 No answer', voicemail: '📼 Voicemail', callback: '🕐 Call back', link_sent: '📱 Link sent', not_interested: '🙅 Not interested', wrong_number: '❌ Wrong number', met: '🤝 Met in person' };
+const OUT = { note: 'Note', no_answer: 'No answer', voicemail: 'Voicemail', callback: 'Call back', link_sent: 'Link sent', not_interested: 'Not interested', wrong_number: 'Wrong number', met: 'Met in person' };
 
 function renderSignup(m, p) {
   if (!p) { m.innerHTML = '<div class="empty">Not found.</div>'; return; }
@@ -330,9 +330,9 @@ function renderSignup(m, p) {
       ${c.vendor_type ? `<dt>Type</dt><dd>${esc(c.vendor_type)}</dd>` : ''}
       ${c.social || app.instagram ? `<dt>Social</dt><dd>${esc(c.social || app.instagram)}</dd>` : ''}
       ${c.other_details ? `<dt>Also said</dt><dd>${esc(c.other_details)}</dd>` : ''}
-      ${(c.website_application || {}).permit_number ? `<dt>📄 Permit</dt><dd><b style="color:#8a6200">${esc({ commercial_kitchen: 'Commercial kitchen', caterer: 'Caterer', cottage_food: 'Cottage food' }[c.website_application.permit_type] || c.website_application.permit_type || '')} #${esc(c.website_application.permit_number)}</b><br><span style="font-size:.85rem">Delivery only. Look this permit up with Fresno County Environmental Health before approving. It stays off the map until you confirm it on Live activity.</span></dd>` : ''}
-      <dt>Signed up by</dt><dd>${esc({ phone_call: '📞 Phone call', inbound_sms: '💬 Text', website_apply: '🌐 Website form', met_in_person: '🤝 In person' }[p.source] || p.source || '')}</dd>
-      <dt>OK to text?</dt><dd>${c.sms_consent?.given || app.sms_consent ? '✅ Yes' : '❌ No, call them'}</dd>
+      ${(c.website_application || {}).permit_number ? `<dt>Permit</dt><dd><b style="color:#8a6200">${esc({ commercial_kitchen: 'Commercial kitchen', caterer: 'Caterer', cottage_food: 'Cottage food' }[c.website_application.permit_type] || c.website_application.permit_type || '')} #${esc(c.website_application.permit_number)}</b><br><span style="font-size:.85rem">Delivery only. Look this permit up with Fresno County Environmental Health before approving. It stays off the map until you confirm it on Live activity.</span></dd>` : ''}
+      <dt>Signed up by</dt><dd>${esc({ phone_call: 'Phone call', inbound_sms: 'Text', website_apply: 'Website form', met_in_person: 'In person' }[p.source] || p.source || '')}</dd>
+      <dt>OK to text?</dt><dd>${c.sms_consent?.given || app.sms_consent ? 'Yes' : 'No, call them'}</dd>
       ${c.phone_call ? `<dt>Call summary</dt><dd>${esc(c.phone_call.summary || '')}${c.phone_call.recording_url ? ` <a href="${esc(c.phone_call.recording_url)}" target="_blank" rel="noopener">▶ Listen</a>` : ''}</dd>` : ''}
       ${p.ai_reason ? `<dt>Note</dt><dd>${esc(p.ai_reason)}</dd>` : ''}
     </dl>${c.phone_call?.transcript ? `<details style="margin-top:8px"><summary>Full call transcript</summary><pre style="white-space:pre-wrap;font-size:13px">${esc(c.phone_call.transcript)}</pre></details>` : ''}</div>
@@ -340,10 +340,10 @@ function renderSignup(m, p) {
       <label class="l" for="s-spot">Spot for the map pin</label>
       <input id="s-spot" value="${esc(c.cross_streets || c.street_address || '')}" placeholder="Cedar & Jensen">
       <div class="acts" style="margin-top:10px">
-        <button class="act go" onclick="approveSignup('${p.id}')">✅ Approve &amp; put on map</button>
-        <a class="act" href="tel:${digits(p.phone)}">📞 Call</a>
-        <a class="act" href="/admin/outreach.html#${p.id}">💬 Texts &amp; details</a>
-        <button class="act" onclick="denySignup('${p.id}')">🚫 Deny</button>
+        <button class="act go" onclick="approveSignup('${p.id}')">Approve &amp; put on map</button>
+        <a class="act" href="tel:${digits(p.phone)}">Call</a>
+        <a class="act" href="/admin/outreach.html#${p.id}">Texts &amp; details</a>
+        <button class="act" onclick="denySignup('${p.id}')">Deny</button>
       </div></div>`;
 }
 
@@ -369,7 +369,7 @@ async function textLink(id, phoneOverride, langOverride) {
   const d = await tx.json().catch(() => ({}));
   if (!tx.ok) return toast(d.error || 'Text not sent');
   await Admin.fetch('crm_activity', { method: 'POST', body: JSON.stringify({ restaurant_id: id, outcome: 'link_sent', note: 'Texted claim link to ' + fmtPhone(phone), follow_up_at: new Date(Date.now() + 3 * 864e5).toISOString(), by: (Admin.info() || {}).name || null }) });
-  toast('📱 Claim link texted'); if (!phoneOverride) await load();
+  toast('Claim link texted'); if (!phoneOverride) await load();
   return true;
 }
 
@@ -380,7 +380,7 @@ async function toggleHome(id, on) {
   const patch = on ? { home_based: true, admin_notes: [...(t.admin_notes || []), { by: me, at: now, note: `Sells from home. Hidden address: ${t.address || 'unknown'}` }] } : { home_based: false };
   if (on && t.latitude && t.longitude) await Admin.api('private_locations?on_conflict=restaurant_id', 'POST', [{ restaurant_id: id, address: t.address || null, latitude: t.latitude, longitude: t.longitude, pickup_note: t.neighborhood || null }]);
   await Admin.api(`restaurants?id=eq.${id}`, 'PATCH', patch);
-  toast(on ? '🏠 Address hidden' : 'Home mode off. Set their usual spot with Edit hours & spot.'); await load();
+  toast(on ? 'Address hidden' : 'Home mode off. Set their usual spot with Edit hours & spot.'); await load();
 }
 async function markUpdated(id) {
   const note = prompt('What did you confirm? (spot, hours...)', '') ;
@@ -388,13 +388,13 @@ async function markUpdated(id) {
   const t = trucks.find((x) => x.id === id) || {}, me = (Admin.info() || {}).name || 'admin', now = new Date().toISOString();
   await Admin.api(`restaurants?id=eq.${id}`, 'PATCH', { is_stale: false, last_confirmed_at: now, admin_notes: [...(t.admin_notes || []), { by: me, at: now, note: 'Update done. ' + (note || 'Confirmed info is right.') }] });
   await Admin.api('crm_activity', 'POST', [{ restaurant_id: id, outcome: 'note', note: 'Update done. ' + (note || ''), by: me }]);
-  toast('✅ Marked as up to date'); await load();
+  toast('Marked as up to date'); await load();
 }
 async function goLive(id) {
   if (!confirm('Put this lead on the public map? Make sure the spot and hours are right first.')) return;
   const t = trucks.find((x) => x.id === id) || {};
   await Admin.api(`restaurants?id=eq.${id}`, 'PATCH', { is_active: true, status: 'approved', name: String(t.name || '').replace(/\s*\(lead\)\s*$/i, ''), last_confirmed_at: new Date().toISOString() });
-  toast('✅ On the map'); await load();
+  toast('On the map'); await load();
 }
 async function askSchedule(id) {
   if (!confirm('Text them asking which days they are at each spot?')) return;
@@ -402,7 +402,7 @@ async function askSchedule(id) {
   const d = await r.json().catch(() => ({}));
   if (!r.ok) return toast(d.error || 'Not sent');
   await Admin.fetch('crm_activity', { method: 'POST', body: JSON.stringify({ restaurant_id: id, outcome: 'note', note: 'Texted: which days at which spots?', by: (Admin.info() || {}).name || null }) });
-  toast('🗓 Asked. Their answer updates the listing.'); await load();
+  toast('Asked. Their answer updates the listing.'); await load();
 }
 
 async function approveSignup(id) {
@@ -414,7 +414,7 @@ async function approveSignup(id) {
   const r = await fetch('/api/vendor-sms', { method: 'POST', headers: authH(), body: JSON.stringify({ action: 'force_approve', prospect_id: id }) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || d.error) return toast(d.error || 'Could not approve');
-  toast(d.pending_permit ? '📄 Saved. Delivery only: it stays off the map until you confirm their permit on Live activity.' : d.texted ? '✅ Live. They got the "you\'re live" text.' : d.call ? '✅ Live. They did not OK texts, so call them to say they are live.' : '✅ Live on the map.'); selected = null; document.body.classList.remove('detail'); await load();
+  toast(d.pending_permit ? 'Saved. Delivery only: it stays off the map until you confirm their permit on Live activity.' : d.texted ? 'Live. They got the "you\'re live" text.' : d.call ? 'Live. They did not OK texts, so call them to say they are live.' : 'Live on the map.'); selected = null; document.body.classList.remove('detail'); await load();
 }
 async function denySignup(id) {
   if (!confirm('Deny this signup? They will not get a text.')) return;
@@ -478,7 +478,7 @@ async function saveMet() {
       else await Admin.api('prospects', 'POST', [{ ...pd, phone: '+1' + phone, source: 'met_in_person' }]);
       await textLink(rest.id, phone, lang === 'es' ? 'es_only' : 'en');
     }
-    toast(`✅ ${name} is on the map${ok ? ' and got the claim link' : ''}.`);
+    toast(`${name} is on the map${ok ? ' and got the claim link' : ''}.`);
     closeMet(); ['m-name','m-phone','m-owner','m-spot','m-open','m-close','m-food','m-notes'].forEach((i) => $(i).value = ''); $('m-ok').checked = false; $('m-home').checked = false;
     document.querySelectorAll('#m-days button').forEach((b) => b.classList.remove('on'));
     await load(); pick(rest.id, 'truck');

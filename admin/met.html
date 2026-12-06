@@ -12,12 +12,12 @@
   #login { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
   .card { background: #fff; border: 1px solid #eee; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
   #login .card { width: 100%; max-width: 340px; }
-  h1 { font-size: 20px; color: #c0392b; }
+  h1 { font-size: 20px; color: #2d1a14; }
   h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #999; margin-bottom: 12px; }
   .wrap { max-width: 640px; margin: 0 auto; padding: 14px; }
   .top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px; max-width: 640px; margin: 0 auto; }
   .top h1 { margin-right: auto; }
-  .top a { font-size: 13px; color: #c0392b; }
+  .top a { font-size: 13px; color: #2d1a14; }
   label { display: block; font-size: 13px; font-weight: 600; color: #444; margin: 12px 0 5px; }
   label:first-of-type { margin-top: 0; }
   input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid #ddd; border-radius: 10px; font-size: 16px; font-family: inherit; background: #fff; }
@@ -30,7 +30,7 @@
   .pills input { width: auto; }
   .consent { display: flex; gap: 10px; align-items: flex-start; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 12px; margin-top: 14px; font-size: 14px; font-weight: 500; }
   .consent input { width: 22px; height: 22px; flex: none; margin-top: 1px; }
-  .btn { width: 100%; padding: 14px; background: #c0392b; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; margin-top: 6px; }
+  .btn { width: 100%; padding: 14px; background: #2d1a14; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; margin-top: 6px; }
   .btn:disabled { background: #ccc; }
   .btn.green { background: #065f46; } .btn.gray { background: #444; }
   .warn { background: #fef3c7; border: 1px solid #fcd34d; border-radius: 10px; padding: 12px; font-size: 14px; margin-top: 10px; display: none; }
@@ -48,13 +48,13 @@
     <p style="color:#666;font-size:14px;margin:6px 0 14px">Met a truck</p>
     <input type="password" id="pwd" placeholder="Your admin password">
     <button class="btn" onclick="doLogin()">Sign In</button>
-    <p id="login-err" style="color:#c0392b;margin-top:10px;display:none"></p>
+    <p id="login-err" style="color:#2d1a14;margin-top:10px;display:none"></p>
   </div>
 </div>
 
 <div id="app" style="display:none">
   <div class="top">
-    <h1>🤝 Met a truck</h1>
+    <h1>Met a truck</h1>
     <a href="/admin/outreach.html?f=met">See trucks I met</a>
     <a href="/admin">Admin</a>
   </div>
@@ -111,9 +111,9 @@
         <h2>Follow-up</h2>
         <label>How interested were they?</label>
         <div class="pills">
-          <label><input type="radio" name="interest" value="hot"> 🔥 Very</label>
-          <label><input type="radio" name="interest" value="warm" checked> 🙂 Somewhat</label>
-          <label><input type="radio" name="interest" value="cold"> 🧊 Not really</label>
+          <label><input type="radio" name="interest" value="hot"> Very</label>
+          <label><input type="radio" name="interest" value="warm" checked> Somewhat</label>
+          <label><input type="radio" name="interest" value="cold"> Not really</label>
         </div>
         <div class="row">
           <div><label for="f-follow">Follow up on</label><input id="f-follow" type="date"></div>
@@ -130,7 +130,7 @@
     <div id="done" class="card">
       <h2>Saved</h2>
       <p id="done-msg"></p>
-      <button class="btn green" id="text-btn" onclick="textNow()" style="display:none">📱 Send them the signup text now</button>
+      <button class="btn green" id="text-btn" onclick="textNow()" style="display:none">Send them the signup text now</button>
       <p class="hint" id="text-hint" style="display:none;margin-bottom:10px"></p>
       <button class="btn gray" onclick="openSaved()">Open in Vendors &amp; outreach</button>
       <button class="btn" onclick="resetForm()">Log another truck</button>
@@ -247,7 +247,7 @@ async function textNow() {
     const r = await fetch('/api/vendor-sms', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ((localStorage.getItem('559eats-admin-token') || sessionStorage.getItem('559eats-admin-token')) || '') }, body: JSON.stringify({ action: 'outreach', prospect_ids: [savedId] }) });
     const d = await r.json().catch(() => ({}));
     const res = (d.results || [])[0];
-    if (res && res.ok) { toast('📱 Sent. Their replies show up in Vendors & outreach.'); b.style.display = 'none'; }
+    if (res && res.ok) { toast('Sent. Their replies show up in Vendors & outreach.'); b.style.display = 'none'; }
     else { toast('Not sent: ' + ((res && (res.err || res.skipped)) || d.error || 'unknown')); b.disabled = false; }
   } catch (e) { toast(e.message); b.disabled = false; }
 }
