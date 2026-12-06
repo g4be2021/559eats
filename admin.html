@@ -441,6 +441,18 @@
           <label class="form-label">Website</label>
           <input class="form-input" id="edit-website" type="text" placeholder="https://..."/>
         </div>
+        <div class="form-group">
+          <label class="form-label">Instagram</label>
+          <input class="form-input" id="edit-instagram" type="text" placeholder="username or instagram.com link"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">TikTok</label>
+          <input class="form-input" id="edit-tiktok" type="text" placeholder="username or tiktok.com link"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Facebook</label>
+          <input class="form-input" id="edit-facebook" type="text" placeholder="facebook.com link or page name"/>
+        </div>
       </div>
 
       <div class="form-section">Location</div>
@@ -871,6 +883,13 @@
   }
 
   // ── EDIT MODAL ──
+  // "@name", "name" or a full profile link all become just "name"
+  function socialHandle(v, host) {
+    v = String(v || '').trim();
+    if (!v) return null;
+    v = v.replace(new RegExp('^(https?:\\/\\/)?(www\\.|m\\.)?' + host.replace('.', '\\.') + '\\/', 'i'), '').replace(/^@/, '').split(/[/?#]/)[0].trim();
+    return v || null;
+  }
   function openEdit(r) {
     document.getElementById('edit-id').value = r.id;
     document.getElementById('edit-name').value = r.name || '';
@@ -881,6 +900,9 @@
     document.getElementById('edit-status').value = r.status || 'approved';
     document.getElementById('edit-phone').value = r.phone || '';
     document.getElementById('edit-website').value = r.website || '';
+    document.getElementById('edit-instagram').value = r.instagram || '';
+    document.getElementById('edit-tiktok').value = r.tiktok || '';
+    document.getElementById('edit-facebook').value = r.facebook || '';
     document.getElementById('edit-address').value = r.address || '';
     document.getElementById('edit-lat').value = r.latitude || '';
     document.getElementById('edit-lng').value = r.longitude || '';
@@ -1111,6 +1133,9 @@
         is_food_truck: editIsTruck,
         phone: document.getElementById('edit-phone').value.trim() || null,
         website: document.getElementById('edit-website').value.trim() || null,
+        instagram: socialHandle(document.getElementById('edit-instagram').value, 'instagram.com'),
+        tiktok: socialHandle(document.getElementById('edit-tiktok').value, 'tiktok.com'),
+        facebook: (() => { const v = document.getElementById('edit-facebook').value.trim(); if (!v) return null; return /^https?:\/\//i.test(v) ? v : /facebook\.com\//i.test(v) ? 'https://' + v.replace(/^\/+/, '') : 'https://facebook.com/' + v.replace(/^@/, ''); })(),
         address: document.getElementById('edit-address').value.trim() || null,
         latitude: lat,
         longitude: lng,
