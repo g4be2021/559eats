@@ -125,21 +125,32 @@
     .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.unknown.home { opacity: .9; filter: none; }
     .pin.live { border-color: var(--live); }
     .pin .star { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; background: #f5b301; color: #fff; font-size: 11px; line-height: 18px; text-align: center; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
-    /* Sponsor glows: Premium (3) > Featured (2) > Spotlight (1) */
-    .pin.t1, .pin.t2, .pin.t3 { border-style: solid; }
-    .pin.t1 { border-color: #E8512A; box-shadow: 0 0 0 3px rgba(232,81,42,.45), 0 0 16px 6px rgba(232,81,42,.45), 0 3px 10px rgba(0,0,0,.25); }
-    .pin.t2 { width: 44px; height: 44px; border-color: #f5b301; box-shadow: 0 0 0 4px rgba(245,179,1,.8), 0 0 24px 10px rgba(245,179,1,.6), 0 3px 10px rgba(0,0,0,.25); }
-    .pin.t3 { width: 52px; height: 52px; font-size: 1.6rem; border-color: #ffcf33; box-shadow: 0 0 0 4px #ffcf33, 0 0 26px 10px rgba(255,191,0,.75), 0 0 52px 18px rgba(255,140,0,.35); animation: glow3 2.2s ease-in-out infinite; }
-    @keyframes glow3 { 0%,100% { box-shadow: 0 0 0 4px #ffcf33, 0 0 22px 8px rgba(255,191,0,.65), 0 0 44px 14px rgba(255,140,0,.28); } 50% { box-shadow: 0 0 0 4px #ffe27a, 0 0 34px 14px rgba(255,191,0,.9), 0 0 70px 26px rgba(255,140,0,.45); } }
-    .pin-wrap.t3 .pin-label { opacity: 1; top: 58px; background: linear-gradient(90deg,#b8860b,#f5b301); color: #1a1310; }
-    .pin.t1 .star { background: #E8512A; }
-    .pin.t3 .star { width: 22px; height: 22px; line-height: 22px; font-size: 13px; top: -7px; right: -7px; }
+    /* Sponsor glows: one gold family, more effect the higher the plan.
+       The glow is a halo OUTSIDE the pin, so the blue (open) / red (closed) ring still shows. */
+    .pin.t1, .pin.t2, .pin.t3 { position: relative; border-style: solid; }
+    .pin.t1::before, .pin.t2::before, .pin.t3::before { content: ''; position: absolute; border-radius: 50%; pointer-events: none; z-index: -1; }
+    /* Spotlight $1: thin steady gold halo */
+    .pin.t1::before { inset: -7px; border: 3px solid #f6c445; background: rgba(255,255,255,.7); box-shadow: 0 0 12px 3px rgba(245,179,1,.5); }
+    /* Featured $3: thicker gold halo that breathes, star badge, a bit bigger */
+    .pin.t2 { width: 44px; height: 44px; }
+    .pin.t2::before { inset: -8px; border: 3px solid #f5b301; background: rgba(255,244,204,.6); box-shadow: 0 0 16px 5px rgba(245,179,1,.55); animation: breathe 2.6s ease-in-out infinite; }
+    @keyframes breathe { 0%,100% { transform: scale(1); box-shadow: 0 0 14px 4px rgba(245,179,1,.45); } 50% { transform: scale(1.07); box-shadow: 0 0 24px 9px rgba(245,179,1,.7); } }
+    /* Premium $6: spinning gold shimmer ring, pulsing glow, biggest pin, name always showing */
+    .pin.t3 { width: 52px; height: 52px; font-size: 1.6rem; animation: glow3 2.4s ease-in-out infinite; }
+    .pin.t3::before { inset: -9px; background: conic-gradient(from 0deg, #b8860b, #ffe27a, #f5b301, #fff6cc, #d99a00, #ffe27a, #b8860b); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); animation: spin 3.2s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes glow3 { 0%,100% { box-shadow: 0 0 22px 8px rgba(255,191,0,.5), 0 3px 10px rgba(0,0,0,.25); } 50% { box-shadow: 0 0 36px 15px rgba(255,191,0,.8), 0 3px 10px rgba(0,0,0,.25); } }
+    .pin-wrap.t3 .pin-label { opacity: 1; top: 62px; background: linear-gradient(90deg,#b8860b,#f5b301); color: #1a1310; }
+    .pin-wrap.t2 .pin-label { top: 52px; }
+    .pin .star { background: #f5b301; }
+    .pin.t3 .star { width: 22px; height: 22px; line-height: 22px; font-size: 13px; top: -8px; right: -8px; background: linear-gradient(135deg,#ffe27a,#d99a00); }
     .feat-tag { display: inline-block; font-size: .66rem; font-weight: 800; color: #8a6200; background: #fff4cc; border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: 1px; }
-    .feat-tag.t1 { color: #c73e18; background: var(--orange-light); }
+    .feat-tag.t1 { color: #8a6a1a; background: #fff8e6; border: 1px solid #f6e3ad; }
     .feat-tag.t3 { color: #1a1310; background: linear-gradient(90deg,#f5b301,#ffd95a); }
     .card.t3 { background: linear-gradient(90deg, #fff8e1, #fff); border-color: #f5b301; }
     .card.t2 { border-color: #f6d67a; }
-    @media (prefers-reduced-motion: reduce) { .pin.t3 { animation: none; } }
+    .card.t1 { border-color: #f8e7b8; }
+    @media (prefers-reduced-motion: reduce) { .pin.t3, .pin.t3::before, .pin.t2::before { animation: none; } }
     .pin.live::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 3px solid var(--live); opacity: .6; animation: pulse 1.8s ease-out infinite; }
     @keyframes pulse { from { transform: scale(.8); opacity: .7; } to { transform: scale(1.5); opacity: 0; } }
     .pin-wrap:hover .pin, .pin-wrap.sel .pin { transform: scale(1.15); }
@@ -482,7 +493,7 @@
     function pinHtml(t) {
       const cls = (t._live ? 'live' : t._status.state) + (t._soon ? ' soon-' + t._soon.kind : '') + (t._home ? ' home' : '');
       const soonPill = t._soon ? `<span class="soon-pill ${t._soon.kind}">${t._soon.kind === 'opening' ? 'Opens ' + esc(t._soon.at) : 'Closing soon'}</span>` : '';
-      return `<div class="pin-wrap ${t._tier ? 't' + t._tier : ''} ${t._soon ? 'has-soon' : ''}" data-id="${t.id}" style="--d:${Math.min(pinIdx++, 40) * 0.035}s"><div class="pin ${cls} ${t._tier ? 't' + t._tier : ''}" title="${Truck.VENDOR_TYPES[t._vtype]}">${Truck.vendorIcon(t._vtype, t._tier === 3 ? 42 : t._tier === 2 ? 36 : 32)}${t._tier >= 2 || t._tier === 1 ? '<span class="star">★</span>' : ''}</div>${soonPill}<div class="pin-label">${esc(t.name)}</div></div>`;
+      return `<div class="pin-wrap ${t._tier ? 't' + t._tier : ''} ${t._soon ? 'has-soon' : ''}" data-id="${t.id}" style="--d:${Math.min(pinIdx++, 40) * 0.035}s"><div class="pin ${cls} ${t._tier ? 't' + t._tier : ''}" title="${Truck.VENDOR_TYPES[t._vtype]}">${Truck.vendorIcon(t._vtype, t._tier === 3 ? 42 : t._tier === 2 ? 36 : 32)}${t._tier >= 2 ? '<span class="star">★</span>' : ''}</div>${soonPill}<div class="pin-label">${esc(t.name)}</div></div>`;
     }
 
     function popupHtml(t) {
