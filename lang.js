@@ -18,6 +18,7 @@
 "Home & delivery": "Caseros y a domicilio",
 "They cook from home, so the map only shows the area. Order ahead and they share the pickup spot.": "Cocinan desde casa, por eso el mapa solo muestra la zona. Pida con anticipación y le dan el lugar para recoger.",
 "Home kitchens": "Cocinas caseras",
+"They cook from home. You get the pickup spot when you order.": "Cocinan desde casa. Le dan el lugar para recoger cuando haga su pedido.",
 "Home kitchen": "Cocina casera",
 "Home kitchen · order ahead": "Cocina casera · pida con anticipación",
 "Home kitchen · order ahead, delivers": "Cocina casera · pida con anticipación, entrega a domicilio",
@@ -892,10 +893,19 @@
 "What do you serve? What are you known for?": "¿Qué vende? ¿Por qué lo conocen?",
 "Price": "Precio"
   };
+  // Emoji-free aliases: the site no longer puts emojis in labels, so match the plain text too
+  (function () {
+    var lead = /^(?:[\u2190-\u21FF\u2600-\u27BF\u2B50\u2B55\u23F3\u2705\u274C]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDD00-\uDFFF])\uFE0F?\s*/;
+    Object.keys(ES).forEach(function (k) {
+      var k2 = k.replace(lead, '');
+      if (k2 !== k && k2 && !Object.prototype.hasOwnProperty.call(ES, k2)) ES[k2] = ES[k].replace(lead, '');
+    });
+  })();
   var PATTERNS = [
     [/^ · (.+) area\. Order ahead(, they deliver)?\. The pickup spot is shared when you order\.$/, function (m, a, dl) { return ' · zona de ' + a + '. Pida con anticipación' + (dl ? ', entregan a domicilio' : '') + '. Le dan el lugar para recoger cuando haga su pedido.'; }],
     [/^They cook from home( in the (.+) area)?\. Order ahead( or ask about delivery)?, and they share the pickup spot when you order\. We never show a home address\.$/, function (m, x, a, dl) { return 'Cocinan desde casa' + (a ? ' en la zona de ' + a : '') + '. Pida con anticipación' + (dl ? ' o pregunte por entrega a domicilio' : '') + ' y le dan el lugar para recoger cuando haga su pedido. Nunca mostramos la dirección de una casa.'; }],
     [/^(.+) area · order ahead, pickup spot shared when you order$/, 'Zona de $1 · pida con anticipación, le dan el lugar para recoger'],
+    [/^(.+) area · order ahead$/, 'Zona de $1 · pida con anticipación'],
     [/^(\d+) home kitchens?$/, function (m, n) { return n + (n === '1' ? ' cocina casera' : ' cocinas caseras'); }],
     [/^Home kitchens · (.+) area$/, 'Cocinas caseras · zona de $1'],
     [/^(\d+) ratings?$/, function (m, n) { return n + (n === '1' ? ' calificación' : ' calificaciones'); }],
@@ -932,6 +942,10 @@
     [/^559eats fee: (\$[\d.,]+)\. Charged to your saved card\.$/, 'Cuota de 559eats: $1. Se cobra a su tarjeta guardada.'],
     [/^✅ Confirmed\. (\$[\d.,]+) fee charged to your card\.$/, '✅ Confirmado. Se cobró la cuota de $1 a su tarjeta.'],
     [/^✅ Confirmed\. Fee of (\$[\d.,]+) not charged yet: (.+)\. Add a card in Billing, then tap "Pay fee now"\.$/, '✅ Confirmado. La cuota de $1 no se ha cobrado: $2. Agregue una tarjeta en Pagos y pique "Pagar cuota ahora".'],
+    [/^Found: (.+)\. Tap Save\.$/, 'Encontrado: $1. Pique Guardar.'],
+    [/^You're live! Your spot hides itself at (.+)$/, '¡Ya está en el mapa! Su lugar se esconde solo a las $1'],
+    [/^Paid (.+)$/, 'Pagado $1'],
+    [/^Confirmed\. (\$[\d.,]+) fee charged to your card\.$/, 'Confirmado. Se cobró la cuota de $1 a su tarjeta.'],
     [/^Couldn't charge: (.+)$/, 'No se pudo cobrar: $1'],
     [/^[●•] (.+)$/, function (m, rest) { var t = lookup(rest); return t == null ? m : m.charAt(0) + ' ' + t; }],
     [/^Open now · until (.+)$/, 'Abierto ahora · hasta las $1'],
