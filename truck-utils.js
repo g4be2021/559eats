@@ -93,8 +93,44 @@
     if (live) return [live.lat, live.lng];
     const nx = nextStop(r);
     if (nx) return [nx.latitude, nx.longitude];
+    if (r.home_based) { const a = homeArea(r); return a ? [a.lat, a.lng] : null; }
     if (r.latitude && r.longitude) return [r.latitude, r.longitude];
     return null;
+  }
+
+  // Home kitchens never get an exact pin. They show at the middle of their town or neighborhood,
+  // so customers know roughly where they are without anyone's home address being on the map.
+  const AREAS = [
+    ['River Park', 36.8560, -119.7780], ['Tower District', 36.7655, -119.7975], ['Fig Garden', 36.8270, -119.8180],
+    ['Southeast Fresno', 36.7240, -119.7420], ['South Fresno', 36.7050, -119.7750], ['West Fresno', 36.7150, -119.8200],
+    ['North Fresno', 36.8400, -119.7850], ['Central Fresno', 36.7700, -119.7850], ['East Fresno', 36.7600, -119.7150], ['Downtown Fresno', 36.7360, -119.7890],
+    ['Clovis', 36.8252, -119.7029], ['Sanger', 36.7080, -119.5560], ['Selma', 36.5708, -119.6121], ['Madera', 36.9613, -120.0607],
+    ['Kerman', 36.7236, -120.0599], ['Reedley', 36.5963, -119.4504], ['Parlier', 36.6116, -119.5271], ['Dinuba', 36.5433, -119.3871],
+    ['Fowler', 36.6305, -119.6785], ['Kingsburg', 36.5138, -119.5540], ['Visalia', 36.3302, -119.2921], ['Tulare', 36.2077, -119.3473],
+    ['Hanford', 36.3275, -119.6457], ['Exeter', 36.2961, -119.1421], ['Mendota', 36.7536, -120.3816], ['Orange Cove', 36.6244, -119.3137],
+    ['Porterville', 36.0652, -119.0168], ['Lemoore', 36.3008, -119.7829], ['Chowchilla', 37.1230, -120.2602], ['Firebaugh', 36.8588, -120.4560],
+    ['Fresno', 36.7378, -119.7871],
+  ];
+  function homeArea(r) {
+    if (!r || !r.home_based) return null;
+    const hay = plain([r.neighborhood, r.address].filter(Boolean).join(' '));
+    // The first place named wins ("River Park, Fresno" -> River Park, "Fresno & Clovis" -> Fresno); longer names win ties
+    let hit = null, at = Infinity;
+    AREAS.forEach((a) => { const i = hay.indexOf(plain(a[0])); if (i >= 0 && (i < at || (i === at && a[0].length > hit[0].length))) { hit = a; at = i; } });
+    if (hit) return { label: hit[0], lat: hit[1], lng: hit[2] };
+    // Only a rough spot was saved: round it to about 2 km so it can't point at a house
+    if (r.latitude && r.longitude) return { label: r.neighborhood || 'Nearby', lat: Math.round(r.latitude * 50) / 50, lng: Math.round(r.longitude * 50) / 50 };
+    return null;
+  }
+  // How to order from a home kitchen: phone first, then their social page
+  function contactLinks(r) {
+    const out = [];
+    const digits = String((r && r.phone) || '').replace(/\D/g, '');
+    if (digits.length >= 10) { out.push({ label: 'Text', url: 'sms:+1' + digits.slice(-10) }); out.push({ label: 'Call', url: 'tel:+1' + digits.slice(-10) }); }
+    const h = (v) => String(v || '').trim().replace(/^@/, '').replace(/[^\w.]/g, '');
+    if (r && r.tiktok && h(r.tiktok)) out.push({ label: 'TikTok', url: 'https://www.tiktok.com/@' + h(r.tiktok) });
+    if (r && r.instagram && h(r.instagram)) out.push({ label: 'Instagram', url: 'https://www.instagram.com/' + h(r.instagram) });
+    return out;
   }
 
   // Returns { state: 'open'|'closed'|'unknown', label, todayText }
@@ -118,7 +154,7 @@
     const nx = nextStop(r);
     if (nx) return { state: 'closed', label: `Next: ${fmtTime(nx.start_time)} at ${nx.label}`, todayText };
     if (stopsToday(r).length) return { state: 'closed', label: 'Done for today', todayText };
-    if (r && r.home_based) return { state: 'closed', label: '🏠 Sells from home · not selling right now', todayText };
+    if (r && r.home_based && !rows.length) return { state: 'unknown', label: r.vendor_type === 'delivery' || r.delivers ? 'Home kitchen · order ahead, delivers' : 'Home kitchen · order ahead', todayText, home: true };
     if (!rows.length) return { state: 'unknown', label: 'Hours not posted', todayText };
     if (!today || today.is_closed) return { state: 'closed', label: 'Closed today', todayText };
     const o = toMin(today.open_time), c = toMin(today.close_time);
@@ -276,7 +312,7 @@
       }).catch(() => {});
     } catch (e) {}
   }
-  window.Truck = { tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, soon, stopsToday, extraSpots, currentStop, nextStop, upcomingStops, laAt, todayISO, plain, sameTimeSpots, orderInfo, deliveryArea, inArea, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
+  window.Truck = { tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, soon, stopsToday, extraSpots, currentStop, nextStop, upcomingStops, laAt, todayISO, plain, sameTimeSpots, orderInfo, deliveryArea, inArea, homeArea, contactLinks, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
 })();
 
 // Circular badge "logo" for vendors without a photo. Same name -> same badge every time.

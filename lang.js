@@ -4,6 +4,11 @@
 // (no accents, ñ, ¿ or ¡). If not, the whole heading stays in English so it never renders broken.
 (function () {
   var ES = {
+"Home kitchens": "Cocinas caseras",
+"Home kitchen": "Cocina casera",
+"Home kitchen · order ahead": "Cocina casera · pida con anticipación",
+"Home kitchen · order ahead, delivers": "Cocina casera · pida con anticipación, entrega a domicilio",
+"Text": "Mensaje",
 "Truck nights": "Noches de trocas",
 "✨ Want more taps? Make your pin glow from $1 a month →": "✨ ¿Quiere más clientes? Haga que su pin brille desde $1 al mes →",
 "Map supported by": "Mapa patrocinado por",
@@ -875,6 +880,8 @@
 "Price": "Precio"
   };
   var PATTERNS = [
+    [/^ · (.+) area\. Order ahead(, they deliver)?\. The pickup spot is shared when you order\.$/, function (m, a, dl) { return ' · zona de ' + a + '. Pida con anticipación' + (dl ? ', entregan a domicilio' : '') + '. Le dan el lugar para recoger cuando haga su pedido.'; }],
+    [/^They cook from home( in the (.+) area)?\. Order ahead( or ask about delivery)?, and they share the pickup spot when you order\. We never show a home address\.$/, function (m, x, a, dl) { return 'Cocinan desde casa' + (a ? ' en la zona de ' + a : '') + '. Pida con anticipación' + (dl ? ' o pregunte por entrega a domicilio' : '') + ' y le dan el lugar para recoger cuando haga su pedido. Nunca mostramos la dirección de una casa.'; }],
     [/^(\d+) ratings?$/, function (m, n) { return n + (n === '1' ? ' calificación' : ' calificaciones'); }],
     [/^(📍 )?(\d+) check-ins? this week$/, function (m, pin, n) { return (pin || '') + n + (n === '1' ? ' visita' : ' visitas') + ' esta semana'; }],
     [/^from (\d+) ratings?$/, function (m, n) { return 'de ' + n + (n === '1' ? ' calificación' : ' calificaciones'); }],

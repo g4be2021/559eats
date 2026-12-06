@@ -172,7 +172,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
 (async()=>{
   const id=new URLSearchParams(location.search).get('id')||window.TRUCK_ID||(location.pathname.match(/\/truck\/([0-9a-f-]{36})/)||[])[1];
   if(!id||!/^[0-9a-f-]{36}$/i.test(id)) return notFound();
-  const cols='id,name,foods,cuisine_type,neighborhood,address,latitude,longitude,phone,website,description,is_food_truck,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,menu,menu_photos,instagram,tiktok,facebook,accepts,is_featured,sponsored_until,sponsor_tier,hours_source,vendor_type,home_based,order_links,delivery_area';
+  const cols='id,name,foods,cuisine_type,neighborhood,address,latitude,longitude,phone,website,description,is_food_truck,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,menu,menu_photos,instagram,tiktok,facebook,accepts,is_featured,sponsored_until,sponsor_tier,hours_source,vendor_type,home_based,delivers,order_links,delivery_area';
   const [rows,hours,photos,stops]=await Promise.all([
     get(`restaurants?id=eq.${id}&select=${cols}&limit=1`),
     get(`hours?restaurant_id=eq.${id}&select=restaurant_id,day_of_week,open_time,close_time,is_closed`),
@@ -181,7 +181,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
   ]);
   const d=rows[0]; if(!d) return notFound(); d.stops=Array.isArray(stops)?stops:[]; Truck.trackView(d.id,'page');
   const cl=document.getElementById('claimLink'); if(cl) cl.href='/claim?truck='+d.id;
-  const st=Truck.status(d,hours), live=Truck.liveSpot(d), pos=Truck.position(d), icon=Truck.cuisineIcon(d.cuisine_type);
+  const st=Truck.status(d,hours), live=Truck.liveSpot(d), pos=Truck.position(d), home=d.home_based&&!live&&!Truck.nextStop(d)?Truck.homeArea(d):null, icon=Truck.cuisineIcon(d.cuisine_type);
 
   document.title=`${d.name} · ${d.cuisine_type||'Food truck'} in ${d.neighborhood||'Fresno'} · 559eats`;
   document.getElementById('metaDesc').content=`${d.name}: ${d.cuisine_type||'food truck'} in ${d.neighborhood||'the Fresno area'}. Hours, today's location, menu and directions on 559eats.`;
@@ -201,7 +201,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
 
   // action buttons
   const area=Truck.deliveryArea(d);
-  const dir=pos&&!area?Truck.directionsLinks(pos[0],pos[1],d.name):null;
+  const dir=pos&&!area&&!home?Truck.directionsLinks(pos[0],pos[1],d.name):null;
   const favOn=()=>Truck.favs().has(d.id);
 
 
@@ -227,20 +227,23 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
     document.getElementById('todaySec').style.display='block';document.getElementById('todaySec').classList.add('live-box');
     document.getElementById('todayText').innerHTML=`<strong>${esc(live.note||'Parked now')}</strong><div class="muted" style="font-size:.88rem;margin-top:2px">Here until ${esc(until)}</div>`;
   }
+  const homeHtml=(lbl)=>`<span class="muted">They cook from home${lbl?` in the ${esc(lbl)} area`:''}. Order ahead${d.delivers||d.vendor_type==='delivery'?' or ask about delivery':''}, and they share the pickup spot when you order. We never show a home address.</span>${Truck.contactLinks(d).length?`<div style="margin-top:8px">${Truck.contactLinks(d).map(w=>`<a href="${esc(w.url)}" ${w.url.startsWith('http')?'target="_blank" rel="noopener"':''} style="font-weight:700;margin-right:14px">${esc(w.label)}</a>`).join('')}</div>`:''}`;
   if(pos){
     const nx=!live&&Truck.nextStop(d);
     if(nx){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='Next spot today';document.getElementById('todayText').innerHTML=`<strong>${esc(nx.label)}</strong><div class="muted" style="font-size:.88rem;margin-top:2px">${esc(Truck.fmtTime(nx.start_time))} – ${esc(Truck.fmtTime(nx.end_time))}</div>`;}
+    else if(!live&&home){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='Home kitchen';document.getElementById('todayText').innerHTML=homeHtml(home.label);}
     else if(!live&&area){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='Delivery area';document.getElementById('todayText').innerHTML=`<span class="muted">Delivery only${area.miles?`, up to ${area.miles} miles`:''}${d.neighborhood?` around ${esc(d.neighborhood)}`:''}. The shaded area on the map is where they deliver.</span>`;}
     else if(!live){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='Usual spot';document.getElementById('todayText').innerHTML=`<span class="muted">${esc(d.address||d.neighborhood||'')}</span><div class="muted" style="font-size:.8rem;margin-top:4px">Trucks move. Check the status above before you head out.</div>`;}
     const multi=Truck.sameTimeSpots(d);
     if(multi.length){const openNow=Truck.currentStop(d)!=null;document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent=openNow?'Open now at':'Today at';document.getElementById('todayText').innerHTML=multi.map(x=>`<div><strong>${esc(x.label)}</strong> <span class="muted" style="font-size:.88rem">${esc(Truck.fmtTime(x.start_time))} – ${esc(Truck.fmtTime(x.end_time))}</span></div>`).join('');}
-    const mm=L.map('miniMap',{scrollWheelZoom:false,dragging:!L.Browser.mobile}).setView(pos,15);
+    const mm=L.map('miniMap',{scrollWheelZoom:false,dragging:!L.Browser.mobile}).setView(pos,home?12:15);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19}).addTo(mm);
     if(area){L.polygon(area.polygon,{color:'#1f9d55',weight:2,fillOpacity:0.15}).addTo(mm);mm.fitBounds(L.polygon(area.polygon).getBounds(),{padding:[10,10]});}
     if(multi.length>1){const b=L.latLngBounds(multi.map(x=>[x.latitude,x.longitude]));multi.slice(1).forEach(x=>L.marker([x.latitude,x.longitude],{title:x.label}).addTo(mm));mm.fitBounds(b.extend(pos),{padding:[30,30]});}
-    L.marker(pos,{icon:L.divIcon({className:'',html:`<div style="width:42px;height:42px;border-radius:50%;background:#fff;border:3px solid ${live?'#2563eb':st.state==='open'?'#1f9d55':st.state==='closed'?'#dc2626':'#b9aea9'};display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 3px 10px rgba(0,0,0,.25)">${Truck.badge(d,34)}</div>`,iconSize:[42,42],iconAnchor:[21,21]})}).addTo(mm);
+    if(home){L.circle(pos,{radius:2400,color:'#E8512A',weight:2,dashArray:'6 6',fillOpacity:0.08}).addTo(mm);}
+    else L.marker(pos,{icon:L.divIcon({className:'',html:`<div style="width:42px;height:42px;border-radius:50%;background:#fff;border:3px solid ${live?'#2563eb':st.state==='open'?'#1f9d55':st.state==='closed'?'#dc2626':'#b9aea9'};display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 3px 10px rgba(0,0,0,.25)">${Truck.badge(d,34)}</div>`,iconSize:[42,42],iconAnchor:[21,21]})}).addTo(mm);
   }
-  if(!pos&&d.home_based){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='🏠 Sells from home';document.getElementById('todayText').innerHTML='<span class="muted">Their pickup spot shows here only while they are selling. Check back or follow them for their next sale.</span>';}
+  if(!pos&&d.home_based){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='Home kitchen';document.getElementById('todayText').innerHTML=homeHtml(d.neighborhood);}
 
 
   document.getElementById('rDesc').textContent=d.description||`${d.name} is a ${d.cuisine_type?d.cuisine_type.toLowerCase()+' ':''}food truck${d.neighborhood?' in '+d.neighborhood:' in the Fresno area'}.`;
