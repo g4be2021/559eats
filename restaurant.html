@@ -344,7 +344,7 @@ function notFound(){
     const s=st&&st[0];
     if(s&&s.ratings){
       $('rateSum').innerHTML=`<b>${Number(s.avg_rating).toFixed(1)}</b><span class="rate-stars">${stars(s.avg_rating)}</span><span class="muted">${s.ratings} ${s.ratings===1?'rating':'ratings'}</span>`;
-      const addTag=(n)=>{const tags=$('tags');if(!tags)return;if(!tags.children.length&&n<25)return setTimeout(()=>addTag(n+1),200);if($('rateTag'))$('rateTag').remove();const t=document.createElement('span');t.className='tag';t.id='rateTag';t.textContent='⭐ '+Number(s.avg_rating).toFixed(1)+' ('+s.ratings+')';tags.prepend(t);};addTag(0);
+      const addTag=(n)=>{const tags=$('tags');if(!tags)return;if(!tags.children.length&&n<25)return setTimeout(()=>addTag(n+1),200);if($('rateTag'))$('rateTag').remove();const t=document.createElement('span');t.className='tag';t.id='rateTag';t.textContent='★ '+Number(s.avg_rating).toFixed(1)+' ('+s.ratings+')';tags.prepend(t);};addTag(0);
     }
     const c=ck&&ck[0]; $('checkinLine').textContent=c&&c.week?`${c.week} ${c.week===1?'check-in':'check-ins'} this week`:'';
     $('revList').innerHTML=(rev||[]).map(r=>`<div class="rev"><span class="rate-stars">${stars(r.rating)}</span> ${esc(r.comment)}<div class="who">${esc(r.reviewer_name||'Customer')} · ${new Date(r.created_at).toLocaleDateString()}</div></div>`).join('');
