@@ -4,6 +4,17 @@
 // (no accents, ñ, ¿ or ¡). If not, the whole heading stays in English so it never renders broken.
 (function () {
   var ES = {
+"Gold halo around your map pin": "Halo dorado alrededor de su pin",
+"Glowing gold halo, a star and a bigger pin": "Halo dorado que brilla, una estrella y un pin más grande",
+"Spinning gold ring and the biggest pin": "Anillo dorado que gira y el pin más grande",
+"All three make your pin glow and move you up the list. Premium has a spinning gold ring, the biggest pin with your name always showing, and is never grouped into a cluster bubble. Featured has a glowing gold halo, a star and a bigger pin. Spotlight has a thin gold halo. Customers still see if you are open or closed on every plan.": "Los tres hacen brillar su pin y lo suben en la lista. Premium tiene un anillo dorado que gira, el pin más grande con su nombre siempre visible, y nunca se agrupa con otros pins. Featured tiene un halo dorado que brilla, una estrella y un pin más grande. Spotlight tiene un halo dorado delgado. En todos los planes los clientes siguen viendo si está abierto o cerrado.",
+"Gold halo around your pin": "Halo dorado alrededor de su pin",
+"Glowing gold halo and a star": "Halo dorado que brilla y una estrella",
+"Bigger pin": "Pin más grande",
+"Spinning gold ring": "Anillo dorado que gira",
+"Biggest pin, name always showing": "El pin más grande, con su nombre siempre visible",
+"Gold halo on your pin": "Halo dorado en su pin",
+"Glowing gold halo + star": "Halo dorado que brilla + estrella",
 "24 hours of free Spotlight glow when your listing goes live": "24 horas gratis de brillo Spotlight cuando su listado salga en el mapa",
 "Make your pin glow": "Haga que su pin brille",
 "Stand out on the 559eats map from $1 a month. Cancel anytime.": "Destaque en el mapa de 559eats desde $1 al mes. Cancele cuando quiera.",
