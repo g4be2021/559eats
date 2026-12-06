@@ -100,16 +100,17 @@
 
   // Home kitchens never get an exact pin. They show at the middle of their town or neighborhood,
   // so customers know roughly where they are without anyone's home address being on the map.
+  // [name, lat, lng, radius in meters covering that town or neighborhood]
   const AREAS = [
-    ['River Park', 36.8560, -119.7780], ['Tower District', 36.7655, -119.7975], ['Fig Garden', 36.8270, -119.8180],
-    ['Southeast Fresno', 36.7240, -119.7420], ['South Fresno', 36.7050, -119.7750], ['West Fresno', 36.7150, -119.8200],
-    ['North Fresno', 36.8400, -119.7850], ['Central Fresno', 36.7700, -119.7850], ['East Fresno', 36.7600, -119.7150], ['Downtown Fresno', 36.7360, -119.7890],
-    ['Clovis', 36.8252, -119.7029], ['Sanger', 36.7080, -119.5560], ['Selma', 36.5708, -119.6121], ['Madera', 36.9613, -120.0607],
-    ['Kerman', 36.7236, -120.0599], ['Reedley', 36.5963, -119.4504], ['Parlier', 36.6116, -119.5271], ['Dinuba', 36.5433, -119.3871],
-    ['Fowler', 36.6305, -119.6785], ['Kingsburg', 36.5138, -119.5540], ['Visalia', 36.3302, -119.2921], ['Tulare', 36.2077, -119.3473],
-    ['Hanford', 36.3275, -119.6457], ['Exeter', 36.2961, -119.1421], ['Mendota', 36.7536, -120.3816], ['Orange Cove', 36.6244, -119.3137],
-    ['Porterville', 36.0652, -119.0168], ['Lemoore', 36.3008, -119.7829], ['Chowchilla', 37.1230, -120.2602], ['Firebaugh', 36.8588, -120.4560],
-    ['Fresno', 36.7378, -119.7871],
+    ['River Park', 36.8560, -119.7780, 2200], ['Tower District', 36.7655, -119.7975, 1600], ['Fig Garden', 36.8270, -119.8180, 2200],
+    ['Southeast Fresno', 36.7300, -119.7350, 3500], ['South Fresno', 36.7050, -119.7750, 3000], ['West Fresno', 36.7200, -119.8150, 3000],
+    ['North Fresno', 36.8400, -119.7850, 3500], ['Central Fresno', 36.7750, -119.7850, 3000], ['East Fresno', 36.7600, -119.7150, 3000], ['Downtown Fresno', 36.7360, -119.7890, 1500],
+    ['Clovis', 36.8252, -119.7029, 5500], ['Sanger', 36.7080, -119.5560, 2500], ['Selma', 36.5708, -119.6121, 2500], ['Madera', 36.9613, -120.0607, 4500],
+    ['Kerman', 36.7236, -120.0599, 2000], ['Reedley', 36.5963, -119.4504, 2800], ['Parlier', 36.6116, -119.5271, 1800], ['Dinuba', 36.5433, -119.3871, 2500],
+    ['Fowler', 36.6305, -119.6785, 1800], ['Kingsburg', 36.5138, -119.5540, 2200], ['Visalia', 36.3302, -119.2921, 7000], ['Tulare', 36.2077, -119.3473, 5000],
+    ['Hanford', 36.3275, -119.6457, 5000], ['Exeter', 36.2961, -119.1421, 2000], ['Mendota', 36.7536, -120.3816, 2000], ['Orange Cove', 36.6244, -119.3137, 1500],
+    ['Porterville', 36.0652, -119.0168, 5000], ['Lemoore', 36.3008, -119.7829, 3500], ['Chowchilla', 37.1230, -120.2602, 3000], ['Firebaugh', 36.8588, -120.4560, 2000],
+    ['Fresno', 36.7900, -119.7900, 10000],
   ];
   function homeArea(r) {
     if (!r || !r.home_based) return null;
@@ -117,9 +118,9 @@
     // The first place named wins ("River Park, Fresno" -> River Park, "Fresno & Clovis" -> Fresno); longer names win ties
     let hit = null, at = Infinity;
     AREAS.forEach((a) => { const i = hay.indexOf(plain(a[0])); if (i >= 0 && (i < at || (i === at && a[0].length > hit[0].length))) { hit = a; at = i; } });
-    if (hit) return { label: hit[0], lat: hit[1], lng: hit[2] };
+    if (hit) return { label: hit[0], lat: hit[1], lng: hit[2], radius: hit[3] };
     // Only a rough spot was saved: round it to about 2 km so it can't point at a house
-    if (r.latitude && r.longitude) return { label: r.neighborhood || 'Nearby', lat: Math.round(r.latitude * 50) / 50, lng: Math.round(r.longitude * 50) / 50 };
+    if (r.latitude && r.longitude) return { label: r.neighborhood || 'Nearby', lat: Math.round(r.latitude * 50) / 50, lng: Math.round(r.longitude * 50) / 50, radius: 2000 };
     return null;
   }
   // How to order from a home kitchen: phone first, then their social page

@@ -531,7 +531,7 @@
         m.bindPopup(() => popupHtml(t), { maxWidth: 300, autoPanPaddingTopLeft: [20, 80] });
         m.on('popupopen', () => { select(t.id, false); loadPhoto(t); Truck.trackView(t.id, 'map'); history.replaceState(null, '', '?truck=' + t.id); });
         if (t._area) { let ar = null; m.on('popupopen', () => { ar = L.polygon(t._area.polygon, { color: '#1f9d55', weight: 2, fillOpacity: 0.12, interactive: false }).addTo(map); }); m.on('popupclose', () => { if (ar) map.removeLayer(ar); }); }
-        if (t._home) { let hc = null; m.on('popupopen', () => { hc = L.circle([t._home.lat, t._home.lng], { radius: 2400, color: '#E8512A', weight: 2, dashArray: '6 6', fillOpacity: 0.06, interactive: false }).addTo(map); }); m.on('popupclose', () => { if (hc) map.removeLayer(hc); }); }
+        if (t._home) { let hc = null; m.on('popupopen', () => { hc = L.circle([t._home.lat, t._home.lng], { radius: t._home.radius || 3000, color: '#E8512A', weight: 2, dashArray: '6 6', fillOpacity: 0.06, interactive: false }).addTo(map); }); m.on('popupclose', () => { if (hc) map.removeLayer(hc); }); }
         m.on('popupclose', () => { if (selected === t.id) select(null, false); history.replaceState(null, '', location.pathname); });
         (t._tier === 3 ? premiumLayer : cluster).addLayer(m); markers[t.id] = m;
         // More than one spot open at the same time: one pin per extra spot
@@ -569,7 +569,7 @@
         const m = L.marker([area.lat, area.lng], { icon, zIndexOffset: 250, riseOnHover: true, title: `${n} home kitchens · ${area.label}` });
         m.bindPopup(() => `<div class="hk-pop"><div class="pop-body"><div class="pop-name">Home kitchens</div><div class="pop-meta">${esc(area.label)} area · order ahead, pickup spot shared when you order</div><div class="hk-list">${items.map((t) => { const ways = Truck.contactLinks(t); return `<div class="hk-row"><div class="hk-badge">${Truck.badge(t, 38)}</div><div class="hk-info"><a class="hk-name" href="/truck/${t.id}">${esc(t.name)}</a><div class="hk-sub">${esc([t.cuisine_type, t.delivers || t.vendor_type === 'delivery' ? 'Delivers' : ''].filter(Boolean).join(' · '))}</div><div class="hk-ways">${ways.map((w, i) => `<a class="${i === 0 ? 'primary' : ''}" href="${esc(w.url)}" ${w.url.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${esc(w.label)}</a>`).join('')}<a href="/truck/${t.id}">Info</a></div></div></div>`; }).join('')}</div></div></div>`, { maxWidth: 300, minWidth: 260, autoPanPaddingTopLeft: [20, 80] });
         let hc = null;
-        m.on('popupopen', () => { hc = L.circle([area.lat, area.lng], { radius: 3200, color: '#E8512A', weight: 2, dashArray: '6 6', fillOpacity: 0.06, interactive: false }).addTo(map); });
+        m.on('popupopen', () => { hc = L.circle([area.lat, area.lng], { radius: area.radius || 3000, color: '#E8512A', weight: 2, dashArray: '6 6', fillOpacity: 0.06, interactive: false }).addTo(map); });
         m.on('popupclose', () => { if (hc) map.removeLayer(hc); });
         homeLayer.addLayer(m);
         items.forEach((t) => { markers[t.id] = m; });
