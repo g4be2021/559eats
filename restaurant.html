@@ -240,7 +240,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19}).addTo(mm);
     if(area){L.polygon(area.polygon,{color:'#1f9d55',weight:2,fillOpacity:0.15}).addTo(mm);mm.fitBounds(L.polygon(area.polygon).getBounds(),{padding:[10,10]});}
     if(multi.length>1){const b=L.latLngBounds(multi.map(x=>[x.latitude,x.longitude]));multi.slice(1).forEach(x=>L.marker([x.latitude,x.longitude],{title:x.label}).addTo(mm));mm.fitBounds(b.extend(pos),{padding:[30,30]});}
-    if(home){L.circle(pos,{radius:2400,color:'#E8512A',weight:2,dashArray:'6 6',fillOpacity:0.08}).addTo(mm);}
+    if(home){const hc=L.circle(pos,{radius:home.radius||3000,color:'#E8512A',weight:2,dashArray:'6 6',fillOpacity:0.08}).addTo(mm);mm.fitBounds(hc.getBounds(),{padding:[8,8]});}
     else L.marker(pos,{icon:L.divIcon({className:'',html:`<div style="width:42px;height:42px;border-radius:50%;background:#fff;border:3px solid ${live?'#2563eb':st.state==='open'?'#1f9d55':st.state==='closed'?'#dc2626':'#b9aea9'};display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 3px 10px rgba(0,0,0,.25)">${Truck.badge(d,34)}</div>`,iconSize:[42,42],iconAnchor:[21,21]})}).addTo(mm);
   }
   if(!pos&&d.home_based){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='Home kitchen';document.getElementById('todayText').innerHTML=homeHtml(d.neighborhood);}
