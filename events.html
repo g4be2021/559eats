@@ -59,7 +59,7 @@ const {esc}=Truck;
         <div class="ev-date"><span class="m">${s.toLocaleDateString('en-US',{...tz,month:'short'})}</span><span class="d">${s.toLocaleDateString('en-US',{...tz,day:'numeric'})}</span><span class="w">${s.toLocaleDateString('en-US',{...tz,weekday:'short'})}</span></div>
         <div class="ev-body">
           <h3>${esc(e.title)}</h3>
-          <div class="ev-meta">🕒 ${esc(time)}${e.venue?' · 📍 '+esc(e.venue):''}${e.address?' · '+esc(e.address):''}</div>
+          <div class="ev-meta">${esc(time)}${e.venue?' · '+esc(e.venue):''}${e.address?' · '+esc(e.address):''}</div>
           ${e.description?`<div class="ev-desc">${esc(e.description)}</div>`:''}
           ${ts.length?`<div class="ev-trucks">${ts.map(t=>`<a href="/truck/${t.id}">${Truck.cuisineIcon(t.cuisine_type)} ${esc(t.name)}</a>`).join('')}</div>`:''}
           <div class="ev-actions">${dir?`<a class="primary" href="${dir.google}" target="_blank" rel="noopener">Directions</a>`:''}${link?`<a href="${esc(link)}" target="_blank" rel="noopener">Details</a>`:''}<a href="#" onclick="Truck.share(${esc(JSON.stringify(e.title))},location.href);return false">Share</a></div>

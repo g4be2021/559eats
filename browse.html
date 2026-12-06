@@ -49,7 +49,7 @@
 </div>
 <div class="bar"><div class="bar-in">
   <input type="search" id="q" placeholder="Search trucks, food, area..." autocomplete="off">
-  <button class="near" id="near">📍 Near me</button>
+  <button class="near" id="near">Near me</button>
   <select id="sort"><option value="best">Sort: Best match</option><option value="az">Sort: A to Z</option><option value="open">Sort: Open now first</option></select>
 </div><div class="chips" id="chips"></div></div>
 <div class="meta" id="meta">Loading trucks...</div>
@@ -66,9 +66,9 @@ const rank=t=>t._live?0:t._s.state==='open'?1:t._s.state==='unknown'?2:3;
 function enrich(){trucks.forEach(t=>{t._s=Truck.status(t,hours);t._live=Truck.liveSpot(t);t._tier=Truck.tier(t);t._icon=Truck.cuisineIcon(t.cuisine_type);t._order=Truck.orderInfo(t);if(Truck.deliveryArea(t))t._order.delivers=true;const p=Truck.position(t);t._dist=me&&p?Truck.distanceMiles(me,p):null;});}
 function chips(){
   const c={};trucks.forEach(t=>{const k=(t.neighborhood||'').trim();if(k)c[k]=(c[k]||0)+1;});
-  const base=[['all','All'],['open','🟢 Open now'],['live','📍 Here today'],...(trucks.some(t=>t._order&&t._order.delivers)?[['deliv','🛵 Delivers']]:[]),...(trucks.some(t=>t._order&&t._order.orderAhead)?[['order','📲 Order online']]:[]),['photo','📷 Has photos'],['fav','❤ Saved']];
+  const base=[['all','All'],['open','Open now'],['live','Here today'],...(trucks.some(t=>t._order&&t._order.delivers)?[['deliv','Delivers']]:[]),...(trucks.some(t=>t._order&&t._order.orderAhead)?[['order','Order online']]:[]),['photo','Has photos'],['fav','Saved']];
   const vt={};trucks.forEach(t=>{const v=t.vendor_type||'truck';if(v!=='truck')vt[v]=(vt[v]||0)+1;});
-  const types=Object.keys(vt).map(v=>['v:'+v,({trailer:'Trailers',cart:'Carts',bike:'Bike carts',stand:'Canopies & stands',popup:'Pop-ups',delivery:'🛵 Delivery only'})[v]]);
+  const types=Object.keys(vt).map(v=>['v:'+v,({trailer:'Trailers',cart:'Carts',bike:'Bike carts',stand:'Canopies & stands',popup:'Pop-ups',delivery:'Delivery only'})[v]]);
   const areas=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k])=>['a:'+k,k]);
   document.getElementById('chips').innerHTML=[...base,...types,...areas].map(([k,l])=>`<button class="chip ${f.chip===k?'on':''}" data-k="${esc(k)}">${esc(l)}</button>`).join('');
 }
@@ -107,8 +107,8 @@ function render(){
       </div>
       <div class="bd"><div class="nm">${esc(t.name)}</div>
         <div class="sub">${esc([t.cuisine_type,t._live?t._live.note:t.neighborhood].filter(Boolean).join(' · '))}${t._dist!=null?' · '+t._dist.toFixed(1)+' mi':''}</div>
-        ${t.special&&Truck.future(t.special_until)?`<div class="sp">⭐ ${esc(t.special)}</div>`:''}
-        <div class="ft">${t._s.todayText?`<span>Today ${esc(t._s.todayText)}</span>`:''}${t._order&&t._order.delivers?'<span>🛵 Delivers</span>':t._order&&t._order.orderAhead?'<span>📲 Order online</span>':''}</div>
+        ${t.special&&Truck.future(t.special_until)?`<div class="sp"><b>Special:</b> ${esc(t.special)}</div>`:''}
+        <div class="ft">${t._s.todayText?`<span>Today ${esc(t._s.todayText)}</span>`:''}${t._order&&t._order.delivers?'<span>Delivers</span>':t._order&&t._order.orderAhead?'<span>Order online</span>':''}</div>
       </div></a>`;}).join(''):`<div class="empty">${f.chip==='fav'?'Tap ♡ on any truck to save it here.':f.chip==='live'?'No trucks have posted today\'s spot yet.':'No trucks match that.'}</div>`;
 }
 document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;f.chip=f.chip===b.dataset.k&&b.dataset.k!=='all'?'all':b.dataset.k;chips();render();});
@@ -117,8 +117,8 @@ let tm;document.getElementById('q').addEventListener('input',e=>{clearTimeout(tm
 document.getElementById('sort').addEventListener('change',e=>{f.sort=e.target.value;render();});
 document.getElementById('near').addEventListener('click',()=>{const b=document.getElementById('near');
   if(me){me=null;b.classList.remove('on');render();return;}
-  if(!navigator.geolocation)return;b.textContent='📍 Finding...';
-  navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];b.textContent='📍 Near me';b.classList.add('on');render();},()=>{b.textContent='📍 Near me';},{timeout:10000});});
+  if(!navigator.geolocation)return;b.textContent='Finding...';
+  navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];b.textContent='Near me';b.classList.add('on');render();},()=>{b.textContent='Near me';},{timeout:10000});});
 (async()=>{
   try{
     const cols='id,name,cuisine_type,neighborhood,address,latitude,longitude,description,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,is_featured,sponsored_until,sponsor_tier,vendor_type,home_based,order_links,delivery_area';

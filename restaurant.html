@@ -24,7 +24,7 @@
   .act:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(45,26,20,.10);border-color:#d8ccc3}
   .act svg{width:17px;height:17px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .act.quiet{background:transparent;box-shadow:none;border-color:transparent;color:#8a5a44;text-decoration:underline;text-underline-offset:3px;padding-left:6px;padding-right:6px}
-  @media(max-width:640px){.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions .act.primary{grid-column:1/-1}.actions .act.quiet{grid-column:1/-1}}
+  @media(max-width:640px){.actions{display:flex;flex-wrap:wrap;gap:10px}.actions .act{flex:1 1 calc(50% - 5px)}.actions .act.primary:first-child{flex-basis:100%}.actions .act.quiet{flex-basis:100%}}
   .sec h2 .ico,.info-row .ico{display:inline-flex}.ico svg{width:18px;height:18px;stroke:#b5542f;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .sec h2 .ico{margin-right:8px;vertical-align:-2px}
   .act.primary{background:#2d1a14;border-color:#2d1a14;color:#fff3e8;box-shadow:0 4px 14px rgba(45,26,20,.22)}
@@ -67,6 +67,18 @@
   .rpt{margin-top:12px;border-top:1px solid #f2ece8;padding-top:10px}
   .rpt-link{background:none;border:none;color:var(--orange-dark);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;padding:0}
   .rpt-form{display:grid;gap:8px;margin-top:8px}
+  [hidden]{display:none!important}
+  #claim{margin-bottom:18px}
+  @media(max-width:860px){.layout{display:flex;flex-direction:column;gap:0}.layout>main,.layout>aside{display:contents}
+    #special{order:0}#todaySec{order:1}#schedSec{order:2}#hoursSec{order:3}#aboutSec{order:4}#menuSec{order:5}#photoSec{order:6}#infoSec{order:7}#rateSec{order:8}#claim{order:9}#nearbySec{order:10}
+    #claim{margin-bottom:18px}}
+  .soc{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .soc a{flex:1 1 calc(50% - 4px);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid #e6ddd6;background:#fff;color:#2d1a14;font-weight:600;font-size:.86rem;text-decoration:none;transition:border-color .15s,box-shadow .15s,transform .15s}
+  .soc a:hover{border-color:#d8ccc3;box-shadow:0 4px 12px rgba(45,26,20,.08);transform:translateY(-1px)}
+  .soc a svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .soc a.s-tt svg{stroke:#111}.soc a.s-ig svg{stroke:#d62976}.soc a.s-fb svg{stroke:#1877f2}.soc a.s-web svg{stroke:#b5542f}
+  .info-h{font-size:.8rem;color:var(--muted);font-weight:600;margin:16px 0 6px}
+  .home-note{font-size:.92rem;color:var(--muted)}
   .rpt-form textarea,.rpt-form input[type=email]{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:9px 11px;font:inherit;font-size:.88rem;resize:vertical}
   .rpt-form .act{justify-content:center}
   .rpt-done{font-size:.85rem;color:#1f9d55;font-weight:600;margin-top:8px}
@@ -89,6 +101,9 @@
     cam:'<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5"/></svg>',
     globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>',
     card:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
+    msg:'<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    tiktok:'<svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.3 4.6 5 5"/></svg>',
+    fb:'<svg viewBox="0 0 24 24"><path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V9H6.5v3.5H9V21h3.5v-8.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15z"/></svg>',
     users:'<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
   };
   window.ico=(k)=>`<span class="ico">${IC[k]}</span>`;
@@ -133,7 +148,7 @@
     </div>
   </main>
   <aside>
-    <div class="sec"><h2>Hours</h2><div id="hours"><span class="muted">Loading&hellip;</span></div><div class="rpt"><button type="button" class="rpt-link" id="rptOpen">Hours or location wrong? Tell us</button>
+    <div class="sec" id="hoursSec"><h2>Hours</h2><div id="hours"><span class="muted">Loading&hellip;</span></div><div class="rpt"><button type="button" class="rpt-link" id="rptOpen">Hours or location wrong? Tell us</button>
       <form id="rptForm" class="rpt-form" hidden>
         <textarea id="rptMsg" maxlength="1000" rows="3" placeholder="What's wrong? Example: closed on Mondays now, or parks at Shaw &amp; Blackstone." required></textarea>
         <input type="email" id="rptEmail" maxlength="200" placeholder="Your email (optional, if you want a reply)">
@@ -142,7 +157,7 @@
       </form><div class="rpt-done" id="rptDone" hidden>Thanks! We'll check it and fix the listing.</div></div></div>
     <div class="sec" id="infoSec"></div>
     <div class="claim" id="claim">Is this your truck? <a href="/login.html">Owner sign in</a> or <a href="/claim" id="claimLink">claim this listing</a> to update your hours, location and menu.</div>
-    <div class="sec" style="margin-top:18px" id="nearbySec"><h2>More trucks</h2><div class="nearby" id="nearby"></div></div>
+    <div class="sec" id="nearbySec"><h2>More trucks</h2><div class="nearby" id="nearby"></div></div>
   </aside>
 </div>
 <div class="lightbox" id="lightbox" onclick="this.style.display='none'"><img id="lbImg" alt=""></div>
@@ -193,7 +208,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
   document.getElementById('tags').innerHTML=[
     `<span class="tag ${live?'live':st.state==='open'?'open':''}">${esc(st.label)}</span>`,
     d.cuisine_type?`<span class="tag">${esc(d.cuisine_type)}</span>`:'',
-    d.vendor_type&&d.vendor_type!=='truck'?`<span class="tag">${esc(Truck.VENDOR_TYPES[d.vendor_type]||'')}</span>`:'',
+    d.vendor_type&&d.vendor_type!=='truck'&&!d.home_based?`<span class="tag">${esc(Truck.VENDOR_TYPES[d.vendor_type]||'')}</span>`:'',
     d.neighborhood?`<span class="tag">${esc(d.neighborhood)}</span>`:'',
     Truck.orderInfo(d).delivers||Truck.deliveryArea(d)?`<span class="tag">Delivers</span>`:'',
     Truck.tier(d)?`<span class="tag" style="background:${Truck.tier(d)===3?'linear-gradient(90deg,#f5b301,#ffd95a);color:#1a1310':Truck.tier(d)===2?'#fff4cc;color:#8a6200':'#f9ede8;color:#c73e18'}">★ ${Truck.TIERS[Truck.tier(d)]}</span>`:'',
@@ -203,11 +218,15 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
   const area=Truck.deliveryArea(d);
   const dir=pos&&!area&&!home?Truck.directionsLinks(pos[0],pos[1],d.name):null;
   const favOn=()=>Truck.favs().has(d.id);
+  const ig=Truck.instagramUrl(d.instagram), fb=Truck.safeUrl(d.facebook), web=Truck.safeUrl(d.website), tt=d.tiktok?`https://www.tiktok.com/@${encodeURIComponent(String(d.tiktok).replace(/^@/,''))}`:null;
 
 
   
   const renderActions=()=>{document.getElementById('actions').innerHTML=[
     dir?`<a class="act primary" href="${dir.google}" target="_blank" rel="noopener">${IC.nav}<span>Directions</span></a>`:'',
+    home&&d.phone?`<a class="act primary" href="sms:${esc(d.phone.replace(/[^\d+]/g,''))}">${IC.msg}<span>Text to order</span></a>`:'',
+    home&&!d.phone&&tt?`<a class="act primary" href="${esc(tt)}" target="_blank" rel="noopener">${IC.tiktok}<span>Order on TikTok</span></a>`:'',
+    home&&!d.phone&&!tt&&ig?`<a class="act primary" href="${esc(ig)}" target="_blank" rel="noopener">${IC.cam}<span>Order on Instagram</span></a>`:'',
     d.phone?`<a class="act" href="tel:${esc(d.phone)}">${IC.phone}<span>Call</span></a>`:'',
     ...Truck.orderInfo(d).links.map(o=>`<a class="act primary" href="${esc(o.url)}" target="_blank" rel="noopener">${IC.bag}<span>${esc(o.label)}</span></a>`),
     `<a class="act" href="/?truck=${d.id}${DEMO?'&demo=1':''}">${IC.map}<span>See on map</span></a>`,
@@ -218,6 +237,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
     document.getElementById('favBtn').onclick=()=>{Truck.toggleFav(d.id);renderActions();};
   };
   renderActions();
+  if(d.home_based&&!live) document.getElementById('rateSec').style.display='none';
 
   if(d.special&&Truck.future(d.special_until)){
     document.getElementById('special').innerHTML=`<div class="special">${esc(d.special)}<small>Today's special</small></div>`;
@@ -227,7 +247,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
     document.getElementById('todaySec').style.display='block';document.getElementById('todaySec').classList.add('live-box');
     document.getElementById('todayText').innerHTML=`<strong>${esc(live.note||'Parked now')}</strong><div class="muted" style="font-size:.88rem;margin-top:2px">Here until ${esc(until)}</div>`;
   }
-  const homeHtml=(lbl)=>`<span class="muted">They cook from home${lbl?` in the ${esc(lbl)} area`:''}. Order ahead${d.delivers||d.vendor_type==='delivery'?' or ask about delivery':''}, and they share the pickup spot when you order. We never show a home address.</span>${Truck.contactLinks(d).length?`<div style="margin-top:8px">${Truck.contactLinks(d).map(w=>`<a href="${esc(w.url)}" ${w.url.startsWith('http')?'target="_blank" rel="noopener"':''} style="font-weight:700;margin-right:14px">${esc(w.label)}</a>`).join('')}</div>`:''}`;
+  const homeHtml=(lbl)=>`<div class="home-note">They cook from home${lbl?` in the ${esc(lbl)} area`:''}. Order ahead${d.delivers||d.vendor_type==='delivery'?' or ask about delivery':''}, and they share the pickup spot when you order. We never show a home address.</div>`;
   if(pos){
     const nx=!live&&Truck.nextStop(d);
     if(nx){document.getElementById('todaySec').style.display='block';document.querySelector('#todaySec h2').textContent='Next spot today';document.getElementById('todayText').innerHTML=`<strong>${esc(nx.label)}</strong><div class="muted" style="font-size:.88rem;margin-top:2px">${esc(Truck.fmtTime(nx.start_time))} – ${esc(Truck.fmtTime(nx.end_time))}</div>`;}
@@ -261,7 +281,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
   // weekly hours, today highlighted
   const today=Truck.nowLocal().day;
   const order=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-  document.getElementById('hours').innerHTML=hours.length?order.map(day=>{const h=hours.find(x=>x.day_of_week===day);const txt=!h?'—':h.is_closed?'Closed':`${Truck.fmtTime(h.open_time)} – ${Truck.fmtTime(h.close_time)}`;return `<div class="hours-row ${day===today?'today':''}"><span>${day}</span><span>${esc(txt)}</span></div>`;}).join('')+(d.hours_source==='google'?'<div class="muted" style="font-size:.8rem;margin-top:8px">Hours from Google. Not yet confirmed by the truck, so check before you go.</div>':''):'<span class="muted">This truck hasn\'t posted hours yet. Call or check their social media before heading out.</span>';
+  document.getElementById('hours').innerHTML=hours.length?order.map(day=>{const h=hours.find(x=>x.day_of_week===day);const txt=!h?'—':h.is_closed?'Closed':`${Truck.fmtTime(h.open_time)} – ${Truck.fmtTime(h.close_time)}`;return `<div class="hours-row ${day===today?'today':''}"><span>${day}</span><span>${esc(txt)}</span></div>`;}).join('')+(d.hours_source==='google'?'<div class="muted" style="font-size:.8rem;margin-top:8px">Hours from Google. Not yet confirmed by the truck, so check before you go.</div>':''):(d.home_based?'<span class="muted">No set hours. They cook to order, so message them to order ahead.</span>':'<span class="muted">This truck hasn\'t posted hours yet. Call or check their social media before heading out.</span>');
 
   // "Hours wrong?" report -> admin Inbox (contact_messages)
   document.getElementById('rptOpen').onclick=()=>{document.getElementById('rptForm').hidden=false;document.getElementById('rptOpen').hidden=true;document.getElementById('rptMsg').focus();};
@@ -276,17 +296,20 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
     }catch(err){btn.disabled=false;btn.textContent='Send';toast(err.message||'Could not send. Try again.');}
   };
 
-  const ig=Truck.instagramUrl(d.instagram), fb=Truck.safeUrl(d.facebook), web=Truck.safeUrl(d.website);
   const info=[
     d.phone?`<div class="info-row">${ico('phone')}<div><strong>Phone</strong><a href="tel:${esc(d.phone)}">${esc(d.phone)}</a></div></div>`:'',
     d.address?`<div class="info-row">${ico('pin')}<div><strong>Usual spot</strong><a href="${dir?dir.google:'#'}" target="_blank" rel="noopener">${esc(d.address)}</a></div></div>`:'',
-    ig?`<div class="info-row">${ico('cam')}<div><strong>Instagram</strong><a href="${esc(ig)}" target="_blank" rel="noopener">${esc(d.instagram)}</a></div></div>`:'',
-    d.tiktok?`<div class="info-row">${ico('cam')}<div><strong>TikTok</strong><a href="https://www.tiktok.com/@${encodeURIComponent(String(d.tiktok).replace(/^@/,''))}" target="_blank" rel="noopener">${esc(d.tiktok)}</a></div></div>`:'',
-    fb?`<div class="info-row">${ico('users')}<div><strong>Facebook</strong><a href="${esc(fb)}" target="_blank" rel="noopener">Facebook page</a></div></div>`:'',
-    web?`<div class="info-row">${ico('globe')}<div><strong>Website</strong><a href="${esc(web)}" target="_blank" rel="noopener">${esc(web.replace(/^https?:\/\//,''))}</a></div></div>`:'',
     Array.isArray(d.accepts)&&d.accepts.length?`<div class="info-row">${ico('card')}<div><strong>Payment</strong><div class="pay">${d.accepts.map(a=>`<span>${esc(a)}</span>`).join('')}</div></div></div>`:'',
   ].join('');
-  document.getElementById('infoSec').innerHTML='<h2>Info</h2>'+info;
+  const webIsSocial=web&&/tiktok\.com|instagram\.com|facebook\.com/i.test(web);
+  const socials=[
+    tt?`<a class="s-tt" href="${esc(tt)}" target="_blank" rel="noopener">${IC.tiktok}<span>TikTok</span></a>`:'',
+    ig?`<a class="s-ig" href="${esc(ig)}" target="_blank" rel="noopener">${IC.cam}<span>Instagram</span></a>`:'',
+    fb?`<a class="s-fb" href="${esc(fb)}" target="_blank" rel="noopener">${IC.fb}<span>Facebook</span></a>`:'',
+    web&&!webIsSocial?`<a class="s-web" href="${esc(web)}" target="_blank" rel="noopener">${IC.globe}<span>Website</span></a>`:'',
+  ].join('');
+  document.getElementById('infoSec').innerHTML='<h2>Info</h2>'+info+(socials?`<div class="info-h">${info?'Follow':'Follow and order'}</div><div class="soc">${socials}</div>`:'');
+  if(!info&&!socials) document.getElementById('infoSec').style.display='none';
 
   // nearby trucks, closest first
   const others=await get(`restaurants?select=id,name,cuisine_type,neighborhood,latitude,longitude&is_active=eq.true&id=neq.${id}&limit=500`);
@@ -327,7 +350,7 @@ function notFound(){
     $('revList').innerHTML=(rev||[]).map(r=>`<div class="rev"><span class="rate-stars">${stars(r.rating)}</span> ${esc(r.comment)}<div class="who">${esc(r.reviewer_name||'Customer')} · ${new Date(r.created_at).toLocaleDateString()}</div></div>`).join('');
   }
   let pick=0;
-  function showForm(){ $('rateForm').hidden=false; $('checkinBtn').hidden=true; $('checkinMsg').textContent='✅ You checked in here. Rate your visit:'; }
+  function showForm(){ $('rateForm').hidden=false; $('checkinBtn').hidden=true; $('checkinMsg').textContent='You checked in here. Rate your visit:'; }
   $('stars').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;pick=Number(b.dataset.v);[...$('stars').children].forEach(x=>x.classList.toggle('on',Number(x.dataset.v)<=pick));});
   $('checkinBtn').onclick=()=>{
     const btn=$('checkinBtn'),msg=$('checkinMsg');

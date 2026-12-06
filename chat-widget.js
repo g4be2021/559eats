@@ -35,12 +35,13 @@
   @media(max-width:760px){.ec-btn{bottom:84px}.ec-panel{bottom:150px}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
+  const CHAT_IC = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>', X_IC = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   const btn = document.createElement('button');
-  btn.className = 'ec-btn'; btn.setAttribute('aria-label', 'Chat with 559eats'); btn.textContent = '💬';
+  btn.className = 'ec-btn'; btn.setAttribute('aria-label', 'Chat with 559eats'); btn.innerHTML = CHAT_IC;
   const panel = document.createElement('div');
   panel.className = 'ec-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '559eats chat');
   panel.innerHTML = `
-    <div class="ec-head"><div><b>559eats</b><span>Ask about trucks, hours, catering or listing your truck</span></div><button class="ec-x" aria-label="Close">✕</button></div>
+    <div class="ec-head"><div><b>559eats</b><span>Ask about trucks, hours or listing your truck</span></div><button class="ec-x" aria-label="Close">✕</button></div>
     <div class="ec-body"></div>
     <div class="ec-sug"></div>
     <form class="ec-form"><input type="text" placeholder="Type a message..." maxlength="600" autocomplete="off"><button type="submit">Send</button></form>
@@ -71,8 +72,8 @@
     }
     save(); send.disabled = false; render(); input.focus();
   }
-  btn.addEventListener('click', () => { const o = panel.classList.toggle('open'); btn.textContent = o ? '✕' : '💬'; if (o) { render(); if (!matchMedia('(pointer: coarse)').matches) input.focus(); } });
-  panel.querySelector('.ec-x').addEventListener('click', () => { panel.classList.remove('open'); btn.textContent = '💬'; });
+  btn.addEventListener('click', () => { const o = panel.classList.toggle('open'); btn.innerHTML = o ? X_IC : CHAT_IC; if (o) { render(); if (!matchMedia('(pointer: coarse)').matches) input.focus(); } });
+  panel.querySelector('.ec-x').addEventListener('click', () => { panel.classList.remove('open'); btn.innerHTML = CHAT_IC; });
   form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
   sug.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
 })();
