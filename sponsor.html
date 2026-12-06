@@ -140,7 +140,7 @@
   const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndscHVndGVveWNvdXZ2bmhhbW5tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MzY3MjksImV4cCI6MjA5MTQxMjcyOX0.RndK-tL1KG7Yg23JxtMqRlv5rECd6ppJubwNwoM2d5g';
   const H={apikey:KEY,Authorization:'Bearer '+KEY};
   const $=(id)=>document.getElementById(id), esc=Truck.esc;
-  const TIERS={1:{n:'Spotlight',p:1,l:'Gold halo around your pin<br>Listed above free trucks'},2:{n:'Featured',p:3,l:'Glowing gold halo and a star<br>Bigger pin<br>Above Spotlight trucks'},3:{n:'Premium',p:6,l:'Spinning gold ring<br>Biggest pin, name always showing<br>Top of the list'}};
+  const TIERS={1:{n:'Spotlight',p:1,l:'Gold halo around your pin<br>Always shows, even zoomed out<br>Listed above free trucks'},2:{n:'Featured',p:3,l:'Glowing gold halo and a star<br>Bigger pin<br>Above Spotlight trucks'},3:{n:'Premium',p:6,l:'Spinning gold ring<br>Biggest pin, name always showing<br>Top of the list'}};
   const qs=new URLSearchParams(location.search);
   let truck=null, tier=[1,2,3].includes(+qs.get('tier'))?+qs.get('tier'):2;
   const get=(p)=>fetch(SUPA+'/rest/v1/'+p,{headers:H}).then(r=>r.ok?r.json():[]).catch(()=>[]);
