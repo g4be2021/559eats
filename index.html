@@ -561,7 +561,7 @@
         if (t._area) { let ar = null; m.on('popupopen', () => { ar = L.polygon(t._area.polygon, { color: '#1f9d55', weight: 2, fillOpacity: 0.12, interactive: false }).addTo(map); }); m.on('popupclose', () => { if (ar) map.removeLayer(ar); }); }
         if (t._home) { let hc = null; m.on('popupopen', (e) => { const l = e.popup.getElement() && e.popup.getElement().querySelector('.hk-list'); if (l) { const f = () => l.classList.toggle('more', l.scrollTop + l.clientHeight < l.scrollHeight - 4); f(); l.addEventListener('scroll', f, { passive: true }); } hc = L.circle([t._home.lat, t._home.lng], { radius: t._home.radius || 3000, color: '#E8512A', weight: 2, dashArray: '6 6', fillOpacity: 0.06, interactive: false }).addTo(map); }); m.on('popupclose', () => { if (hc) map.removeLayer(hc); }); }
         m.on('popupclose', () => { if (selected === t.id) select(null, false); history.replaceState(null, '', location.pathname); });
-        (t._tier === 3 ? premiumLayer : cluster).addLayer(m); markers[t.id] = m;
+        (t._tier ? premiumLayer : cluster).addLayer(m); markers[t.id] = m;
         // More than one spot open at the same time: one pin per extra spot
         Truck.sameTimeSpots(t).slice(1).forEach((sp) => {
           const open = Truck.currentStop(t) != null;
@@ -571,7 +571,7 @@
           e._open = m._open;
           e.bindPopup(() => popupHtml(x), { maxWidth: 300, autoPanPaddingTopLeft: [20, 80] });
           e.on('popupopen', () => { select(t.id, false); loadPhoto(t); Truck.trackView(t.id, 'map'); });
-          (t._tier === 3 ? premiumLayer : cluster).addLayer(e);
+          (t._tier ? premiumLayer : cluster).addLayer(e);
         });
         // Second truck/cart at another spot while the usual one stays open
         Truck.extraSpots(t).forEach(({ stop: sp, open }) => {
@@ -582,7 +582,7 @@
           e._open = open;
           e.bindPopup(() => popupHtml(x), { maxWidth: 300, autoPanPaddingTopLeft: [20, 80] });
           e.on('popupopen', () => { select(t.id, false); loadPhoto(t); Truck.trackView(t.id, 'map'); });
-          (t._tier === 3 ? premiumLayer : cluster).addLayer(e);
+          (t._tier ? premiumLayer : cluster).addLayer(e);
         });
       });
     }

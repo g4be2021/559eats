@@ -4,6 +4,9 @@
 // (no accents, ñ, ¿ or ¡). If not, the whole heading stays in English so it never renders broken.
 (function () {
   var ES = {
+"Always shows on the map, even zoomed out": "Siempre se ve en el mapa, aunque esté alejado",
+"Always shows, even zoomed out": "Siempre se ve, aunque esté alejado",
+"All three make your pin glow and move you up the list. Premium has a spinning gold ring, the biggest pin with your name always showing. Featured has a glowing gold halo, a star and a bigger pin. Spotlight has a thin gold halo. Every plan stays visible when the map is zoomed out, and customers still see if you are open or closed.": "Los tres hacen brillar su pin y lo suben en la lista. Premium tiene un anillo dorado que gira y el pin más grande con su nombre siempre visible. Featured tiene un halo dorado que brilla, una estrella y un pin más grande. Spotlight tiene un halo dorado delgado. Todos los planes se ven aunque el mapa esté alejado, y los clientes siguen viendo si está abierto o cerrado.",
 "Gold halo around your map pin": "Halo dorado alrededor de su pin",
 "Glowing gold halo, a star and a bigger pin": "Halo dorado que brilla, una estrella y un pin más grande",
 "Spinning gold ring and the biggest pin": "Anillo dorado que gira y el pin más grande",
