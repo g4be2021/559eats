@@ -693,7 +693,7 @@
       const end = s.until ? new Date(s.until).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
       if (s.featured) {
         const nm = TIER_INFO[myTier].name;
-        st.innerHTML = !s.paid ? `<strong>${nm}</strong> (complimentary) until ${end}.` : s.cancels ? `<strong>${nm}</strong> until ${end}. It won't renew.` : `<strong>${nm}.</strong> Renews around ${end}.`;
+        st.innerHTML = !s.paid ? `<strong>Free ${nm}</strong> until ${end}. To keep glowing after that, pick a plan below.` : s.cancels ? `<strong>${nm}</strong> until ${end}. It won't renew.` : `<strong>${nm}.</strong> Renews around ${end}.`;
         cancel.style.display = s.paid && !s.cancels ? 'inline-block' : 'none';
       } else {
         st.textContent = 'You are on the free listing.';
