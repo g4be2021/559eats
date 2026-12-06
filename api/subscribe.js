@@ -4,6 +4,8 @@
 //   POST /api/subscribe?a=cancel    (signed-in owner)  -> cancels at end of the paid month
 //   GET  /api/subscribe?a=status    (signed-in owner)  -> current plan
 //   GET  /api/subscribe?a=sync      (Vercel cron)      -> renews / expires Featured from Stripe
+//   POST /api/subscribe?a=pcheckout { restaurant_id, tier } -> Stripe Checkout from the public /sponsor page (no account)
+//   GET/POST ?a=manage|mcancel|mresume { t }            -> manage link given after paying
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const { ownerFromRequest, SUPABASE_URL, SERVICE_KEY } = require('./_lib/admin-auth');
 
@@ -35,6 +37,31 @@ function tierOf(sub) {
   return lk === TIERS[1].lookup ? 1 : lk === TIERS[3].lookup ? 3 : 2;
 }
 const SITE = process.env.SITE_URL || 'https://559eats.com';
+const crypto = require('crypto');
+const { sendSms } = require('./_lib/sms');
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Manage links let someone who paid without an account cancel later. Signed, scoped to one subscription.
+const mkey = () => crypto.createHmac('sha256', String(process.env.ADMIN_SECRET || '')).update('559eats-sponsor-manage-v1').digest();
+function manageToken(rid, subId) {
+  const body = Buffer.from(JSON.stringify({ k: 'sponsor', r: rid, s: subId })).toString('base64url');
+  return body + '.' + crypto.createHmac('sha256', mkey()).update(body).digest('base64url');
+}
+function readManage(t) {
+  if (!t || !process.env.ADMIN_SECRET) return null;
+  const [body, sig] = String(t).split('.');
+  if (!body || !sig) return null;
+  const want = crypto.createHmac('sha256', mkey()).update(body).digest('base64url');
+  const a = Buffer.from(sig), b = Buffer.from(want);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try { const p = JSON.parse(Buffer.from(body, 'base64url').toString()); return p.k === 'sponsor' && UUID.test(p.r) && /^sub_/.test(p.s) ? p : null; } catch { return null; }
+}
+// Finds a paid plan for a truck even if the buyer closed the page before coming back to 559eats
+async function findSub(rid) {
+  const r = await stripe.subscriptions.search({ query: `metadata['restaurant_id']:'${rid}'`, limit: 10 }).catch(() => ({ data: [] }));
+  const subs = (r.data || []).sort((x, y) => y.created - x.created);
+  return subs.find(live) || subs[0] || null;
+}
 const GRACE_MS = 2 * 24 * 3600 * 1000; // keeps the badge through Stripe retry days
 
 async function db(path, opts = {}) {
@@ -87,18 +114,72 @@ module.exports = async (req, res) => {
           ended++;
         }
       }
-      return res.json({ ok: true, renewed, ended });
+      // Paid plans whose buyer never came back to the confirm page
+      const known = new Set(rows.map((r) => r.stripe_subscription_id).filter(Boolean));
+      let found = 0;
+      for await (const sub of stripe.subscriptions.list({ status: 'active', limit: 100 })) {
+        const rid = sub.metadata && sub.metadata.restaurant_id;
+        if (rid && UUID.test(rid) && !known.has(sub.id)) { await applySub(rid, sub); found++; }
+      }
+      return res.json({ ok: true, renewed, ended, found });
     }
 
     if (a === 'confirm') {
       if (req.method !== 'POST') return res.status(405).end();
       const id = String((req.body && req.body.session_id) || '');
-      if (!/^cs_/.test(id)) return res.status(400).json({ error: 'Bad session' });
+      if (!/^cs_[A-Za-z0-9_]+$/.test(id)) return res.status(400).json({ error: 'Bad session' });
       const s = await stripe.checkout.sessions.retrieve(id, { expand: ['subscription'] });
       const rid = s.metadata && s.metadata.restaurant_id;
-      if (!rid || s.status !== 'complete' || !s.subscription) return res.status(400).json({ error: 'Payment not finished' });
+      if (!rid || !UUID.test(rid) || s.status !== 'complete' || !s.subscription) return res.status(400).json({ error: 'Payment not finished' });
+      const before = (await db(`restaurants?id=eq.${rid}&select=name,stripe_subscription_id`))[0] || {};
       await applySub(rid, s.subscription);
-      return res.json({ ok: true, featured: live(s.subscription), tier: tierOf(s.subscription), until: until(s.subscription) });
+      const tier = tierOf(s.subscription);
+      if (before.stripe_subscription_id !== s.subscription.id && process.env.ADMIN_PHONE) {
+        await sendSms(process.env.ADMIN_PHONE, `559eats: ${before.name || 'A truck'} just paid for ${TIERS[tier].name} ($${TIERS[tier].cents / 100}/mo).`).catch(() => {});
+      }
+      return res.json({ ok: true, id: rid, name: before.name || '', featured: live(s.subscription), tier, until: until(s.subscription), manage: `${SITE}/sponsor?m=${manageToken(rid, s.subscription.id)}` });
+    }
+
+    // Public sponsor page: pay for a listed truck without an owner account
+    if (a === 'pcheckout') {
+      if (req.method !== 'POST') return res.status(405).end();
+      const rid = String((req.body && req.body.restaurant_id) || '');
+      const tier = Number((req.body && req.body.tier) || 0);
+      if (!UUID.test(rid)) return res.status(400).json({ error: 'Pick your truck first.' });
+      if (!TIERS[tier]) return res.status(400).json({ error: 'Pick a plan.' });
+      const t = (await db(`restaurants?id=eq.${rid}&is_active=eq.true&select=id,name,stripe_customer_id,stripe_subscription_id`))[0];
+      if (!t) return res.status(404).json({ error: 'We could not find that truck on 559eats.' });
+      const cur = t.stripe_subscription_id ? await stripe.subscriptions.retrieve(t.stripe_subscription_id).catch(() => null) : await findSub(rid);
+      if (cur && live(cur)) return res.status(409).json({ error: 'This truck already has a plan. Use the manage link from when you paid, or text (757) 970-3964 to change it.' });
+      const price = await priceFor(tier);
+      const s = await stripe.checkout.sessions.create({
+        mode: 'subscription',
+        line_items: [{ price, quantity: 1 }],
+        customer: t.stripe_customer_id || undefined,
+        client_reference_id: rid,
+        metadata: { restaurant_id: rid, tier: String(tier), source: 'sponsor-page' },
+        subscription_data: { metadata: { restaurant_id: rid, truck: t.name, tier: String(tier) } },
+        allow_promotion_codes: true,
+        success_url: `${SITE}/sponsor?done=1&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${SITE}/sponsor?truck=${rid}&tier=${tier}`,
+      });
+      return res.json({ url: s.url });
+    }
+
+    // Manage link (no account): see the plan, cancel at the end of the month, or turn renewal back on
+    if (a === 'manage' || a === 'mcancel' || a === 'mresume') {
+      const p = readManage((req.body && req.body.t) || (req.query && req.query.t));
+      if (!p) return res.status(400).json({ error: 'This link is not valid. Text (757) 970-3964 and we will help.' });
+      let sub = await stripe.subscriptions.retrieve(p.s).catch(() => null);
+      if (!sub || (sub.metadata && sub.metadata.restaurant_id) !== p.r) return res.status(404).json({ error: 'We could not find this plan.' });
+      if (a !== 'manage') {
+        if (req.method !== 'POST') return res.status(405).end();
+        if (!live(sub)) return res.status(400).json({ error: 'This plan already ended.' });
+        sub = await stripe.subscriptions.update(sub.id, { cancel_at_period_end: a === 'mcancel' });
+        await applySub(p.r, sub);
+      }
+      const t = (await db(`restaurants?id=eq.${p.r}&select=id,name`))[0] || {};
+      return res.json({ id: p.r, name: t.name || '', tier: tierOf(sub), tierName: TIERS[tierOf(sub)].name, live: live(sub), cancels: !!sub.cancel_at_period_end, until: until(sub) });
     }
 
     const me = await ownerTruck(req);
@@ -108,6 +189,7 @@ module.exports = async (req, res) => {
     if (a === 'status') {
       let sub = null;
       if (truck.stripe_subscription_id) sub = await stripe.subscriptions.retrieve(truck.stripe_subscription_id).catch(() => null);
+      else { sub = await findSub(truck.id); if (sub) { await applySub(truck.id, sub); Object.assign(truck, (await db(`restaurants?id=eq.${truck.id}&select=is_featured,sponsor_tier,sponsored_until`))[0] || {}); } }
       return res.json({
         featured: !!(truck.is_featured && (!truck.sponsored_until || new Date(truck.sponsored_until) > new Date())),
         tier: truck.is_featured ? (truck.sponsor_tier || 2) : 0,
@@ -125,7 +207,7 @@ module.exports = async (req, res) => {
       const tier = Number((req.body && req.body.tier) || 2);
       if (!TIERS[tier]) return res.status(400).json({ error: 'Pick a plan' });
       const price = await priceFor(tier);
-      if (truck.stripe_subscription_id) {
+      if (truck.stripe_subscription_id || (truck.stripe_subscription_id = ((await findSub(truck.id)) || {}).id)) {
         const cur = await stripe.subscriptions.retrieve(truck.stripe_subscription_id).catch(() => null);
         if (cur && live(cur)) {
           // Already paying: switch plan in place (Stripe prorates the difference)
