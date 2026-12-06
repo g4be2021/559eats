@@ -34,8 +34,6 @@
     ['msg', 'Vendors & outreach', '/admin/outreach.html'],
     ['mega', 'Social pitch', '/admin/pitch'],
     ['tag', 'Claims', '/admin#claims'],
-    ['mail', 'Catering', '/admin#catering'],
-    ['cal', 'Reservations', '/admin#bookings'],
     ['star', 'Events', '/admin#events'],
     ['eye', 'Vendor demo', '/admin/demo'],
     ['plus', 'Add listings', '/add-restaurants.html'],
