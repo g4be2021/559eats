@@ -212,6 +212,16 @@
     .admin-card-check .ai { width: 14px; height: 14px; }
     .form-section { font-weight: 600; }
     .chip-x span { font-size: 11px; font-weight: 600; }
+    .needs { border-left: 3px solid var(--coral); }
+    .ny-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--card-border); font-size: 14px; }
+    .ny-row:first-of-type { border-top: 0; }
+    .ny-row > div { flex: 1; min-width: 0; }
+    .ny-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); flex: 0 0 auto; }
+    .ny-dot.gold { background: #f5b301; }
+    .sp-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--card-border); flex-wrap: wrap; }
+    .sp-tier { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #fff8e6; color: #8a6a1a; border: 1px solid #f6e3ad; }
+    .sp-tier.t2 { background: #fff4cc; } .sp-tier.t3 { background: linear-gradient(90deg,#f5b301,#ffd95a); color: #1a1310; border-color: transparent; }
+    .sp-meta { font-size: 12.5px; color: var(--ink-muted); }
     @media (max-width: 640px) { .tabs { width: 100%; overflow-x: auto; flex-wrap: nowrap; } .tab-btn { white-space: nowrap; } }
   </style>
 <link rel="preload" href="/fonts/MatchaBoom.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/brand.css">
@@ -253,7 +263,6 @@
       <p style="font-size:13px;color:var(--ink-muted);margin-top:3px">Manage all 559eats listings</p>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
-      <button class="action-btn" style="padding:9px 18px;font-size:13px;" onclick="triggerSMSCheckin()"><svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>Send SMS check-ins</button>
       <button class="action-btn approve" style="padding:9px 18px;font-size:13px;" onclick="window.location.href='add-restaurants.html'"><svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add listings</button>
       <button class="action-btn" style="padding:9px 18px;font-size:13px;" onclick="window.location.href='google-trucks.html'"><svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Find trucks on Google</button>
     </div>
@@ -265,8 +274,8 @@
     <button class="tab-btn active" onclick="switchTab('business',this)"><svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Business</button>
     <button class="tab-btn" onclick="switchTab('listings',this)"><svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg>Listings</button>
     <button class="tab-btn" onclick="switchTab('claims',this)" id="claims-tab-btn"><svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Claim requests</button>
-    <button class="tab-btn" onclick="switchTab('catering',this)" id="catering-tab-btn"><svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>Catering</button>
-    <button class="tab-btn" onclick="switchTab('bookings',this)"><svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Reservations</button>
+    <button class="tab-btn" onclick="switchTab('catering',this)" id="catering-tab-btn" style="display:none"><svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>Catering</button>
+    <button class="tab-btn" onclick="switchTab('bookings',this)" style="display:none"><svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Reservations</button>
     <button class="tab-btn" onclick="switchTab('inbox',this)" id="inbox-tab-btn"><svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg>Inbox</button>
     <button class="tab-btn" onclick="switchTab('events',this)"><svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Events</button>
   </div>
@@ -283,9 +292,10 @@
   <!-- TAB: BUSINESS -->
   <div class="tab-panel active" id="tab-business">
     <p style="font-size:13px;color:var(--ink-muted);margin-bottom:12px">The numbers that matter each week. If "updated in 7 days" stays low, the map goes stale and nothing else works.</p>
+    <div class="card needs" id="biz-needs" style="margin-bottom:1rem"></div>
     <div class="stats-row" id="biz-cards"></div>
     <div class="card" style="margin-top:1rem"><div class="card-title">Listing completeness</div><div id="biz-bars"></div></div>
-    <div class="card" style="margin-top:1rem"><div class="card-title">Money</div><div id="biz-money" style="font-size:14px;line-height:1.9"></div></div>
+    <div class="card" style="margin-top:1rem"><div class="card-title">Sponsors</div><div id="biz-money" style="font-size:14px;line-height:1.7"></div></div>
     <div class="card" style="margin-top:1rem"><div class="card-title">Trucks missing info <span style="font-weight:400;color:var(--ink-muted);font-size:12px">(click to edit)</span></div><div id="biz-incomplete" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
   </div>
 
@@ -753,21 +763,35 @@
     const card = (n, l) => `<div class="stat-card"><div class="stat-num">${n}</div><div class="stat-label">${l}</div></div>`;
     document.getElementById('biz-cards').innerHTML = [
       card(s.trucks, 'Trucks live on map'), card(s.updated_7d, 'Updated in last 7 days'), card(s.live_now, 'Posted spot today'),
-      card(s.featured, 'Sponsored (glowing)'), card(s.catering_30d, 'Catering requests, 30 days'), card(s.new_applications_7d, 'New applications, 7 days'),
+      card(s.featured, 'Sponsored (glowing)'), card((s.signups_waiting || []).length, 'Sign-ups waiting on you'), card(s.new_applications_7d, 'New sign-ups, 7 days'),
       card(s.sms_in_7d, 'Texts from trucks, 7 days'), card(s.with_owner, 'Trucks with owner login'),
     ].join('');
     const bar = (n, l) => { const p = s.trucks ? Math.round(n / s.trucks * 100) : 0; return `<div style="font-size:13px;display:flex;justify-content:space-between"><span>${l}</span><span>${n} of ${s.trucks} (${p}%)</span></div><div class="bar"><i style="width:${p}%"></i></div>`; };
     document.getElementById('biz-bars').innerHTML = bar(s.with_hours, 'Hours posted') + bar(s.with_photo, 'Has a photo') + bar(s.with_address, 'Has an address') + bar(s.with_menu, 'Has a menu') + bar(s.with_owner, 'Owner has claimed it');
     const T = s.tiers || {};
+    const when = (d) => new Date(d).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const TN = ['', 'Spotlight', 'Featured', 'Premium'];
+    const sp = s.sponsors || [];
     document.getElementById('biz-money').innerHTML =
-      `Sponsor income: <strong>$${s.mrr || 0}/month</strong> from ${T.paying || 0} paying truck(s)` + (T.comped ? ` · ${T.comped} on a free trial` : '') + `<br>` +
-      `Glowing on the map: ${T.premium || 0} Premium · ${T.featured || 0} Featured · ${T.spotlight || 0} Spotlight<br>` +
-      `Catering fees collected: <strong>$${Number(s.fees_paid).toFixed(2)}</strong> · owed but unpaid: <strong>$${Number(s.fees_owed).toFixed(2)}</strong><br>` +
-      `Catering: ${s.catering_open} open request(s), ${s.catering_confirmed} confirmed all time<br>` +
-      `Vendor SMS prospects: ${Object.entries(s.prospects || {}).map(([k, v]) => `${esc(k)} ${v}`).join(' · ') || 'none'}`;
-    document.getElementById('biz-incomplete').innerHTML = (s.incomplete || []).map(t =>
-      `<span class="chip-x" onclick="editById('${t.id}')" title="Missing: ${[!t.hours&&'hours',!t.photo&&'photo',!t.address&&'address'].filter(Boolean).join(', ')}">${esc(t.name)} <span style="color:#b33">${[!t.hours&&'hours',!t.photo&&'photo',!t.address&&'address'].filter(Boolean).join(' · ')}</span></span>`).join('') || 'Every truck is complete.';
+      `<div style="margin-bottom:10px">Sponsor income: <strong>$${s.mrr || 0}/month</strong> from ${T.paying || 0} paying truck${T.paying === 1 ? '' : 's'}${T.comped ? ` · ${T.comped} free` : ''}</div>` +
+      (sp.length ? sp.map(x => `<div class="sp-row"><span class="sp-tier t${x.tier}">${TN[x.tier]}</span><strong>${esc(x.name)}</strong><span class="sp-meta">${x.paid ? 'Paid' : 'Free'}${x.until ? ' · ends ' + esc(when(x.until)) : ''}</span></div>`).join('') : '<div style="color:var(--ink-muted)">No trucks glowing right now.</div>') +
+      `<div style="font-size:12px;color:var(--ink-muted);margin-top:10px">Give a free glow: Listings, Edit, Sponsor glow. Paid plans come in on their own from 559eats.com/sponsor.</div>`;
+    const waiting = s.signups_waiting || [];
+    const days = (d) => Math.max(0, Math.floor((Date.now() - new Date(d + (String(d).includes('Z') || String(d).includes('+') ? '' : 'Z')).getTime()) / 864e5));
+    const ending = sp.filter(x => !x.paid && x.until && new Date(x.until) - Date.now() < 864e5);
+    const items = [
+      ...waiting.map(w => `<div class="ny-row"><span class="ny-dot"></span><div><strong>${esc(w.name)}</strong> signed up and is waiting for approval<span class="sp-meta"> · ${days(w.since)} day${days(w.since) === 1 ? '' : 's'}</span></div><button class="action-btn approve" onclick="goPending()">Review</button></div>`),
+      s.needs_you ? `<div class="ny-row"><span class="ny-dot"></span><div>${s.needs_you} vendor text${s.needs_you === 1 ? '' : 's'} need${s.needs_you === 1 ? 's' : ''} your reply</div><a class="action-btn" href="/admin/outreach.html">Open</a></div>` : '',
+      s.reports_open ? `<div class="ny-row"><span class="ny-dot"></span><div>${s.reports_open} message${s.reports_open === 1 ? '' : 's'} in the Inbox (wrong hours reports, contact form)</div><button class="action-btn" onclick="switchTab('inbox', document.getElementById('inbox-tab-btn'))">Open</button></div>` : '',
+      ...ending.map(x => `<div class="ny-row"><span class="ny-dot gold"></span><div><strong>${esc(x.name)}</strong>'s free ${TN[x.tier]} ends ${esc(when(x.until))}</div></div>`),
+    ].filter(Boolean);
+    document.getElementById('biz-needs').innerHTML = `<div class="card-title">Needs you</div>` + (items.length ? items.join('') : '<div style="color:var(--ink-muted);font-size:14px">All caught up.</div>') +
+      (s.leads_waiting ? `<div style="font-size:12px;color:var(--ink-muted);margin-top:8px">Plus ${s.leads_waiting} lead${s.leads_waiting === 1 ? '' : 's'} you saved to check later (in Listings, marked LEAD).</div>` : '');
+    const inc = (s.incomplete || []).slice().sort((x, y) => (x.hours - y.hours) || x.name.localeCompare(y.name));
+    document.getElementById('biz-incomplete').innerHTML = inc.slice(0, 30).map(t =>
+      `<span class="chip-x" onclick="editById('${t.id}')" title="Missing: ${[!t.hours&&'hours',!t.photo&&'photo',!t.address&&'address'].filter(Boolean).join(', ')}">${esc(t.name)} <span style="color:#b33">${[!t.hours&&'hours',!t.photo&&'photo',!t.address&&'address'].filter(Boolean).join(' · ')}</span></span>`).join('') + (inc.length > 30 ? `<span style="font-size:12px;color:var(--ink-muted);margin-left:6px">+ ${inc.length - 30} more</span>` : '') || 'Every truck is complete.';
   }
+  function goPending() { const b = [...document.querySelectorAll('.tab-btn')].find(x => /Listings/.test(x.textContent)); switchTab('listings', b); window.scrollTo(0, 0); }
   function editById(id) {
     const r = (window.allRows || []).find(x => x.id === id);
     if (r) openEdit(r); else alert('Open the Listings tab first, then try again.');
