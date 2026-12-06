@@ -4,6 +4,7 @@
 // (no accents, ñ, ¿ or ¡). If not, the whole heading stays in English so it never renders broken.
 (function () {
   var ES = {
+"3 free days of Spotlight glow when your listing goes live": "3 días gratis de brillo Spotlight cuando su listado salga en el mapa",
 "Make your pin glow": "Haga que su pin brille",
 "Stand out on the 559eats map from $1 a month. Cancel anytime.": "Destaque en el mapa de 559eats desde $1 al mes. Cancele cuando quiera.",
 "Find your truck": "Busque su truck",
@@ -348,6 +349,7 @@
 "SMS Terms": "Términos de SMS",
 "You’re on the list!": "Lo recibimos",
 "We’ll be in touch via text within 1–2 business days to get your listing live.": "Le mandaremos un texto en 1 a 2 días hábiles para activar su anuncio.",
+"We’ll be in touch via text within 1–2 business days to get your listing live. When it goes live, your pin glows free for 3 days so new customers notice you.": "Le mandaremos un texto en 1 a 2 días hábiles para activar su anuncio. Cuando salga en el mapa, su pin brilla gratis por 3 días para que los clientes nuevos lo vean.",
 "e.g. Taqueria El Rey": "ej. Taquería El Rey",
 "e.g. Mexican, BBQ, Asian Fusion": "ej. mexicana, BBQ, fusión asiática",
 "e.g. Tower District, Clovis": "ej. Tower District, Clovis",
@@ -938,6 +940,8 @@
     [/^Your plan renews every month\. Next renewal around (.+)\.$/, 'Su plan se renueva cada mes. Próxima renovación alrededor del $1.'],
     [/^Your glow stays on until (.+), then it stops\. You won't be charged again\.$/, 'Sigue brillando hasta el $1 y luego se apaga. No le vamos a cobrar otra vez.'],
     [/^You're on (Spotlight|Featured|Premium)\. It shows on the map now and renews around (.+)\.$/, 'Tiene el plan $1. Ya se ve en el mapa y se renueva alrededor del $2.'],
+    [/^ is yours\. Your pin glows free for 3 days\. Taking you to your dashboard\.\.\.$/, ' ya es suyo. Su pin brilla gratis por 3 días. Lo llevamos a su panel...'],
+    [/^To keep glowing after that, pick a plan below\.$/, 'Para seguir brillando después, escoja un plan abajo.'],
     [/^(.+) area · order ahead$/, 'Zona de $1 · pida con anticipación'],
     [/^(\d+) home kitchens?$/, function (m, n) { return n + (n === '1' ? ' cocina casera' : ' cocinas caseras'); }],
     [/^Home kitchens · (.+) area$/, 'Cocinas caseras · zona de $1'],
