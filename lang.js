@@ -4,6 +4,17 @@
 // (no accents, ñ, ¿ or ¡). If not, the whole heading stays in English so it never renders broken.
 (function () {
   var ES = {
+"Has photos": "Con fotos",
+"Magic link sent! Check your inbox and click the link to log in.": "¡Enlace enviado! Revise su correo y toque el enlace para entrar.",
+"Special:": "Especial:",
+"Ask about trucks, hours or listing your truck": "Pregunte por trucks, horarios o cómo poner su truck",
+"Text to order": "Mensaje para pedir",
+"Order on TikTok": "Pedir por TikTok",
+"Order on Instagram": "Pedir por Instagram",
+"Follow": "Síguelos",
+"Follow and order": "Síguelos y pide",
+"No set hours. They cook to order, so message them to order ahead.": "Sin horario fijo. Cocinan por pedido, así que mándeles mensaje para pedir con anticipación.",
+"You checked in here. Rate your visit:": "Hizo check-in aquí. Califique su visita:",
 "Home & delivery": "Caseros y a domicilio",
 "They cook from home, so the map only shows the area. Order ahead and they share the pickup spot.": "Cocinan desde casa, por eso el mapa solo muestra la zona. Pida con anticipación y le dan el lugar para recoger.",
 "Home kitchens": "Cocinas caseras",
