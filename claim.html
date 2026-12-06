@@ -138,7 +138,7 @@ async function finish(access_token, refresh_token) {
     $('working').style.display = 'none';
     if (!r.ok || !d.success) return err(d.error || 'Could not claim. Please try again.');
     localStorage.setItem('559eats_session', JSON.stringify({ access_token, refresh_token }));
-    $('done').textContent = ''; $('done').appendChild(nameSpan(d.name)); $('done').appendChild(document.createElement('span')).textContent = ' is yours. Your pin glows free for 3 days. Taking you to your dashboard...';
+    $('done').textContent = ''; $('done').appendChild(nameSpan(d.name)); $('done').appendChild(document.createElement('span')).textContent = ' is yours. Your pin glows free for 24 hours. Taking you to your dashboard...';
     $('done').style.display = 'block';
     setTimeout(() => location.href = '/dashboard.html', 1500);
   } catch (e) { $('working').style.display = 'none'; err('Network error. Please try again.'); }
