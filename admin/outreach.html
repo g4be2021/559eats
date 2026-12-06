@@ -13,14 +13,14 @@
   #login-box p { color: #666; font-size: 14px; margin-bottom: 20px; }
   input[type=password] { width: 100%; padding: 10px 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; margin-bottom: 12px; }
   button { width: 100%; padding: 11px; background: #2d1a14; color: #fff; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; font-weight: 600; }
-  button:hover { background: #a93226; }
+  button:hover { background: #3d241b; }
   #app { display: none; height: 100vh; flex-direction: column; }
   .topbar { background: #fff; padding: 14px 24px; border-bottom: 1px solid #e5e5e5; display: flex; align-items: center; gap: 20px; }
   .topbar h1 { font-size: 18px; color: #2d1a14; flex: 1; }
   .stat { font-size: 13px; color: #666; }
   .stat strong { color: #222; }
   .send-btn { padding: 9px 20px; background: #2d1a14; color: #fff; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: 600; white-space: nowrap; }
-  .send-btn:hover { background: #a93226; }
+  .send-btn:hover { background: #3d241b; }
   .send-btn:disabled { background: #ccc; cursor: default; }
   .main { display: flex; flex: 1; overflow: hidden; }
   .sidebar { width: 320px; border-right: 1px solid #e5e5e5; background: #fff; overflow-y: auto; flex-shrink: 0; }
@@ -47,6 +47,25 @@
   .box dt { color: #888; } .box dd { color: #222; }
   .act { display: inline-block; width: auto; margin: 0 8px 8px 0; padding: 8px 16px; font-size: 13px; }
   .act.secondary { background: #444; }
+  .back-btn { display: none; }
+  @media (max-width: 760px) {
+    #app { height: auto; min-height: 100vh; }
+    .topbar { flex-wrap: wrap; gap: 6px 14px; padding: 14px 16px; }
+    .topbar h1 { flex: 1 0 100%; font-size: 20px; }
+    .topbar .stat { font-size: 12px; }
+    .topbar .add-btn { margin-left: auto; }
+    .main { flex-direction: column; overflow: visible; }
+    .sidebar { width: 100%; border-right: 0; overflow: visible; }
+    .detail { display: none; padding: 16px; overflow: visible; }
+    body.picked .sidebar { display: none; }
+    body.picked .detail { display: block; }
+    .back-btn { display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0 0 14px; padding: 8px 14px; background: #fff; color: #2d1a14; border: 1px solid #e6ddd6; font-size: 14px; }
+    .back-btn:hover { background: #f6f1ec; }
+    .box dl { grid-template-columns: 1fr; gap: 2px; }
+    .box dt { margin-top: 8px; font-size: 12px; }
+    .msg { max-width: 88%; }
+    .act { padding: 10px 14px; }
+  }
   .badge-opted_out { background: #f0f0f0; color: #999; }
   .badge-invalid { background: #fee2e2; color: #991b1b; }
   .detail { flex: 1; overflow-y: auto; padding: 24px; }
@@ -101,8 +120,7 @@
     <span class="stat">Needs you: <strong id="st-human">-</strong></span>
     <span class="stat">AI flagged: <strong id="st-flagged">-</strong></span>
     <span class="stat">Met, not signed up: <strong id="st-met">-</strong></span>
-    <a class="add-btn" href="/admin/met" style="text-decoration:none;color:#fff;border-radius:8px;display:inline-block">+ Truck I met</a>
-    <a href="/admin" style="font-size:13px;color:#2d1a14">Back to admin</a>
+    <a class="add-btn" href="/admin/met" style="text-decoration:none;color:#fff3e8;border-radius:10px;display:inline-block;background:#2d1a14">+ Truck I met</a>
   </div>
   <div class="main">
     <div class="sidebar">
@@ -288,7 +306,8 @@ function metBox(p) {
 }
 
 let view = 'info';
-function selectProspect(id) { selectedId = id; view = 'info'; history.replaceState(null, '', '#' + id); renderList(); renderDetail(); }
+function selectProspect(id) { selectedId = id; view = 'info'; history.replaceState(null, '', '#' + id); renderList(); renderDetail(); document.body.classList.add('picked'); window.scrollTo(0, 0); }
+function backToList() { document.body.classList.remove('picked'); selectedId = null; history.replaceState(null, '', location.pathname); renderList(); }
 
 // ---------- Activity timeline (admin only) ----------
 const KIND = {
@@ -347,7 +366,7 @@ function renderDetail() {
   ].filter((r) => r[1]);
   const canText = p.status === 'pending' && !(p.outreach_count > 0);
   const canReview = ['review', 'needs_human', 'collecting', 'denied'].includes(p.status) && (c.business_name || p.name);
-  document.getElementById('detail').innerHTML =
+  document.getElementById('detail').innerHTML = '<button class="back-btn" onclick="backToList()">&larr; All vendors</button>' +
     `<div class="detail-header"><h2>${esc(c.business_name || p.name || 'Unknown')}</h2>
       <p>${esc(showPhone(p.phone) || 'no number')} · Status: <span class="badge badge-${esc(p.status)}">${esc(p.status)}</span> · Source: ${esc(p.source || '')}</p></div>
     <div class="tabs2"><button class="${view === 'info' ? 'on' : ''}" onclick="view='info';renderDetail()">Details & texts</button><button class="${view === 'activity' ? 'on' : ''}" onclick="view='activity';renderDetail()">Activity</button></div>

@@ -51,6 +51,10 @@
     #admin-nav .an-links { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
     #admin-nav .an-links::-webkit-scrollbar { display: none; }
     #admin-nav #an-more-btn { flex: 0 0 auto; }
+    #admin-nav #an-more-btn.cur { background: #fff3e8 !important; color: #2d1a14; }
+    #admin-nav #an-more-btn span { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+    #admin-nav button, #admin-nav a { width: auto !important; margin: 0 !important; box-shadow: none !important; }
+    #admin-nav button:hover { background: rgba(255,243,232,.08) !important; }
     #admin-nav .an-brand { display: inline-flex; align-items: center; gap: 8px; margin-right: 10px; text-decoration: none; color: #fff3e8; font-weight: 800; font-size: 15px; white-space: nowrap; }
     #admin-nav .an-brand b { font-size: 10px; font-weight: 700; letter-spacing: .04em; background: rgba(255,243,232,.14); padding: 2px 7px; border-radius: 999px; }
     #admin-nav a:not(.an-brand), #admin-nav button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 9px; border: 0; background: transparent; color: rgba(255,243,232,.72); font: 600 13px/1.2 inherit; font-family: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; }
@@ -67,8 +71,7 @@
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     const moreOn = MORE.some(([, , h]) => isOn(h));
     const nav = document.createElement('nav'); nav.id = 'admin-nav'; nav.setAttribute('aria-label', 'Admin sections');
-    if (moreOn) nav.classList.add('open');
-    nav.innerHTML = `<div class="an-row"><a class="an-brand" href="/admin">559eats <b>Admin</b></a><div class="an-links">${MAIN.map(link).join('')}</div><button id="an-more-btn" type="button" aria-expanded="${moreOn}">${svg('more')}<span>More</span></button></div><div class="an-more">${MORE.map(link).join('')}</div>`;
+    nav.innerHTML = `<div class="an-row"><a class="an-brand" href="/admin">559eats <b>Admin</b></a><div class="an-links">${MAIN.map(link).join('')}</div><button id="an-more-btn" type="button" aria-expanded="false"${moreOn ? ' class="cur"' : ''}>${moreOn ? svg(MORE.find(([, , h]) => isOn(h))[0]) : svg('more')}<span>${moreOn ? MORE.find(([, , h]) => isOn(h))[1] : 'More'}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px"><path d="m6 9 6 6 6-6"/></svg></button></div><div class="an-more">${MORE.map(link).join('')}</div>`;
     document.body.insertBefore(nav, document.body.firstChild);
     document.getElementById('an-more-btn').onclick = () => { const o = nav.classList.toggle('open'); document.getElementById('an-more-btn').setAttribute('aria-expanded', o); };
   }
