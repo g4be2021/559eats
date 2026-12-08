@@ -5,6 +5,7 @@
     ['/', 'Map'],
     ['/browse', 'Browse trucks'],
     ['/events', 'Events'],
+    ['/derechos', 'Derechos'],
     ['/catering', 'Catering'],
     ['/apply', 'List your truck (free)'],
     ['/login.html', 'Owner login'],
