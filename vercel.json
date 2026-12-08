@@ -3,6 +3,20 @@
   "trailingSlash": false,
   "routes": [
     {
+      "src": "/apply/?",
+      "status": 302,
+      "headers": {
+        "Location": "/join"
+      }
+    },
+    {
+      "src": "/apply\\.html",
+      "status": 302,
+      "headers": {
+        "Location": "/join"
+      }
+    },
+    {
       "handle": "filesystem"
     },
     {
