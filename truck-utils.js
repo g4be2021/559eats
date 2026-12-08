@@ -201,7 +201,7 @@
   function plain(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 
   // Ordering / delivery links. Only links 559eats has checked are shown.
-  const ORDER = { doordash: { l: 'DoorDash', i: '🛵', d: 1 }, ubereats: { l: 'Uber Eats', i: '🛵', d: 1 }, grubhub: { l: 'Grubhub', i: '🛵', d: 1 }, online: { l: 'Order online', i: '📲', d: 0 } };
+  const ORDER = { doordash: { l: 'DoorDash', i: '', d: 1 }, ubereats: { l: 'Uber Eats', i: '', d: 1 }, grubhub: { l: 'Grubhub', i: '', d: 1 }, online: { l: 'Order online', i: '', d: 0 } };
   function orderInfo(r) {
     const links = ((r && r.order_links) || []).filter((x) => x && x.status === 'verified' && ORDER[x.type] && safeUrl(x.url))
       .map((x) => ({ url: x.url, type: x.type, label: ORDER[x.type].l, icon: ORDER[x.type].i, delivery: !!ORDER[x.type].d }));
@@ -216,18 +216,8 @@
     return inside;
   }
 
-  function cuisineIcon(c) {
-    const s = String(c || '').toLowerCase();
-    const map = [
-      [/taco|mexic|birria|street/, '🌮'], [/bbq|barbecue|smok|brisket/, '🍖'], [/burger/, '🍔'], [/pizza|italian/, '🍕'],
-      [/asian|chinese|thai|viet|pho|ramen|korean|japan|sushi|filip|lao|hmong/, '🍜'], [/seafood|fish|shrimp|marisc/, '🦐'],
-      [/dessert|ice cream|sweet|churro|bak|donut|crepe/, '🍦'], [/boba|drink|juice|agua|smoothie|lemonade/, '🥤'], [/coffee|caf[eé]|espresso|latte|matcha|\btea\b/, '☕'],
-      [/vegan|veget|salad|health/, '🥗'], [/mediter|greek|gyro|halal|falafel|middle/, '🥙'], [/hot dog/, '🌭'],
-      [/chicken|wing/, '🍗'], [/soul|cajun|southern/, '🍛'], [/fusion/, '🥡'], [/sandwich|deli|sub/, '🥪'],
-    ];
-    for (const [re, e] of map) if (re.test(s)) return e;
-    return '🚚';
-  }
+  // Placeholder icon when a truck has no photo (no emojis on the site)
+  function cuisineIcon() { return vendorIcon('truck', '1em'); }
 
   // Vendor shapes for map pins: truck, trailer, stand (canopy), cart (elotero / raspado)
   const VENDOR_TYPES = { truck: 'Food truck', trailer: 'Trailer', cart: 'Cart', bike: 'Bike cart', stand: 'Canopy / stand', popup: 'Pop-up', delivery: 'Delivery only' };
