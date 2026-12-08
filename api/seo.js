@@ -80,7 +80,7 @@ ${faqHtml}
 
 async function sitemap(req, res) {
   const trucks = await get('restaurants?select=id,updated_at,created_at&is_active=eq.true&status=eq.approved&limit=5000');
-  const pages = ['/', '/browse', '/events', '/catering', '/apply', '/pricing', '/about', '/contact', ...Object.keys(LANDINGS).map((k) => `/food-trucks/${k}`)];
+  const pages = ['/', '/browse', '/events', '/catering', '/join', '/pricing', '/about', '/contact', ...Object.keys(LANDINGS).map((k) => `/food-trucks/${k}`)];
   const urls = [
     ...pages.map((p) => `<url><loc>${SITE}${p}</loc><changefreq>daily</changefreq><priority>${p === '/' ? '1.0' : '0.6'}</priority></url>`),
     ...trucks.map((t) => {
