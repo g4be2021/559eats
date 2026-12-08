@@ -89,6 +89,7 @@
 "Type at least 2 letters.": "Escriba por lo menos 2 letras.",
 "No match. If you don't see your truck, add it below.": "No sale. Si no ve su troca, agréguela abajo.",
 "This is mine": "Es mía",
+"Shop": "Tienda",
 "We never ask about immigration status. Know your rights": "Nunca preguntamos sobre su estatus migratorio. Conozca sus derechos",
 "Want your spot hidden or your listing taken down? Text us and we will do it.": "¿Quiere esconder su ubicación o quitar su negocio del mapa? Mándenos un texto y lo hacemos.",
 "Know your rights": "Conozca sus derechos",

@@ -5,6 +5,7 @@
     ['/', 'Map'],
     ['/browse', 'Browse trucks'],
     ['/events', 'Events'],
+    ['https://559eats.printify.me', 'Shop'],
     ['/derechos', 'Derechos'],
     ['/catering', 'Catering'],
     ['/apply', 'List your truck (free)'],
