@@ -119,6 +119,7 @@
 "Know your rights guides and legal help": "Guías de sus derechos y ayuda legal",
 "Report activity": "Reportar actividad",
 "Stay calm. You have the right to stay silent, and you do not have to open your door unless agents show a warrant signed by a judge. To protect families, do not post names, faces or documents on social media.": "Mantenga la calma. Tiene derecho a quedarse callado, y no tiene que abrir la puerta a menos que los agentes muestren una orden firmada por un juez. Para proteger a las familias, no publique nombres, caras ni documentos en redes sociales.",
+"The Valley Watch Network, a program of Faith in the Valley, stands with immigrant families across the Central Valley. To report ICE activity or get support, call their hotline at (559) 206-0151. Follow them on Instagram & Facebook @FaithInValley": "La Red de Vigilancia del Valle (Valley Watch Network), un programa de Faith in the Valley, apoya a las familias inmigrantes en todo el Valle Central. Para reportar actividad de ICE o recibir apoyo, llame a su línea directa al (559) 206-0151. Siguelos en Instagram & Facebook @FaithInValley",
 "559eats is not a legal service and is not part of Faith in the Valley. These are free resources they run. For legal advice, use their lawyer directory.": "559eats no es un servicio legal y no es parte de Faith in the Valley. Estos son recursos gratis de ellos. Para consejo legal, use su directorio de abogados.",
 "Back to the map": "Regresar al mapa",
 "Not on the map yet?": "¿Todavía no sale en el mapa?",
