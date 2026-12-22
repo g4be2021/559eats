@@ -202,9 +202,6 @@ body.vn footer a { color: var(--vn-ink) !important; }
   body.vn-truck .layout { padding-top: 8px; }
 }
 
-/* Chat bubble: keep it above the List/Map switch and themed */
-body.vn .ec-btn { background: var(--vn-ink) !important; color: var(--vn-bg) !important; width: 52px !important; height: 52px !important; }
-@media (max-width: 760px) { body.vn-home .ec-btn { bottom: 18px !important; right: 14px !important; } }
 
 @media (prefers-reduced-motion: reduce) { body.vn * { transition: none !important; } }
 
@@ -259,3 +256,42 @@ body.vn-home .leaflet-control-attribution a { color: var(--vn-muted) !important;
 body.vn-home .pin, html[data-theme="night"] body.vn-home .pin, body.vn-home .night .pin { background: #FBF4E8 !important; }
 html[data-theme="night"] body.vn-home .pin.open, html[data-theme="night"] body.vn-home .pin.live { box-shadow: 0 0 0 5px rgba(156,195,138,.22), 0 0 18px 4px rgba(156,195,138,.25), 0 6px 16px rgba(0,0,0,.5); }
 html[data-theme="night"] body.vn-home .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.closed, html[data-theme="night"] body.vn-home .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.unknown { opacity: .7; }
+
+/* ---------- Map controls: same colors in day and night ---------- */
+body.vn-home { --map-ink: #14110F; --map-chip: #1E1A17; --map-cream: #F0E4D0; --map-muted: #A89680; --map-open: #8CC47A; --map-open-ink: #10210F; --map-amber: #F2A541; }
+body.vn-home .pin.open, body.vn-home .pin.live { border-color: var(--map-open) !important; box-shadow: 0 0 0 5px rgba(140,196,122,.25), 0 6px 16px rgba(0,0,0,.4) !important; }
+body.vn-home .pin.soon-opening, body.vn-home .pin.soon-closing { border-color: var(--map-amber) !important; }
+body.vn-home .soon-pill.opening, body.vn-home .soon-pill.closing { background: var(--map-amber); color: var(--map-ink); }
+body.vn-home .cluster.vn-cl, html[data-theme="day"] body.vn-home .cluster.vn-cl.has-open { background: var(--map-open); color: var(--map-open-ink); border-color: var(--map-ink); box-shadow: 0 0 0 6px rgba(140,196,122,.25), 0 6px 18px rgba(0,0,0,.35); }
+body.vn-home .cluster.vn-cl.soon { background: var(--map-chip); color: var(--map-cream); border-color: var(--map-amber); }
+body.vn-home .pin-label { background: var(--map-ink); color: var(--map-cream); }
+body.vn-home .vn-dot::before { background: var(--map-muted); box-shadow: 0 0 0 2px rgba(20,17,15,.6); }
+body.vn-home .hk-pin { background: var(--map-chip); border-color: rgba(240,228,208,.35); }
+body.vn-home .hk-pin svg { stroke: var(--map-cream); color: var(--map-cream); }
+body.vn-home .hk-pin .hk-n { background: var(--map-cream); color: var(--map-ink); border-color: var(--map-ink); }
+body.vn-home .now-chip, html[data-theme="day"] body.vn-home .now-chip { background: var(--map-chip); color: var(--map-cream); border: 1px solid rgba(240,228,208,.14); }
+body.vn-home .now-chip em, html[data-theme="day"] body.vn-home .now-chip em { color: var(--map-open); }
+body.vn-home .now-chip .dot { background: var(--map-open); } body.vn-home .now-chip .dot::after { border-color: var(--map-open); }
+body.vn-home .leaflet-bar a, body.vn-home .locate-btn { background: var(--map-chip) !important; color: var(--map-cream) !important; border-color: rgba(240,228,208,.12) !important; }
+body.vn-home .leaflet-bar { border-color: rgba(240,228,208,.14) !important; }
+body.vn-home .vn-legend { background: rgba(30,26,23,.92) !important; color: var(--map-cream) !important; border: 1px solid rgba(240,228,208,.14) !important; }
+.vn-legend .vl-open { background: var(--map-open); box-shadow: 0 0 0 3px rgba(140,196,122,.25); }
+.vn-legend .vl-soon { background: var(--map-amber); }
+.vn-legend .vl-dot { background: var(--map-muted); }
+.vn-legend .vl-home { background: var(--map-chip); border-color: rgba(240,228,208,.45) !important; }
+
+/* List / Map button: amber in both themes, glows for a few seconds, then keeps a soft glow */
+@keyframes vnGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(242,165,65,.0), 0 0 18px 4px rgba(242,165,65,.35), 0 8px 24px rgba(0,0,0,.35); } 50% { box-shadow: 0 0 0 10px rgba(242,165,65,.18), 0 0 36px 12px rgba(242,165,65,.6), 0 8px 24px rgba(0,0,0,.35); } }
+@media (max-width: 760px) {
+  body.vn-home .view-toggle, html[data-theme="day"] body.vn-home .view-toggle {
+    background: var(--map-amber); color: var(--map-ink); border: 0; bottom: 52px; height: 50px; padding: 0 26px; font-weight: 600;
+    box-shadow: 0 0 18px 4px rgba(242,165,65,.35), 0 8px 24px rgba(0,0,0,.35); animation: vnGlow 1.4s ease-in-out 4;
+  }
+  body.vn-home .view-toggle svg { stroke: var(--map-ink); }
+  /* Legend sits under the button, map view only */
+  body.vn-home .vn-legend { bottom: 12px !important; top: auto !important; left: 50% !important; transform: translateX(-50%); font-size: 10px !important; padding: 6px 12px !important; gap: 10px !important; }
+  body.vn-home.list-view .vn-legend { display: none !important; }
+  body.vn-home .list { padding-bottom: 130px; }
+  body.vn-home .sponsor-chip { bottom: 116px; }
+}
+@media (prefers-reduced-motion: reduce) { body.vn-home .view-toggle { animation: none !important; } }
