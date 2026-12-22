@@ -109,7 +109,6 @@ body.vn-home .empty { color: var(--vn-muted); font-family: 'Instrument Serif', s
 
 /* Map pieces */
 body.vn-home .leaflet-container { background: var(--vn-bg); font-family: 'DM Sans', system-ui, sans-serif; }
-html[data-theme="night"] body.vn-home .leaflet-tile-pane { filter: grayscale(.55) sepia(.35) brightness(.72) contrast(1.05) saturate(1.1); }
 body.vn-home .pin { background: var(--vn-surface); }
 body.vn-home .pin.open { border-color: var(--vn-open); box-shadow: 0 0 0 4px var(--vn-open-soft), 0 3px 10px rgba(0,0,0,.25); }
 body.vn-home .pin.open::after, body.vn-home .pin.live::after { border-color: var(--vn-open); }
@@ -212,3 +211,43 @@ body.vn .ec-btn { background: var(--vn-ink) !important; color: var(--vn-bg) !imp
 /* Truck page top bar on phones: logo, menu, theme switch only */
 @media (max-width: 760px) { body.vn-truck .nav-links a { display: none !important; } }
 body.vn .lang-btn { color: var(--vn-ink) !important; border-color: var(--vn-line-2) !important; background: transparent !important; font-family: 'DM Mono', monospace !important; }
+
+/* ---------- Map: show what's open ---------- */
+body.vn-home .leaflet-tile-pane, body.vn-home .night .leaflet-tile-pane { filter: none !important; }
+html[data-theme="day"] body.vn-home .leaflet-tile-pane { filter: saturate(.85) sepia(.08) !important; }
+/* Open trucks: bold pin with a green ring */
+body.vn-home .pin { width: 40px; height: 40px; border-width: 3px; background: var(--vn-surface); }
+body.vn-home .pin.open, body.vn-home .pin.live { border-color: var(--vn-open); box-shadow: 0 0 0 5px var(--vn-open-soft), 0 6px 16px rgba(0,0,0,.35); }
+body.vn-home .pin.soon-opening { border-color: var(--vn-amber); border-style: solid; box-shadow: 0 6px 16px rgba(0,0,0,.3); }
+body.vn-home .pin.soon-closing { border-color: var(--vn-amber); }
+body.vn-home .soon-pill.opening { background: var(--vn-amber); color: #14110F; border-color: var(--vn-bg); }
+body.vn-home .pin svg { width: 24px; height: 24px; }
+/* Closed / no hours: a small quiet dot (tap still opens the card) */
+.vn-dot { position: relative; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.vn-dot::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--vn-muted); opacity: .55; box-shadow: 0 0 0 2px var(--vn-bg); transition: transform .15s, opacity .15s; }
+.vn-dot.unknown::before { opacity: .35; }
+.vn-dot:hover::before { transform: scale(1.5); opacity: 1; }
+.vn-dot .pin-label { top: 22px; }
+.vn-dot:hover .pin-label { opacity: 1; }
+/* Bubbles count only open trucks */
+body.vn-home .cluster.vn-cl { background: var(--vn-open); color: #10210F; border: 3px solid var(--vn-bg); box-shadow: 0 0 0 6px var(--vn-open-soft), 0 6px 18px rgba(0,0,0,.35); flex-direction: column; gap: 1px; }
+body.vn-home .cluster.vn-cl b { font-family: 'DM Mono', monospace !important; font-weight: 500; font-size: 15px; line-height: 1; }
+body.vn-home .cluster.vn-cl small { font-family: 'DM Mono', monospace; font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase; opacity: .8; line-height: 1; }
+body.vn-home .cluster.vn-cl.big b { font-size: 18px; }
+body.vn-home .cluster.vn-cl.soon { background: var(--vn-surface); color: var(--vn-ink); border-color: var(--vn-amber); box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+html[data-theme="day"] body.vn-home .cluster.vn-cl.has-open { color: #fff; }
+/* Home kitchens: accent house, smaller */
+body.vn-home .hk-pin { width: 34px; height: 34px; background: var(--vn-accent); border: 2px solid var(--vn-bg); box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+body.vn-home .hk-pin svg { width: 16px; height: 16px; stroke: var(--vn-accent-ink); color: var(--vn-accent-ink); }
+body.vn-home .hk-pin .hk-n { background: var(--vn-ink); color: var(--vn-bg); border-color: var(--vn-bg); }
+/* Legend */
+.vn-legend .lg-shapes { display: none !important; }
+.vn-legend { gap: 14px !important; align-items: center; padding: 8px 12px !important; border-radius: 999px !important; }
+.vn-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.vn-legend i { width: 10px !important; height: 10px !important; margin: 0 !important; border: 0 !important; border-radius: 50%; }
+.vn-legend .vl-open { background: var(--vn-open); box-shadow: 0 0 0 3px var(--vn-open-soft); }
+.vn-legend .vl-soon { background: var(--vn-amber); }
+.vn-legend .vl-dot { width: 7px !important; height: 7px !important; background: var(--vn-muted); opacity: .6; }
+body.vn-home .leaflet-control-attribution { background: color-mix(in srgb, var(--vn-bg) 80%, transparent) !important; color: var(--vn-muted) !important; font-size: 9px; }
+body.vn-home .leaflet-control-attribution a { color: var(--vn-muted) !important; }
+@media (max-width: 760px) { body.vn-home .vn-legend { left: 50% !important; transform: translateX(-50%); bottom: 84px; top: auto !important; max-width: none !important; white-space: nowrap; } }
