@@ -415,7 +415,7 @@ body.vn-home .leaflet-popup-close-button { width: 32px !important; height: 32px 
 .vscene, .vscene *, .pop-photo .vbadge, .pop-photo .vbadge * { pointer-events: none !important; }
 
 /* Truck page with a photo: the photo gets its own space, the name sits below on the header color */
-body.vn-truck .hero.has-photo { height: auto !important; min-height: 0; display: block; }
+body.vn-truck .hero.has-photo { height: auto !important; min-height: 0; padding-top: 0 !important; display: block; }
 body.vn-truck .hero.has-photo::before { content: ''; display: block; height: 360px; background: #2A2420 var(--ph) center 45% / cover no-repeat; }
 body.vn-truck .hero.has-photo::after { display: none; }
 body.vn-truck .hero.has-photo .hero-info { position: static; }
