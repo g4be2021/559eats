@@ -381,6 +381,9 @@
       document.getElementById('map').appendChild(a);
     }).catch(() => {});
     map.on('popupopen moveend', () => setTimeout(unshift, 50));
+    // While a truck card is open on a phone, the other map buttons step out of the way
+    map.on('popupopen', () => document.body.classList.add('pop-open'));
+    map.on('popupclose', () => document.body.classList.remove('pop-open'));
     // Show truck names on every pin once zoomed in
     const labelZoom = () => document.getElementById('map').classList.toggle('show-labels', map.getZoom() >= 14);
     map.on('zoomend', labelZoom);
@@ -546,11 +549,11 @@
           ${t._order && t._order.links.length ? `<div class="pop-line">${t._order.links.map((o) => `<a href="${esc(o.url)}" target="_blank" rel="noopener" style="font-weight:700;margin-right:10px">${esc(o.label)}</a>`).join('')}</div>` : ''}
           <div class="pop-actions">
             ${d ? `<a class="primary" data-truck="${t.id}" href="${d.google}" target="_blank" rel="noopener">Get directions</a>` : ''}
-            <a href="/truck/${t.id}">Menu &amp; info</a>
+            <a class="${t.phone && !t._home ? '' : 'wide'}" href="/truck/${t.id}">Menu &amp; info</a>
             ${t.phone && !t._home ? `<a data-truck="${t.id}" href="tel:${esc(t.phone)}">Call</a>` : ''}
             <button onclick="shareTruck('${t.id}')">Share</button>
             <button class="${fav ? 'on' : ''}" onclick="favTruck('${t.id}', this)">${IC.heart}<span>${fav ? 'Saved' : 'Save'}</span></button>
-            ${d ? `<a data-truck="${t.id}" href="${d.apple}" target="_blank" rel="noopener">Apple Maps</a>` : ''}
+            ${d ? `<a class="quiet" data-truck="${t.id}" href="${d.apple}" target="_blank" rel="noopener">Open in Apple Maps</a>` : ''}
           </div>
         </div>`;
     }
@@ -646,7 +649,7 @@
       }
       el.innerHTML = list.map((t) => `
         <div class="card ${selected === t.id ? 'active' : ''} ${t._tier ? 't' + t._tier : ''}" data-id="${t.id}">
-          <div class="vn-tile ${t._live ? 'open' : t._status.state}">${Truck.badge(t, 52)}${t._live ? '<span class="vn-live" title="Here now"></span>' : ''}</div>
+          <div class="vn-tile ${t._live ? 'open' : t._status.state}">${t._photo ? `<img src="${esc(t._photo)}" alt="" loading="lazy">` : Truck.badge(t, 52)}${t._live ? '<span class="vn-live" title="Here now"></span>' : ''}</div>
           <div class="card-body">
             <div class="vn-name">${esc(t.name)}${t._tier ? `<span class="feat-tag t${t._tier}">★ ${Truck.TIERS[t._tier]}</span>` : ''}${t._order && t._order.delivers ? ` <span title="Delivers" style="color:var(--vn-muted)">${IC.bike}</span>` : ''}</div>
             <div class="vn-food">${esc([t._hit || t.cuisine_type || Truck.VENDOR_TYPES[t._vtype] || 'Food truck', t._live ? t._live.note || t.neighborhood : t.neighborhood, t._dist != null ? t._dist.toFixed(1) + ' mi' : ''].filter(Boolean).join(' · '))}</div>
@@ -810,15 +813,19 @@
     async function init() {
       try {
         const cols = 'id,name,category,foods,description,cuisine_type,neighborhood,address,latitude,longitude,phone,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,is_featured,sponsored_until,sponsor_tier,vendor_type,home_based,delivers,tiktok,instagram,order_links,delivery_area';
-        const [r1, r2, r3] = await Promise.all([
+        const [r1, r2, r3, r4] = await Promise.all([
           fetch(`${SUPA}/rest/v1/restaurants?select=${cols}&is_active=eq.true&order=name.asc&limit=1000`, { headers: H }),
           fetch(`${SUPA}/rest/v1/hours?select=restaurant_id,day_of_week,open_time,close_time,is_closed&limit=10000`, { headers: H }),
           fetch(`${SUPA}/rest/v1/stops?select=restaurant_id,day_of_week,on_date,start_time,end_time,label,latitude,longitude,extra&or=(on_date.is.null,on_date.gte.${new Date(Date.now()-864e5).toISOString().slice(0,10)})&limit=5000`, { headers: H }),
+          fetch(`${SUPA}/rest/v1/photos?select=restaurant_id,url&order=is_primary.desc,sort_order.asc&limit=2000`, { headers: H }).catch(() => ({ ok: false })),
         ]);
         trucks = await r1.json(); hours = r2.ok ? await r2.json() : [];
         const stops = r3.ok ? await r3.json() : [];
         if (Array.isArray(trucks)) trucks.forEach((t) => { t.stops = stops.filter((x) => x.restaurant_id === t.id); });
         if (!Array.isArray(trucks)) throw new Error('bad data');
+        // First photo of each truck: shown in the list and on the map card
+        const pics = r4.ok ? await r4.json() : null;
+        if (Array.isArray(pics)) { const first = {}; pics.forEach((x) => { if (!first[x.restaurant_id]) first[x.restaurant_id] = Truck.safeUrl(x.url); }); trucks.forEach((t) => { t._photo = first[t.id] || null; }); }
         // Vendor demo (/?demo=1): add the truck typed in on /admin/demo, on this device only
         let demoId = null;
         if (new URLSearchParams(location.search).has('demo')) {

@@ -4,6 +4,7 @@
 // (no accents, ñ, ¿ or ¡). If not, the whole heading stays in English so it never renders broken.
 (function () {
   var ES = {
+"Open in Apple Maps": "Abrir en Apple Maps",
 "Soon": "Pronto",
 "What are you": "¿Qué se te",
 "craving?": "antoja?",

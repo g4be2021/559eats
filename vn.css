@@ -394,3 +394,22 @@ body.vn-truck .sec a[href*="tiktok.com"], body.vn-truck .sec a[href*="instagram.
 body.vn-truck .leaflet-control-attribution { background: var(--vn-bg) !important; color: var(--vn-muted) !important; }
 body.vn-truck .leaflet-control-attribution a { color: var(--vn-muted) !important; }
 html[data-theme="night"] body.vn-truck .soc a svg { stroke: currentColor; }
+
+/* Truck photos in the list */
+.vn-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vn-tile.closed img { filter: saturate(.6); opacity: .8; }
+/* Map card: yellow banner like the rest of the site (a truck photo replaces it when there is one) */
+body.vn-home .pop-photo { background-color: #FFC52E; }
+body.vn-home .pop-photo .vscene { opacity: .16; mix-blend-mode: luminosity; }
+body.vn-home .pop-actions { gap: 8px; }
+body.vn-home .pop-actions a, body.vn-home .pop-actions button { min-height: 44px; font-size: 15px; }
+body.vn-home .pop-actions .primary { min-height: 50px; font-size: 16px; }
+body.vn-home .pop-actions .wide { grid-column: 1 / -1; }
+body.vn-home .pop-actions .quiet { grid-column: 1 / -1; border: 0; min-height: 36px; margin-bottom: -8px; font-size: 14px; color: var(--vn-muted) !important; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  body.vn-home.pop-open :is(.view-toggle, .vn-legend, .sponsor-chip, .leaflet-control-zoom, .locate-btn) { opacity: 0 !important; pointer-events: none !important; animation: none !important; transition: opacity .15s; }
+}
+@media (max-width: 760px) { body.vn-home.pop-open .locate-wrap { opacity: 0 !important; pointer-events: none !important; } }
+body.vn-home .leaflet-popup-close-button { width: 32px !important; height: 32px !important; top: 8px !important; right: 8px !important; border-radius: 50%; background: #1C1512 !important; color: #FFF6E6 !important; font: 400 20px/32px 'DM Sans', sans-serif !important; text-align: center; z-index: 5; }
+/* Decorations never catch taps (they were blocking the card's X) */
+.vscene, .vscene *, .pop-photo .vbadge, .pop-photo .vbadge * { pointer-events: none !important; }
