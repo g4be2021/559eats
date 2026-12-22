@@ -36,8 +36,8 @@ async function landingPage(req, res) {
   const items = list.map((r) => `<li class="t">
       <a class="tn" href="/truck/${r.id}">${esc(r.name)}</a>${tierOf(r) ? ' <span class="b">★</span>' : ''}
       <div class="tm">${esc([r.cuisine_type, r.neighborhood].filter(Boolean).join(' · '))}</div>
-      ${r.address ? `<div class="ta">📍 ${esc(r.address)}</div>` : ''}
-      <div class="tl">${withHours.has(r.id) ? '<a href="/truck/' + r.id + '">Hours &amp; menu</a>' : '<span>Hours not posted yet</span>'}${r.phone ? ` · <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>` : ''} · <a href="/?truck=${r.id}">See on map</a></div>
+      ${r.address ? `<div class="ta">${esc(r.address)}</div>` : ''}
+      <div class="tl">${withHours.has(r.id) ? '<a href="/truck/' + r.id + '">Hours &amp; menu</a>' : '<span>Hours not posted yet</span>'}${r.phone ? ` · <a data-truck="${r.id}" href="tel:${esc(r.phone)}">${esc(r.phone)}</a>` : ''} · <a href="/?truck=${r.id}">See on map</a></div>
     </li>`).join('');
   const others = Object.entries(LANDINGS).filter(([k]) => k !== key).map(([k, v]) => `<a href="/food-trucks/${k}">${esc(v.h1)}</a>`).join(' · ');
   const city = key.includes('clovis') ? 'Clovis' : 'Fresno';
@@ -64,7 +64,7 @@ async function landingPage(req, res) {
 ul{list-style:none}.t{background:var(--vn-surface,#fff);border-radius:14px;padding:16px 18px;margin-bottom:10px;box-shadow:0 2px 10px rgba(0,0,0,.05)}.tn{font-weight:700;font-size:1.05rem;color:var(--vn-ink,#2d2420);text-decoration:none}.b{color:#f5b301}.tm{color:var(--vn-muted,#7a6e6a);font-size:.85rem}.ta{font-size:.88rem;margin-top:4px}.tl{font-size:.85rem;margin-top:6px;color:var(--vn-muted,#7a6e6a)}.tl a{color:var(--vn-accent,#c73e18);font-weight:600;text-decoration:none}
 .own{background:var(--vn-surface-2,#f9ede8);border-radius:14px;padding:18px;margin-top:24px;font-size:.92rem}.own a{color:var(--vn-accent,#c73e18);font-weight:700}.faq{margin-top:32px}.faq h2{font-size:1.3rem;margin-bottom:10px}.faq h3{font-size:1rem;margin:16px 0 4px}.faq p{color:var(--vn-muted,#5a4f4a);font-size:.93rem}.more{margin-top:28px;font-size:.88rem;color:var(--vn-muted,#7a6e6a)}.more a{color:var(--vn-accent,#c73e18);text-decoration:none}
 footer{background:var(--vn-bg,#1a1310);color:rgba(255,255,255,.6);text-align:center;padding:28px;font-size:.85rem}footer a{color:rgba(255,255,255,.8);margin:0 8px;text-decoration:none}</style>
-<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script><link rel="stylesheet" href="/brand.css"><script src="/vn.js"></script><link rel="stylesheet" href="/vn.css"><script src="/mobile-nav.js" defer></script><script src="/lang.js" defer></script></head><body class="vn vn-page pg-landing">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script><link rel="stylesheet" href="/brand.css"><script src="/truck-utils.js" defer></script><script src="/vn.js"></script><link rel="stylesheet" href="/vn.css"><script src="/mobile-nav.js" defer></script><script src="/lang.js" defer></script></head><body class="vn vn-page pg-landing">
 <nav><a class="logo" href="/">559eats</a><div><a href="/">Map</a><a href="/browse">Browse</a><a href="/events">Events</a><a href="/catering">Catering</a></div></nav>
 <div class="hero"><h1>${esc(L.h1)}</h1><p>${esc(L.intro)}</p></div>
 <div class="wrap"><a class="cta" href="/">Open the live map</a>

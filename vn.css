@@ -330,3 +330,5 @@ body.vn-page .shop-hero { border-bottom: 1px solid rgba(240,228,208,.12); }
 body.vn-page .shop-hero h1 { font-size: clamp(2.7rem, 9vw, 4.2rem) !important; }
 body.vn-page .shop-hero h1 span { color: #F2A541; font-style: italic; }
 @media (max-width: 760px) { body.vn-page .nav-links a { display: none !important; } }
+body.vn-page .google-btn { background: var(--vn-surface-2) !important; color: var(--vn-ink) !important; border-color: var(--vn-line-2) !important; }
+body.vn-page .or { color: var(--vn-muted) !important; }
