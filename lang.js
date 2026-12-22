@@ -236,6 +236,8 @@
 "Could not load trucks. Please refresh.": "No se pudieron cargar los food trucks. Actualice la página.",
 "No trucks match that.": "Ningún food truck coincide.",
 "Closed for today": "Cerrado por hoy",
+"Holiday hours": "Horario de fiestas",
+"Hours may change Dec 24 and 25. Call first.": "El horario puede cambiar el 24 y 25 de dic. Llame antes.",
 "Closed these days": "Cerrado estos días",
 "From their TikTok": "De su TikTok",
 "Closed now": "Cerrado ahora",

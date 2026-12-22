@@ -95,6 +95,8 @@
     const a = todayISO(), b = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date(Date.now() + 14 * 864e5));
     return ((r && r.closed_dates) || []).filter((d) => d >= a && d <= b).sort();
   }
+  // Christmas Eve and Christmas: most trucks don't post holiday hours, so say so
+  function holidayNote() { const d = todayISO().slice(5); return d >= '12-22' && d <= '12-25' ? 'Hours may change Dec 24 and 25. Call first.' : ''; }
   // Where to put the pin: live spot, then where they're headed next today, then the usual spot
   function position(r) {
     const live = liveSpot(r);
@@ -312,7 +314,7 @@
       }).catch(() => {});
     } catch (e) {}
   }
-  window.Truck = { daysOff, tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, soon, stopsToday, extraSpots, currentStop, nextStop, upcomingStops, laAt, todayISO, plain, sameTimeSpots, orderInfo, deliveryArea, inArea, homeArea, contactLinks, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
+  window.Truck = { holidayNote, daysOff, tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, soon, stopsToday, extraSpots, currentStop, nextStop, upcomingStops, laAt, todayISO, plain, sameTimeSpots, orderInfo, deliveryArea, inArea, homeArea, contactLinks, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
 })();
 
 // Circular badge "logo" for vendors without a photo. Same name -> same badge every time.
