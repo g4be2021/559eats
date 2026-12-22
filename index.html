@@ -271,7 +271,8 @@
 <link rel="preload" href="/fonts/MatchaBoom.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/brand.css"><link rel="stylesheet" href="/vn.css"><script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")</script><style>.embed body>nav,.embed .mobile-nav,.embed .mnav{display:none!important}</style>
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "@id": "https://www.559eats.com/#org", "name": "559eats", "url": "https://www.559eats.com/", "logo": "https://www.559eats.com/og-default.png", "email": "gabe@559eats.com", "description": "Live map of Fresno, Clovis and Central Valley food trucks: who's open now, where they're parked today, and food truck catering for events.", "areaServed": [{"@type": "City", "name": "Fresno, CA"}, {"@type": "City", "name": "Clovis, CA"}, {"@type": "Place", "name": "Central Valley, California"}]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "559eats", "url": "https://www.559eats.com/", "publisher": {"@id": "https://www.559eats.com/#org"}, "inLanguage": "en-US"}]</script>
 </head>
-<body class="vn vn-home">
+<body class="vn vn-home vn-boot">
+  <script>if (innerWidth <= 760 && !/[?&]truck=/.test(location.search)) document.body.classList.add('list-view'); setTimeout(function () { document.body.classList.remove('vn-boot'); }, 800);</script>
   <nav>
     <a href="/" class="nav-logo">559eats</a>
     <ul class="nav-links">

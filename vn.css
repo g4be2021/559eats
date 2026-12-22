@@ -295,3 +295,6 @@ body.vn-home .vn-legend { background: rgba(30,26,23,.92) !important; color: var(
   body.vn-home .sponsor-chip { bottom: 116px; }
 }
 @media (prefers-reduced-motion: reduce) { body.vn-home .view-toggle { animation: none !important; } }
+
+/* No slide-in on first load: phones start on the list */
+body.vn-home.vn-boot .sidebar { transition: none !important; }
