@@ -254,3 +254,8 @@ body.vn-home .hk-pin .hk-n { background: var(--vn-ink); color: var(--vn-bg); bor
 body.vn-home .leaflet-control-attribution { background: color-mix(in srgb, var(--vn-bg) 80%, transparent) !important; color: var(--vn-muted) !important; font-size: 9px; }
 body.vn-home .leaflet-control-attribution a { color: var(--vn-muted) !important; }
 @media (max-width: 760px) { body.vn-home .vn-legend { left: 50% !important; transform: translateX(-50%); bottom: 84px; top: auto !important; max-width: none !important; white-space: nowrap; } }
+
+/* Pin icons are drawn in dark brown, so pins keep a light cream center in both themes */
+body.vn-home .pin, html[data-theme="night"] body.vn-home .pin, body.vn-home .night .pin { background: #FBF4E8 !important; }
+html[data-theme="night"] body.vn-home .pin.open, html[data-theme="night"] body.vn-home .pin.live { box-shadow: 0 0 0 5px rgba(156,195,138,.22), 0 0 18px 4px rgba(156,195,138,.25), 0 6px 16px rgba(0,0,0,.5); }
+html[data-theme="night"] body.vn-home .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.closed, html[data-theme="night"] body.vn-home .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.unknown { opacity: .7; }
