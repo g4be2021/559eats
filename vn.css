@@ -238,8 +238,9 @@ body.vn-home .cluster.vn-cl.big b { font-size: 18px; }
 body.vn-home .cluster.vn-cl.soon { background: var(--vn-surface); color: var(--vn-ink); border-color: var(--vn-amber); box-shadow: 0 6px 18px rgba(0,0,0,.3); }
 html[data-theme="day"] body.vn-home .cluster.vn-cl.has-open { color: #fff; }
 /* Home kitchens: accent house, smaller */
-body.vn-home .hk-pin { width: 34px; height: 34px; background: var(--vn-accent); border: 2px solid var(--vn-bg); box-shadow: 0 4px 12px rgba(0,0,0,.3); }
-body.vn-home .hk-pin svg { width: 16px; height: 16px; stroke: var(--vn-accent-ink); color: var(--vn-accent-ink); }
+/* Home kitchens: neutral house so it never reads as "opens soon" */
+body.vn-home .hk-pin { width: 32px; height: 32px; background: var(--vn-surface); border: 1.5px solid var(--vn-line-2); box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+body.vn-home .hk-pin svg { width: 15px; height: 15px; stroke: var(--vn-ink); color: var(--vn-ink); }
 body.vn-home .hk-pin .hk-n { background: var(--vn-ink); color: var(--vn-bg); border-color: var(--vn-bg); }
 /* Legend */
 .vn-legend .lg-shapes { display: none !important; }
@@ -248,6 +249,7 @@ body.vn-home .hk-pin .hk-n { background: var(--vn-ink); color: var(--vn-bg); bor
 .vn-legend i { width: 10px !important; height: 10px !important; margin: 0 !important; border: 0 !important; border-radius: 50%; }
 .vn-legend .vl-open { background: var(--vn-open); box-shadow: 0 0 0 3px var(--vn-open-soft); }
 .vn-legend .vl-soon { background: var(--vn-amber); }
+.vn-legend .vl-home { background: var(--vn-surface); border: 1.5px solid var(--vn-line-2) !important; }
 .vn-legend .vl-dot { width: 7px !important; height: 7px !important; background: var(--vn-muted); opacity: .6; }
 body.vn-home .leaflet-control-attribution { background: color-mix(in srgb, var(--vn-bg) 80%, transparent) !important; color: var(--vn-muted) !important; font-size: 9px; }
 body.vn-home .leaflet-control-attribution a { color: var(--vn-muted) !important; }
