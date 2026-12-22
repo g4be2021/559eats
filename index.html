@@ -701,9 +701,9 @@
       if (!t) return;
       document.body.classList.remove('list-view'); document.getElementById('viewToggle').innerHTML = lbl(IC.list, 'List');
       if (!m) { location.href = '/truck/' + id; return; }
-      if (homeLayer.hasLayer(m)) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 12)); m.openPopup(); }
-      else if (premiumLayer.hasLayer(m) || dimLayer.hasLayer(m)) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 14)); m.openPopup(); }
-      else cluster.zoomToShowLayer(m, () => { map.panTo(m.getLatLng()); m.openPopup(); });
+      if (homeLayer.hasLayer(m)) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 12), { animate: false }); m.openPopup(); }
+      else if (premiumLayer.hasLayer(m) || dimLayer.hasLayer(m)) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 14), { animate: false }); m.openPopup(); }
+      else cluster.zoomToShowLayer(m, () => { map.panTo(m.getLatLng(), { animate: false }); m.openPopup(); });
       select(id, true);
     }
 
