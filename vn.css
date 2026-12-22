@@ -393,3 +393,4 @@ body.vn-truck .hero .vscene { opacity: .1; }
 body.vn-truck .sec a[href*="tiktok.com"], body.vn-truck .sec a[href*="instagram.com"], body.vn-truck .sec a[href*="facebook.com"] { background: var(--vn-surface-2) !important; color: var(--vn-ink) !important; border-color: var(--vn-line-2) !important; }
 body.vn-truck .leaflet-control-attribution { background: var(--vn-bg) !important; color: var(--vn-muted) !important; }
 body.vn-truck .leaflet-control-attribution a { color: var(--vn-muted) !important; }
+html[data-theme="night"] body.vn-truck .soc a svg { stroke: currentColor; }
