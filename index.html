@@ -9,7 +9,8 @@
   <meta name="description" content="Live map of Fresno and Central Valley food trucks. See who's open now, where they're parked today, and get directions." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Playfair+Display:wght@800&display=swap" rel="stylesheet" />
+  <script src="/vn.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -267,10 +268,11 @@
   @media (prefers-reduced-motion: reduce){.pin.open::after,.first-load .pin-wrap,.cluster{animation:none}.leaflet-tile-pane{transition:none}}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
-<link rel="preload" href="/fonts/MatchaBoom.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/brand.css"><script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")</script><style>.embed body>nav,.embed .mobile-nav,.embed .mnav{display:none!important}</style>
+<link rel="preload" href="/fonts/MatchaBoom.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/brand.css"><link rel="stylesheet" href="/vn.css"><script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")</script><style>.embed body>nav,.embed .mobile-nav,.embed .mnav{display:none!important}</style>
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "@id": "https://www.559eats.com/#org", "name": "559eats", "url": "https://www.559eats.com/", "logo": "https://www.559eats.com/og-default.png", "email": "gabe@559eats.com", "description": "Live map of Fresno, Clovis and Central Valley food trucks: who's open now, where they're parked today, and food truck catering for events.", "areaServed": [{"@type": "City", "name": "Fresno, CA"}, {"@type": "City", "name": "Clovis, CA"}, {"@type": "Place", "name": "Central Valley, California"}]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "559eats", "url": "https://www.559eats.com/", "publisher": {"@id": "https://www.559eats.com/#org"}, "inLanguage": "en-US"}]</script>
 </head>
-<body>
+<body class="vn vn-home vn-boot">
+  <script>if (innerWidth <= 760 && !/[?&]truck=/.test(location.search)) document.body.classList.add('list-view'); setTimeout(function () { document.body.classList.remove('vn-boot'); }, 800);</script>
   <nav>
     <a href="/" class="nav-logo">559eats</a>
     <ul class="nav-links">
@@ -280,17 +282,17 @@
       <li><a href="/truck-nights">Truck nights</a></li>
       <li><a href="/shop">Shop</a></li>
       <li><a href="/derechos" data-notr>Derechos</a></li>
-      <li><a href="/apply" class="nav-cta">List your truck</a></li>
+      <li><a href="/apply">For trucks</a></li>
     </ul>
   </nav>
 
   <div class="layout">
     <aside class="sidebar">
       <div class="side-head">
-        <h1>Food truck map</h1>
-        <div class="side-sub">Fresno, Clovis &amp; the Central Valley</div>
+        <div class="vn-kicker" id="vnKicker">Fresno + Clovis food trucks</div>
+        <h1 id="vnH1">What's open <em id="vnWhen">tonight.</em></h1>
         <div class="search">
-          <div class="field"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Search trucks, food, area..." autocomplete="off" /></div>
+          <div class="field"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Birria, pupusas, a truck name..." autocomplete="off" /></div>
           <button class="btn-near" id="nearBtn" title="Sort by distance from you"></button>
         </div>
       </div>
@@ -300,7 +302,7 @@
     </aside>
     <div class="map-area">
       <div id="map"></div>
-      <div class="legend"><span><i class="lg-open" style="border-color:var(--live)"></i>Open now</span><span><i style="border-color:var(--closed)"></i>Closed</span><span><i style="border-color:#b9aea9;border-style:dashed"></i>No hours</span><span class="lg-shapes" id="lgShapes"></span></div>
+      <div class="legend vn-legend"><span><i class="vl-open"></i>Open now</span><span><i class="vl-soon"></i>Opens soon</span><span><i class="vl-dot"></i>Closed</span><span><i class="vl-home"></i>Home kitchen</span><span class="lg-shapes" id="lgShapes" hidden></span></div>
     </div>
   </div>
   <button class="view-toggle" id="viewToggle"></button>
@@ -333,6 +335,10 @@
     const NEAR = () => lbl(IC.locate, 'Near me');
     document.getElementById('nearBtn').innerHTML = NEAR();
     document.getElementById('viewToggle').innerHTML = lbl(IC.list, 'List');
+    // Phones open on the list (what's open, closing soonest first); the map is one tap away
+    if (innerWidth <= 760 && !new URLSearchParams(location.search).get('truck')) {
+      document.body.classList.add('list-view'); document.getElementById('viewToggle').innerHTML = lbl(IC.map, 'Map');
+    }
     const { esc } = Truck;
 
     const map = L.map('map', { zoomControl: false }).setView([36.7468, -119.7726], 11);
@@ -344,15 +350,17 @@
     const cluster = L.markerClusterGroup({
       showCoverageOnHover: false, maxClusterRadius: 45, spiderfyOnMaxZoom: true,
       iconCreateFunction: (c) => {
-        const kids = c.getAllChildMarkers(); const open = kids.filter((m) => m._open).length; const soonN = kids.filter((m) => m._soonOpen).length;
+        const kids = c.getAllChildMarkers(); const open = kids.filter((m) => m._open).length;
         const big = kids.length >= 6;
-        return L.divIcon({ className: '', html: `<div class="cluster ${big ? 'big' : ''} ${open ? 'has-open' : ''}"><b>${kids.length}</b>${open ? `<i>${open} open</i>` : soonN ? `<i class="soon">Soon</i>` : ''}</div>`, iconSize: big ? [54, 54] : [46, 46] });
+        return L.divIcon({ className: '', html: `<div class="cluster vn-cl ${big ? 'big' : ''} ${open ? 'has-open' : 'soon'}"><b>${kids.length}</b><small>${open ? 'open' : 'soon'}</small></div>`, iconSize: big ? [54, 54] : [46, 46] });
       },
     });
     map.addLayer(cluster);
     // Premium sponsors never hide inside a cluster bubble
     const premiumLayer = L.layerGroup().addTo(map);
     const homeLayer = L.layerGroup().addTo(map);
+    // Closed trucks and trucks with no hours: small quiet dots, never counted in the bubbles
+    const dimLayer = L.layerGroup().addTo(map);
     // Neighborhood names so the map feels like home
     map.createPane('hoods'); map.getPane('hoods').style.zIndex = 450; map.getPane('hoods').style.pointerEvents = 'none';
     const HOODS = [
@@ -361,7 +369,7 @@
       ['Fresno State', 36.8125, -119.7465], ['Old Town Clovis', 36.8255, -119.7030], ['Sunnyside', 36.7390, -119.7020],
       ['West Fresno', 36.7150, -119.8200], ['Calwa', 36.7110, -119.7570], ['Herndon', 36.8370, -119.8600],
     ];
-    HOODS.forEach(([n, la, ln]) => L.marker([la, ln], { pane: 'hoods', interactive: false, keyboard: false, icon: L.divIcon({ className: '', html: `<div class="hood">${n}</div>`, iconSize: [0, 0] }) }).addTo(map));
+    if (false) HOODS.forEach(([n, la, ln]) => L.marker([la, ln], { pane: 'hoods', interactive: false, keyboard: false, icon: L.divIcon({ className: '', html: `<div class="hood">${n}</div>`, iconSize: [0, 0] }) }).addTo(map));
     const hoodZoom = () => document.getElementById('map').classList.toggle('hood-pane-hidden', map.getZoom() < 11 || map.getZoom() > 14);
     map.on('zoomend', hoodZoom); hoodZoom();
     // Local business that sponsors the map (sold by 559eats; set in site_sponsors)
@@ -428,6 +436,7 @@
       if (r._area) { r._order.delivers = true; r._deliversHere = me ? Truck.inArea(r._area, me) : null; }
       r._dist = me && r._pos ? Math.min(Truck.distanceMiles(me, r._pos), ...Truck.sameTimeSpots(r).map((x) => Truck.distanceMiles(me, [x.latitude, x.longitude]))) : null;
       r._tier = Truck.tier(r);
+      r._left = undefined;
       r._feat = r._tier > 0;
       return r;
     }
@@ -466,6 +475,22 @@
       const c = Truck.plain(t.cuisine_type + ' ' + t.name);
       return /mex|taco|birria|burrito|torta|tamal/.test(c) ? 'mexican' : '';
     }
+    // Minutes until an open truck closes (for "closing soonest first")
+    const nowMin = () => { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date()); const g = (k) => +((p.find((x) => x.type === k) || {}).value || 0); return (g('hour') % 24) * 60 + g('minute'); };
+    function minsLeft(t) {
+      if (t._left !== undefined) return t._left;
+      let left = 1e4;
+      try {
+        if (t.open_override === 'open' && Truck.future(t.open_override_until)) left = (new Date(t.open_override_until) - Date.now()) / 6e4;
+        else if (t._live && t._live.until) left = (new Date(t._live.until) - Date.now()) / 6e4;
+        else {
+          const day = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'long' }).format(new Date());
+          const h = hours.find((r) => r.restaurant_id === t.id && r.day_of_week === day);
+          const c = h && toMin(h.close_time); if (c != null) left = (c - nowMin() + 1440) % 1440;
+        }
+      } catch (e) {}
+      return (t._left = left);
+    }
     function visible() {
       const q = Truck.plain(filters.q), favs = Truck.favs();
       let list = trucks.filter((t) => {
@@ -489,9 +514,9 @@
         if (c.startsWith('c:')) return catOf(t) === c.slice(2);
         return true;
       });
-      const rank = (t) => (t._live ? 0 : t._status.state === 'open' ? 1 : t._status.state === 'unknown' ? 2 : 3);
+      const rank = (t) => (t._live || t._status.state === 'open' ? 0 : t._soon && t._soon.kind === 'opening' ? 1 : t._status.state === 'unknown' ? 2 : 3);
       // Featured (paid) trucks go first, then live / open / no hours / closed
-      list.sort((a, b) => (b._tier - a._tier) || (me ? (a._dist ?? 1e9) - (b._dist ?? 1e9) : rank(a) - rank(b) || (a.name || '').localeCompare(b.name || '')));
+      list.sort((a, b) => (b._tier - a._tier) || (me ? (a._dist ?? 1e9) - (b._dist ?? 1e9) : rank(a) - rank(b) || (rank(a) === 0 ? minsLeft(a) - minsLeft(b) : 0) || (a.name || '').localeCompare(b.name || '')));
       return list;
     }
 
@@ -520,12 +545,12 @@
           ${t._home ? `<div class="pop-line">${IC.home}<span><strong>Home kitchen</strong> · ${esc(t._home.label)} area. Order ahead${t.delivers || t.vendor_type === 'delivery' ? ', they deliver' : ''}. The pickup spot is shared when you order.</span></div>${ways.length ? `<div class="pop-line">${ways.map((w) => `<a href="${esc(w.url)}" ${w.url.startsWith('http') ? 'target="_blank" rel="noopener"' : ''} style="font-weight:700;margin-right:12px">${esc(w.label)}</a>`).join('')}</div>` : ''}` : ''}
           ${t._order && t._order.links.length ? `<div class="pop-line">${t._order.links.map((o) => `<a href="${esc(o.url)}" target="_blank" rel="noopener" style="font-weight:700;margin-right:10px">${esc(o.label)}</a>`).join('')}</div>` : ''}
           <div class="pop-actions">
-            ${d ? `<a class="primary" href="${d.google}" target="_blank" rel="noopener">Directions</a>` : ''}
+            ${d ? `<a class="primary" data-truck="${t.id}" href="${d.google}" target="_blank" rel="noopener">Get directions</a>` : ''}
             <a href="/truck/${t.id}">Menu &amp; info</a>
-            ${t.phone && !t._home ? `<a href="tel:${esc(t.phone)}">Call</a>` : ''}
+            ${t.phone && !t._home ? `<a data-truck="${t.id}" href="tel:${esc(t.phone)}">Call</a>` : ''}
             <button onclick="shareTruck('${t.id}')">Share</button>
             <button class="${fav ? 'on' : ''}" onclick="favTruck('${t.id}', this)">${IC.heart}<span>${fav ? 'Saved' : 'Save'}</span></button>
-            ${d ? `<a href="${d.apple}" target="_blank" rel="noopener">Apple Maps</a>` : ''}
+            ${d ? `<a data-truck="${t.id}" href="${d.apple}" target="_blank" rel="noopener">Apple Maps</a>` : ''}
           </div>
         </div>`;
     }
@@ -543,7 +568,7 @@
     let pinIdx = 0;
     function renderMarkers(list) {
       pinIdx = 0;
-      cluster.clearLayers(); premiumLayer.clearLayers(); homeLayer.clearLayers(); markers = {};
+      cluster.clearLayers(); premiumLayer.clearLayers(); homeLayer.clearLayers(); dimLayer.clearLayers(); markers = {};
       // Trucks parked at the same spot get spread in a small ring so their pins don't sit on top of each other
       const key = (p) => (Math.round(p[0] / 0.00025) + ':' + Math.round(p[1] / 0.0003));
       const total = {}, seen = {};
@@ -553,9 +578,12 @@
         const i = seen[k] = (seen[k] || 0) + 1, a = (2 * Math.PI * (i - 1)) / n, r = 0.00022 + 0.00004 * n;
         return [p[0] + r * Math.sin(a), p[1] + (r * Math.cos(a)) / Math.cos((p[0] * Math.PI) / 180)];
       };
+      const lit = (x) => !!(x._live || x._status.state === 'open' || (x._soon && x._soon.kind === 'opening'));
+      const layerFor = (x) => (x._tier ? premiumLayer : lit(x) ? cluster : dimLayer);
+      const dotIcon = (x) => L.divIcon({ className: '', html: `<div class="vn-dot ${x._status.state}" data-id="${x.id}"><span class="pin-label">${esc(x.name)}</span></div>`, iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -8] });
       list.forEach((t) => {
         if (!t._pos || t._home) return;
-        const m = L.marker(spread(t._pos), { zIndexOffset: t._tier * 300 + (t._live ? 200 : t._status.state === 'open' ? 100 : 0), icon: L.divIcon({ className: '', html: pinHtml(t), iconSize: t._tier === 3 ? [52, 52] : t._tier === 2 ? [44, 44] : [40, 40], iconAnchor: t._tier === 3 ? [26, 26] : t._tier === 2 ? [22, 22] : [20, 20], popupAnchor: [0, -18] }), riseOnHover: true, title: t.name });
+        const m = L.marker(spread(t._pos), { zIndexOffset: !t._tier && !lit(t) ? -1000 : t._tier * 300 + (t._live ? 200 : t._status.state === 'open' ? 100 : 0), icon: !t._tier && !lit(t) ? dotIcon(t) : L.divIcon({ className: '', html: pinHtml(t), iconSize: t._tier === 3 ? [52, 52] : t._tier === 2 ? [44, 44] : [40, 40], iconAnchor: t._tier === 3 ? [26, 26] : t._tier === 2 ? [22, 22] : [20, 20], popupAnchor: [0, -18] }), riseOnHover: true, title: t.name });
         m._open = t._status.state === 'open';
         m._soonOpen = !!(t._soon && t._soon.kind === 'opening');
         m.bindPopup(() => popupHtml(t), { maxWidth: 300, autoPanPaddingTopLeft: [20, 80] });
@@ -563,28 +591,28 @@
         if (t._area) { let ar = null; m.on('popupopen', () => { ar = L.polygon(t._area.polygon, { color: '#1f9d55', weight: 2, fillOpacity: 0.12, interactive: false }).addTo(map); }); m.on('popupclose', () => { if (ar) map.removeLayer(ar); }); }
         if (t._home) { let hc = null; m.on('popupopen', (e) => { const l = e.popup.getElement() && e.popup.getElement().querySelector('.hk-list'); if (l) { const f = () => l.classList.toggle('more', l.scrollTop + l.clientHeight < l.scrollHeight - 4); f(); l.addEventListener('scroll', f, { passive: true }); } hc = L.circle([t._home.lat, t._home.lng], { radius: t._home.radius || 3000, color: '#E8512A', weight: 2, dashArray: '6 6', fillOpacity: 0.06, interactive: false }).addTo(map); }); m.on('popupclose', () => { if (hc) map.removeLayer(hc); }); }
         m.on('popupclose', () => { if (selected === t.id) select(null, false); history.replaceState(null, '', location.pathname); });
-        (t._tier ? premiumLayer : cluster).addLayer(m); markers[t.id] = m;
+        layerFor(t).addLayer(m); markers[t.id] = m;
         // More than one spot open at the same time: one pin per extra spot
         Truck.sameTimeSpots(t).slice(1).forEach((sp) => {
           const open = Truck.currentStop(t) != null;
           const x = Object.assign({}, t, { _pos: [sp.latitude, sp.longitude], _spot: sp.label, _live: open ? { lat: sp.latitude, lng: sp.longitude, note: sp.label, scheduled: true } : null });
           x._dist = me ? Truck.distanceMiles(me, x._pos) : null;
-          const e = L.marker(x._pos, { zIndexOffset: t._tier * 300 + (open ? 200 : 0), icon: L.divIcon({ className: '', html: pinHtml(x), iconSize: t._tier === 3 ? [52, 52] : t._tier === 2 ? [44, 44] : [40, 40], iconAnchor: t._tier === 3 ? [26, 26] : t._tier === 2 ? [22, 22] : [20, 20], popupAnchor: [0, -18] }), riseOnHover: true, title: t.name + ' · ' + sp.label });
+          const e = L.marker(x._pos, { zIndexOffset: t._tier * 300 + (open ? 200 : 0), icon: !x._tier && !lit(x) ? dotIcon(x) : L.divIcon({ className: '', html: pinHtml(x), iconSize: t._tier === 3 ? [52, 52] : t._tier === 2 ? [44, 44] : [40, 40], iconAnchor: t._tier === 3 ? [26, 26] : t._tier === 2 ? [22, 22] : [20, 20], popupAnchor: [0, -18] }), riseOnHover: true, title: t.name + ' · ' + sp.label });
           e._open = m._open;
           e.bindPopup(() => popupHtml(x), { maxWidth: 300, autoPanPaddingTopLeft: [20, 80] });
           e.on('popupopen', () => { select(t.id, false); loadPhoto(t); Truck.trackView(t.id, 'map'); });
-          (t._tier ? premiumLayer : cluster).addLayer(e);
+          layerFor(x).addLayer(e);
         });
         // Second truck/cart at another spot while the usual one stays open
         Truck.extraSpots(t).forEach(({ stop: sp, open }) => {
           const x = Object.assign({}, t, { _pos: [sp.latitude, sp.longitude], _spot: sp.label, _live: open ? { lat: sp.latitude, lng: sp.longitude, note: sp.label, scheduled: true } : null,
             _status: open ? { state: 'open', label: `At ${sp.label} · until ${Truck.fmtTime(sp.end_time)}`, todayText: t._status.todayText } : { state: 'closed', label: `Opens ${Truck.fmtTime(sp.start_time)} at ${sp.label}`, todayText: t._status.todayText } });
           x._dist = me ? Truck.distanceMiles(me, x._pos) : null;
-          const e = L.marker(x._pos, { zIndexOffset: t._tier * 300 + (open ? 200 : 0), icon: L.divIcon({ className: '', html: pinHtml(x), iconSize: t._tier === 3 ? [52, 52] : t._tier === 2 ? [44, 44] : [40, 40], iconAnchor: t._tier === 3 ? [26, 26] : t._tier === 2 ? [22, 22] : [20, 20], popupAnchor: [0, -18] }), riseOnHover: true, title: t.name + ' · ' + sp.label });
+          const e = L.marker(x._pos, { zIndexOffset: t._tier * 300 + (open ? 200 : 0), icon: !x._tier && !lit(x) ? dotIcon(x) : L.divIcon({ className: '', html: pinHtml(x), iconSize: t._tier === 3 ? [52, 52] : t._tier === 2 ? [44, 44] : [40, 40], iconAnchor: t._tier === 3 ? [26, 26] : t._tier === 2 ? [22, 22] : [20, 20], popupAnchor: [0, -18] }), riseOnHover: true, title: t.name + ' · ' + sp.label });
           e._open = open;
           e.bindPopup(() => popupHtml(x), { maxWidth: 300, autoPanPaddingTopLeft: [20, 80] });
           e.on('popupopen', () => { select(t.id, false); loadPhoto(t); Truck.trackView(t.id, 'map'); });
-          (t._tier ? premiumLayer : cluster).addLayer(e);
+          layerFor(x).addLayer(e);
         });
       });
     }
@@ -596,7 +624,7 @@
       Object.values(groups).forEach(({ area, items }) => {
         const n = items.length;
         const icon = L.divIcon({ className: '', iconSize: [40, 40], iconAnchor: [20, 20], popupAnchor: [0, -18], html: `<div class="hk-wrap pin-wrap"><div class="hk-pin">${IC.home}${n > 1 ? `<span class="hk-n">${n}</span>` : ''}</div><div class="pin-label">${n === 1 ? esc(items[0].name) : `${n} home kitchens`}</div></div>` });
-        const m = L.marker([area.lat, area.lng], { icon, zIndexOffset: 250, riseOnHover: true, title: `${n} home kitchens · ${area.label}` });
+        const m = L.marker([area.lat, area.lng], { icon, zIndexOffset: -500, riseOnHover: true, title: `${n} home kitchens · ${area.label}` });
         const WI = { Text: IC.msg, Call: IC.call, TikTok: IC.tiktok, Instagram: IC.ig };
         m.bindPopup(() => `<div class="hk-pop"><div class="pop-body"><div class="hk-head"><span class="hk-chip">${IC.home}</span><div><div class="hk-title">${n === 1 ? 'Home kitchen' : `${n} home kitchens`}</div><div class="hk-meta">${esc(area.label)} area · order ahead</div></div></div><div class="hk-list">${items.map((t) => { const ways = Truck.contactLinks(t); return `<div class="hk-row"><a class="hk-badge" href="/truck/${t.id}" aria-label="${esc(t.name)}">${Truck.badge(t, 40)}</a><div class="hk-info"><a class="hk-top" href="/truck/${t.id}"><span class="hk-name">${esc(t.name)}</span>${IC.chev}</a><div class="hk-sub">${esc([t.cuisine_type, t.delivers || t.vendor_type === 'delivery' ? 'Delivers' : ''].filter(Boolean).join(' · '))}</div>${ways.length ? `<div class="hk-ways">${ways.map((w, i) => `<a class="${i === 0 ? 'primary' : ''}" href="${esc(w.url)}" ${w.url.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${WI[w.label] || ''}<span>${esc(w.label)}</span></a>`).join('')}</div>` : ''}</div></div>`; }).join('')}</div><div class="hk-foot">They cook from home. You get the pickup spot when you order.</div></div></div>`, { maxWidth: 300, minWidth: 260, autoPanPaddingTopLeft: [20, 130], autoPanPaddingBottomRight: [20, 90] });
         let hc = null;
@@ -610,7 +638,7 @@
     function renderList(list) {
       const favs = Truck.favs();
       const open = list.filter((t) => t._status.state === 'open').length;
-      document.getElementById('count').textContent = `${list.length} truck${list.length === 1 ? '' : 's'}${open ? ` · ${open} open now` : ''}${me ? ' · sorted by distance' : ''}`;
+      document.getElementById('count').innerHTML = `${open ? `<b>●</b> ${open} open now · ` : ''}${list.length} truck${list.length === 1 ? '' : 's'}${me ? ' · nearest first' : open ? ' · closing soonest first' : ''}`;
       const el = document.getElementById('list');
       if (!list.length) {
         el.innerHTML = `<div class="empty">${filters.chip === 'fav' ? 'Tap the heart on any truck to save it here.' : filters.chip === 'live' ? 'No trucks have posted today\'s spot yet.' : filters.chip === 'late' ? 'No trucks open past 10 PM today.' : 'No trucks match that.'}</div>`;
@@ -618,15 +646,15 @@
       }
       el.innerHTML = list.map((t) => `
         <div class="card ${selected === t.id ? 'active' : ''} ${t._tier ? 't' + t._tier : ''}" data-id="${t.id}">
-          <div class="avatar ${t._status.state}">${Truck.badge(t, 42)}${t._live ? '<span class="live-dot" title="Here now"></span>' : ''}</div>
+          <div class="vn-tile ${t._live ? 'open' : t._status.state}">${Truck.badge(t, 52)}${t._live ? '<span class="vn-live" title="Here now"></span>' : ''}</div>
           <div class="card-body">
-            <div class="card-name">${esc(t.name)}${t._tier ? `<span class="feat-tag t${t._tier}">★ ${Truck.TIERS[t._tier]}</span>` : ''}${t._order && t._order.delivers ? ` <span title="Delivers" style="color:#a2958f">${IC.bike}</span>` : ''}</div>
-            <div class="card-meta">${esc([t.cuisine_type, t._live ? t._live.note : t.neighborhood].filter(Boolean).join(' · '))}${t._dist != null ? ' · ' + t._dist.toFixed(1) + ' mi' : ''}</div>
-            ${t._hit ? `<div class="card-hit"><span>Has</span> <b>${esc(t._hit)}</b></div>` : ''}
-            <div class="card-status ${t._status.state === 'open' ? 'open' : ''}">${esc(t._status.label)}</div>
+            <div class="vn-food">${esc(t._hit || t.cuisine_type || (Truck.VENDOR_TYPES[t._vtype] || 'Food truck'))}</div>
+            <div class="vn-name">${esc(t.name)}${t._tier ? `<span class="feat-tag t${t._tier}">★ ${Truck.TIERS[t._tier]}</span>` : ''}${t._order && t._order.delivers ? ` <span title="Delivers" style="color:var(--vn-muted)">${IC.bike}</span>` : ''}</div>
+            <div class="card-meta">${esc(t._live ? t._live.note || t.neighborhood || '' : t.neighborhood || '')}${t._dist != null ? ' · ' + t._dist.toFixed(1) + ' mi' : ''}</div>
+            <div class="card-status ${t._status.state === 'open' ? 'open' : ''} ${t._soon ? 'soon' : ''}">${esc(t._soon && t._soon.kind === 'closing' ? 'Closing soon · ' + t._status.label.replace(/^Open now · /, '') : t._status.label)}</div>
             ${t.special && Truck.future(t.special_until) ? `<div class="card-special">${IC.star}${esc(t.special)}</div>` : ''}
           </div>
-          <button class="fav ${favs.has(t.id) ? 'on' : ''}" data-fav="${t.id}" title="Save">${IC.heart}</button>
+          <button class="fav ${favs.has(t.id) ? 'on' : ''}" data-fav="${t.id}" title="Save" aria-label="Save ${esc(t.name)}">${IC.heart}</button>
         </div>`).join('');
     }
 
@@ -672,7 +700,7 @@
       document.body.classList.remove('list-view'); document.getElementById('viewToggle').innerHTML = lbl(IC.list, 'List');
       if (!m) { location.href = '/truck/' + id; return; }
       if (homeLayer.hasLayer(m)) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 12)); m.openPopup(); }
-      else if (premiumLayer.hasLayer(m)) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 14)); m.openPopup(); }
+      else if (premiumLayer.hasLayer(m) || dimLayer.hasLayer(m)) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 14)); m.openPopup(); }
       else cluster.zoomToShowLayer(m, () => { map.panTo(m.getLatLng()); m.openPopup(); });
       select(id, true);
     }
@@ -701,6 +729,16 @@
       const list = visible();
       renderMarkers(list); renderHomePills(list); renderList(list); nowChip();
     }
+    // Headline follows the time of day: "What's open for lunch." / "tonight."
+    function headline() {
+      const d = new Date();
+      const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hour12: false }).format(d)) % 24;
+      document.getElementById('vnWhen').textContent = h < 5 ? 'late night.' : h < 11 ? 'this morning.' : h < 15 ? 'for lunch.' : h < 17 ? 'right now.' : 'tonight.';
+      const wd = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short' }).format(d).toUpperCase();
+      const md = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'numeric', day: 'numeric' }).format(d).replace('/', '.');
+      document.getElementById('vnKicker').textContent = `${wd} ${md} · Fresno + Clovis`;
+    }
+    headline();
     function nowChip() {
       let el = document.getElementById('nowChip');
       if (!el) {
@@ -797,7 +835,10 @@
         if (want && markers[want]) openTruck(want);
         else {
           // Start on Fresno/Clovis where most trucks are; zoom out to see the rest of the valley
-          const local = pts.filter((p) => Truck.distanceMiles([36.78, -119.75], p) < 20);
+          // Frame the open trucks in Fresno/Clovis first, since that's what people came for
+          const openPts = trucks.filter((t) => t._pos && !t._home && (t._live || t._status.state === 'open')).map((t) => t._pos);
+          const near = (arr, mi) => arr.filter((p) => Truck.distanceMiles([36.79, -119.75], p) < mi);
+          const local = near(openPts, 10).length >= 3 ? near(openPts, 10) : near(pts, 20);
           if (local.length) map.fitBounds(local, { padding: [40, 40], maxZoom: 13 });
           else if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 13 });
         }
@@ -809,7 +850,7 @@
     }
     init();
   </script>
-<script src="/mobile-nav.js" defer></script><script src="/lang.js" defer></script><script src="/chat-widget.js" defer></script>
+<script src="/mobile-nav.js" defer></script><script src="/lang.js" defer></script>
 <script>(function(){var el=document.getElementById('lgShapes');if(!el||!window.Truck)return;el.innerHTML=Object.keys(Truck.VENDOR_TYPES).map(function(t){return '<span title="'+Truck.VENDOR_TYPES[t]+'">'+Truck.vendorIcon(t,16)+'</span>';}).join('');})();</script>
 </body>
 </html>

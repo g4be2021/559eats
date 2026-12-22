@@ -3,7 +3,7 @@
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title id="pageTitle">Food truck &middot; 559eats</title>
 <meta name="description" id="metaDesc" content="Food truck on 559eats: hours, today's location, menu and directions.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Playfair+Display:wght@800&display=swap" rel="stylesheet"><script src="/vn.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/truck-utils.js"></script>
@@ -109,10 +109,10 @@
   window.ico=(k)=>`<span class="ico">${IC[k]}</span>`;
 </script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
-<link rel="preload" href="/fonts/MatchaBoom.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/brand.css"><script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")</script><style>.embed body>nav,.embed .mobile-nav,.embed .mnav{display:none!important}</style>
+<link rel="preload" href="/fonts/MatchaBoom.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/brand.css"><link rel="stylesheet" href="/vn.css"><script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")</script><style>.embed body>nav,.embed .mobile-nav,.embed .mnav{display:none!important}</style>
 </head>
-<body>
-<nav id="nav"><a href="/" class="nav-logo">559eats</a><div class="nav-links"><a href="/">Map</a><a href="/browse">Browse</a><a href="/events">Events</a><a href="/truck-nights">Truck nights</a><a href="/shop">Shop</a><a href="/derechos" data-notr>Derechos</a><a href="/apply" class="nav-cta">List your truck</a></div></nav>
+<body class="vn vn-truck">
+<nav id="nav"><a href="/" class="nav-logo">559eats</a><div class="nav-links"><a href="/">Map</a><a href="/browse">Browse</a><a href="/events">Events</a><a href="/truck-nights">Truck nights</a><a href="/shop">Shop</a><a href="/derechos" data-notr>Derechos</a><a href="/apply">For trucks</a></div></nav>
 
 <div class="hero" id="hero"><div class="hero-emoji" id="heroEmoji"></div>
   <div class="hero-info"><h1 id="rName">Loading&hellip;</h1><div class="tags" id="tags"></div></div>
@@ -378,5 +378,5 @@ function notFound(){
   loadRatings();
 })();
 </script>
-<script src="/mobile-nav.js" defer></script><script src="/lang.js" defer></script><script src="/chat-widget.js" defer></script>
+<script src="/mobile-nav.js" defer></script><script src="/lang.js" defer></script>
 </body></html>

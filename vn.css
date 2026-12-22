@@ -1,0 +1,303 @@
+/* Valley Nights design for 559eats (home map/list and truck pages).
+   Cream in daylight, dark after sunset (vn.js sets data-theme on <html>).
+   Type: Instrument Serif for headlines and food names, DM Mono for small labels, DM Sans for body.
+   The 559eats logo stays in Matcha Boom so it matches the shop and merch. */
+
+:root, html[data-theme="day"] {
+  --vn-bg: #F6F0E6; --vn-surface: #FFFDF8; --vn-surface-2: #EFE6D8; --vn-ink: #1E1A17; --vn-muted: #6E5F50;
+  --vn-line: rgba(30,26,23,.12); --vn-line-2: rgba(30,26,23,.22);
+  --vn-accent: #B4471E; --vn-accent-ink: #FFF8EE; --vn-amber: #E0922A;
+  --vn-open: #2F7A45; --vn-open-soft: rgba(47,122,69,.12);
+  --vn-glow: radial-gradient(120% 60% at 100% 0%, rgba(242,165,65,.18), transparent 60%);
+  --vn-shadow: 0 10px 30px rgba(60,40,20,.10);
+}
+html[data-theme="night"] {
+  --vn-bg: #14110F; --vn-surface: #1E1A17; --vn-surface-2: #2A2420; --vn-ink: #F0E4D0; --vn-muted: #A89680;
+  --vn-line: rgba(240,228,208,.12); --vn-line-2: rgba(240,228,208,.24);
+  --vn-accent: #F2A541; --vn-accent-ink: #14110F; --vn-amber: #F2A541;
+  --vn-open: #9CC38A; --vn-open-soft: rgba(156,195,138,.14);
+  --vn-glow: radial-gradient(120% 60% at 100% 0%, rgba(242,165,65,.16), transparent 60%), radial-gradient(90% 50% at 0% 100%, rgba(180,71,30,.14), transparent 60%);
+  --vn-shadow: 0 14px 40px rgba(0,0,0,.45);
+}
+
+/* Map the page's own color names onto the theme so everything follows it */
+body.vn {
+  --orange: var(--vn-accent); --orange-dark: var(--vn-accent); --orange-light: var(--vn-surface-2);
+  --cream: var(--vn-bg); --dark: var(--vn-ink); --text: var(--vn-ink); --muted: var(--vn-muted);
+  --border: var(--vn-line); --white: var(--vn-surface); --green: var(--vn-open); --green-light: var(--vn-open-soft);
+  --live: var(--vn-open); --gray: var(--vn-muted);
+  font-family: 'DM Sans', system-ui, sans-serif; background: var(--vn-bg); color: var(--vn-ink);
+  -webkit-font-smoothing: antialiased;
+}
+body.vn ::selection { background: var(--vn-amber); color: #14110F; }
+
+/* Headlines: serif (overrides the Matcha Boom rule in brand.css for these pages only) */
+body.vn h1, body.vn h2, body.vn .pop-name, body.vn .sec h2 {
+  font-family: 'Instrument Serif', Georgia, serif !important; font-weight: 400 !important; letter-spacing: -.01em; line-height: 1.02;
+}
+body.vn h1 em, body.vn h2 em { font-style: italic !important; color: var(--vn-accent); }
+.vn-mono, body.vn .count, body.vn .chip, body.vn .card-meta, body.vn .card-status, body.vn .pill, body.vn .legend {
+  font-family: 'DM Mono', ui-monospace, monospace !important; letter-spacing: .02em;
+}
+
+/* Top bar */
+body.vn nav { background: color-mix(in srgb, var(--vn-bg) 88%, transparent) !important; border-bottom: 1px solid var(--vn-line) !important; box-shadow: none !important; }
+body.vn .nav-logo { color: var(--vn-ink) !important; }
+body.vn .nav-links a { color: var(--vn-muted) !important; background: none !important; }
+body.vn .nav-links a:hover, body.vn .nav-links a.active { color: var(--vn-ink) !important; }
+body.vn .nav-links a.active { box-shadow: inset 0 -2px 0 var(--vn-accent); border-radius: 0 !important; }
+body.vn .mnav-btn { border-color: var(--vn-line-2) !important; color: var(--vn-ink) !important; }
+body.vn .mnav-panel { background: var(--vn-surface) !important; border-color: var(--vn-line) !important; }
+body.vn .mnav-panel a { color: var(--vn-ink) !important; }
+body.vn .mnav-panel a:hover, body.vn .mnav-panel a:active { background: var(--vn-surface-2) !important; color: var(--vn-accent) !important; }
+body.vn .mnav-panel a.sep { border-top-color: var(--vn-line) !important; }
+.vn-theme-btn { margin-left: 8px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--vn-line-2); background: none; color: var(--vn-ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.vn-theme-btn svg { width: 17px; height: 17px; }
+html[data-theme="night"] .vn-theme-btn .sun, html[data-theme="day"] .vn-theme-btn .moon { display: none; }
+
+/* ---------- Home: list + map ---------- */
+body.vn-home .sidebar { background: var(--vn-bg); background-image: var(--vn-glow); border-right: 1px solid var(--vn-line); }
+body.vn-home .side-head { border-bottom: 0; padding: 22px 20px 6px; }
+.vn-kicker { font-family: 'DM Mono', monospace; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--vn-muted); margin-bottom: 8px; }
+body.vn-home .side-head h1 { font-size: 46px; margin: 0 0 10px; }
+body.vn-home .search input { background: var(--vn-surface); border-color: var(--vn-line-2); color: var(--vn-ink); border-radius: 999px; height: 48px; }
+body.vn-home .search input::placeholder { color: var(--vn-muted); }
+body.vn-home .search input:focus { background: var(--vn-surface); border-color: var(--vn-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--vn-accent) 22%, transparent); }
+body.vn-home .search .field .ic { color: var(--vn-muted); }
+body.vn-home .btn-near { background: var(--vn-surface); border-color: var(--vn-line-2); color: var(--vn-ink); border-radius: 999px; height: 48px; }
+body.vn-home .btn-near.on { background: var(--vn-ink); color: var(--vn-bg); border-color: var(--vn-ink); }
+body.vn-home .chips { border-bottom: 0; padding: 12px 20px 8px; gap: 8px; }
+body.vn-home .chip { height: 38px; background: transparent; border: 1px solid var(--vn-line-2); color: var(--vn-ink); font-weight: 400; font-size: 12.5px; }
+body.vn-home .chip .ic { color: var(--vn-muted); }
+body.vn-home .chip:hover { border-color: var(--vn-ink); }
+body.vn-home .chip.on, body.vn-home .chip.hk.on { background: var(--vn-accent); border-color: var(--vn-accent); color: var(--vn-accent-ink); }
+body.vn-home .chip.on .ic { color: var(--vn-accent-ink); }
+body.vn-home .chip.hk { background: transparent; border-color: var(--vn-line-2); color: var(--vn-ink); font-weight: 400; }
+body.vn-home .chip.hk .ic { color: var(--vn-accent); }
+body.vn-home .chip .dot, body.vn-home .now-chip .dot { background: var(--vn-open); }
+body.vn-home .chip .dot::after, body.vn-home .now-chip .dot::after { border-color: var(--vn-open); }
+body.vn-home .chip.on .dot { background: var(--vn-accent-ink); } body.vn-home .chip.on .dot::after { border-color: var(--vn-accent-ink); }
+body.vn-home .count { padding: 14px 20px 4px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .12em; color: var(--vn-muted); }
+body.vn-home .count b { color: var(--vn-open); }
+body.vn-home .list { padding: 4px 20px 110px; }
+
+/* Truck rows */
+body.vn-home .card { gap: 14px; align-items: center; padding: 14px 0; border: 0; border-bottom: 1px solid var(--vn-line); border-radius: 0; margin: 0; background: none !important; }
+body.vn-home .card:hover .vn-name { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+body.vn-home .card.active { background: none !important; }
+body.vn-home .card.active .vn-tile { box-shadow: 0 0 0 2px var(--vn-accent); }
+.vn-tile { width: 72px; height: 72px; border-radius: 16px; flex-shrink: 0; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--vn-surface-2); }
+.vn-tile .vbadge { width: 52px; height: 52px; display: block; }
+.vn-tile.closed .vbadge, .vn-tile.unknown .vbadge { filter: saturate(.25); opacity: .6; }
+.vn-tile .vn-live { position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--vn-open); box-shadow: 0 0 0 2px var(--vn-surface-2); }
+.vn-food { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 21px; line-height: 1.05; color: var(--vn-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: capitalize; }
+.vn-name { font-weight: 600; font-size: 15.5px; line-height: 1.25; margin-top: 3px; color: var(--vn-ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+body.vn-home .card-meta { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--vn-muted); margin-top: 5px; }
+body.vn-home .card-status { font-size: 12px; margin-top: 4px; color: var(--vn-muted); font-weight: 400; display: flex; align-items: center; gap: 6px; }
+body.vn-home .card-status.open { color: var(--vn-open); }
+body.vn-home .card-status.open::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--vn-open); flex-shrink: 0; }
+body.vn-home .card-status.soon { color: var(--vn-amber); }
+body.vn-home .card-status.soon::before { background: var(--vn-amber); }
+body.vn-home .card-hit { color: var(--vn-accent); }
+body.vn-home .card-special { color: var(--vn-accent); }
+body.vn-home .fav { color: var(--vn-line-2); align-self: center; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; padding: 0; }
+body.vn-home .fav.on { color: var(--vn-accent); }
+body.vn-home .feat-tag { font-family: 'DM Mono', monospace; font-weight: 500; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; background: color-mix(in srgb, #f5b301 18%, transparent) !important; color: var(--vn-amber) !important; border: 1px solid color-mix(in srgb, #f5b301 45%, transparent) !important; }
+body.vn-home .card.t1, body.vn-home .card.t2, body.vn-home .card.t3 { background: none !important; border-color: var(--vn-line) !important; }
+body.vn-home .card.t3 .vn-tile, body.vn-home .card.t2 .vn-tile { box-shadow: 0 0 0 2px #f5b301; }
+body.vn-home .empty { color: var(--vn-muted); font-family: 'Instrument Serif', serif; font-size: 22px; font-style: italic; }
+
+/* Map pieces */
+body.vn-home .leaflet-container { background: var(--vn-bg); font-family: 'DM Sans', system-ui, sans-serif; }
+body.vn-home .pin { background: var(--vn-surface); }
+body.vn-home .pin.open { border-color: var(--vn-open); box-shadow: 0 0 0 4px var(--vn-open-soft), 0 3px 10px rgba(0,0,0,.25); }
+body.vn-home .pin.open::after, body.vn-home .pin.live::after { border-color: var(--vn-open); }
+body.vn-home .pin.closed { border-color: var(--vn-muted); }
+body.vn-home .pin-label { background: var(--vn-ink); color: var(--vn-bg); font-family: 'DM Sans', sans-serif; border-radius: 999px; padding: 4px 10px; }
+body.vn-home .cluster { background: var(--vn-ink); color: var(--vn-bg); border-color: var(--vn-bg); }
+body.vn-home .cluster b { font-family: 'DM Mono', monospace !important; font-weight: 500; font-size: 1rem; }
+body.vn-home .cluster.has-open { border-color: var(--vn-open); box-shadow: 0 0 0 4px var(--vn-open-soft), 0 4px 14px rgba(0,0,0,.35); }
+body.vn-home .cluster i { background: var(--vn-open); color: #14110F; border-color: var(--vn-bg); font-family: 'DM Mono', monospace !important; font-weight: 500; }
+body.vn-home .soon-pill, body.vn-home .cluster i { font-family: 'DM Mono', monospace !important; font-weight: 500; letter-spacing: 0; }
+body.vn-home .soon-pill.closing { background: var(--vn-amber); }
+body.vn-home .hood { font-family: 'DM Mono', monospace !important; font-size: 10.5px; letter-spacing: .16em; color: color-mix(in srgb, var(--vn-ink) 55%, transparent); text-shadow: 0 0 4px var(--vn-bg), 0 0 8px var(--vn-bg); }
+body.vn-home .legend { background: color-mix(in srgb, var(--vn-surface) 94%, transparent); color: var(--vn-muted); border: 1px solid var(--vn-line); box-shadow: var(--vn-shadow); font-size: 10.5px; }
+body.vn-home .legend i[style*="--closed"] { border-color: var(--vn-muted) !important; }
+body.vn-home .now-chip { background: var(--vn-ink); color: var(--vn-bg); font-family: 'DM Mono', monospace; font-weight: 400; font-size: 12px; }
+body.vn-home .now-chip em { color: var(--vn-open); }
+html[data-theme="day"] body.vn-home .now-chip em { color: #A7E3B3; }
+body.vn-home .sponsor-chip { background: var(--vn-surface); color: var(--vn-ink); border-color: var(--vn-line); }
+body.vn-home .sponsor-chip b { color: var(--vn-ink); }
+body.vn-home .leaflet-bar a, body.vn-home .locate-btn { background: var(--vn-surface) !important; color: var(--vn-ink) !important; border-color: var(--vn-line) !important; }
+body.vn-home .leaflet-bar { border: 1px solid var(--vn-line) !important; box-shadow: var(--vn-shadow) !important; border-radius: 12px !important; overflow: hidden; }
+
+/* Map popup card */
+body.vn-home .leaflet-popup-content-wrapper { background: var(--vn-surface); color: var(--vn-ink); border-radius: 20px !important; box-shadow: var(--vn-shadow) !important; }
+body.vn-home .leaflet-popup-tip { background: var(--vn-surface); }
+body.vn-home .leaflet-popup-close-button { color: var(--vn-muted) !important; }
+body.vn-home .pop-photo { background-color: var(--vn-surface-2); }
+body.vn-home .pop-name { font-size: 1.55rem; line-height: 1.05; }
+body.vn-home .pop-meta { font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; }
+body.vn-home .pill { background: var(--vn-surface-2); color: var(--vn-muted); font-weight: 400; font-size: 11.5px; }
+body.vn-home .pill.open, body.vn-home .pill.live { background: var(--vn-open-soft); color: var(--vn-open); }
+body.vn-home .pop-special { background: var(--vn-surface-2); color: var(--vn-accent); }
+body.vn-home .pop-actions a, body.vn-home .pop-actions button { background: transparent; color: var(--vn-ink); border: 1px solid var(--vn-line-2); min-height: 40px; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+body.vn-home .pop-actions .primary { grid-column: 1 / -1; background: var(--vn-accent); border-color: var(--vn-accent); color: var(--vn-accent-ink); min-height: 46px; font-size: .9rem; }
+body.vn-home .hk-head, body.vn-home .hk-foot { border-color: var(--vn-line); }
+body.vn-home .hk-title, body.vn-home .hk-top, body.vn-home .hk-top:visited { color: var(--vn-ink) !important; }
+body.vn-home .hk-chip { background: var(--vn-surface-2); }
+body.vn-home .hk-row { border-top-color: var(--vn-line); }
+body.vn-home .hk-ways a { background: transparent; color: var(--vn-ink); border-color: var(--vn-line-2); }
+body.vn-home .hk-ways a.primary { background: var(--vn-accent); border-color: var(--vn-accent); color: var(--vn-accent-ink); }
+body.vn-home .toast { background: var(--vn-ink); color: var(--vn-bg); font-family: 'DM Mono', monospace; }
+
+/* List / Map switch: two-part pill on phones */
+@media (max-width: 760px) {
+  body.vn nav .nav-links li { display: none !important; }
+  body.vn-home .side-head h1 { font-size: 42px; }
+  body.vn-home .view-toggle { background: var(--vn-ink); color: var(--vn-bg); padding: 0 24px; height: 52px; font-family: 'DM Mono', monospace; font-weight: 500; font-size: 13px; letter-spacing: .04em; box-shadow: var(--vn-shadow); border: 1px solid var(--vn-line); }
+  body.vn-home .now-chip { top: 70px; }
+  body.vn-home .legend { top: auto; bottom: 86px; }
+}
+
+/* ---------- Truck page ---------- */
+body.vn-truck .hero { height: 380px; background-color: #2A1E16; background-image: var(--vn-glow), linear-gradient(160deg, #3A2A1C, #14110F); }
+body.vn-truck .hero .vscene { opacity: .35; mix-blend-mode: luminosity; }
+body.vn-truck .hero::after { background: linear-gradient(to top, var(--vn-bg) 0%, color-mix(in srgb, var(--vn-bg) 70%, transparent) 35%, transparent 75%); }
+body.vn-truck .hero-emoji { transform: translateY(-50px); }
+body.vn-truck .hero-emoji .vbadge { width: 110px; height: 110px; box-shadow: 0 10px 28px rgba(0,0,0,.4); }
+body.vn-truck .hero-info { padding: 22px 24px; }
+body.vn-truck .hero h1 { color: var(--vn-ink); text-shadow: none; font-size: clamp(2.6rem, 9vw, 4rem); }
+body.vn-truck .tag { font-family: 'DM Mono', monospace; font-weight: 400; font-size: 12px; background: var(--vn-surface-2); color: var(--vn-ink); backdrop-filter: none; }
+body.vn-truck .tag.open, body.vn-truck .tag.live { background: var(--vn-open-soft); color: var(--vn-open); border: 1px solid color-mix(in srgb, var(--vn-open) 45%, transparent); }
+body.vn-truck .actions { padding-top: 8px; }
+body.vn-truck .act { background: transparent; color: var(--vn-ink); border: 1px solid var(--vn-line-2); border-radius: 999px; box-shadow: none; min-height: 48px; font-family: 'DM Mono', monospace; font-weight: 500; font-size: 13px; }
+body.vn-truck .act:hover { border-color: var(--vn-ink); box-shadow: none; }
+body.vn-truck .act.primary { background: var(--vn-accent); border-color: var(--vn-accent); color: var(--vn-accent-ink); font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 16px; min-height: 56px; }
+body.vn-truck .act.primary:hover { background: var(--vn-accent); filter: brightness(1.06); }
+body.vn-truck .act.quiet { border: 0; color: var(--vn-muted); font-family: 'DM Sans', sans-serif; }
+body.vn-truck .act.fav-on { color: var(--vn-accent); border-color: var(--vn-accent); background: transparent; }
+body.vn-truck .sec { background: transparent; box-shadow: none; border-top: 1px solid var(--vn-line); border-radius: 0; padding: 26px 0 18px; margin: 0; }
+body.vn-truck .layout { gap: 40px; }
+body.vn-truck .sec h2 { font-size: 30px; margin-bottom: 14px; }
+body.vn-truck .ico svg { stroke: var(--vn-accent); }
+body.vn-truck .muted, body.vn-truck .info-row strong, body.vn-truck .menu-desc { color: var(--vn-muted) !important; }
+body.vn-truck .hours-row { font-family: 'DM Mono', monospace; font-size: 13px; border-bottom-color: var(--vn-line); padding: 10px 0; }
+body.vn-truck .hours-row.today { color: var(--vn-accent); font-weight: 500; }
+body.vn-truck .menu-item { border-bottom-color: var(--vn-line) !important; }
+body.vn-truck .menu-price { font-family: 'DM Mono', monospace; font-weight: 500; }
+body.vn-truck .special { background: var(--vn-surface-2); border: 1px solid var(--vn-line); color: var(--vn-accent); border-radius: 18px; }
+body.vn-truck .foods a { background: transparent; border-color: var(--vn-line-2); color: var(--vn-ink); font-family: 'DM Mono', monospace; font-size: 12px; }
+body.vn-truck .claim { background: transparent !important; border: 1px dashed var(--vn-line-2) !important; color: var(--vn-muted) !important; border-radius: 16px !important; }
+body.vn-truck .claim a, body.vn-truck .nearby a, body.vn-truck .sec a:not(.act) { color: var(--vn-accent); }
+body.vn-truck .stars button { color: var(--vn-line-2); } body.vn-truck .stars button.on { color: var(--vn-amber); }
+body.vn-truck .rate-form textarea, body.vn-truck .rate-form input, body.vn-truck .rpt-form textarea, body.vn-truck .rpt-form input { background: var(--vn-surface); color: var(--vn-ink); border-color: var(--vn-line-2); }
+body.vn-truck .rpt-link { color: var(--vn-muted) !important; }
+body.vn-truck .rev { border-top-color: var(--vn-line); }
+body.vn-truck .toast { background: var(--vn-ink); color: var(--vn-bg); }
+body.vn footer { background: var(--vn-bg) !important; border-top: 1px solid var(--vn-line); color: var(--vn-muted) !important; font-family: 'DM Mono', monospace; font-size: 12px; }
+body.vn footer a { color: var(--vn-ink) !important; }
+@media (max-width: 640px) {
+  body.vn-truck .hero { height: 340px; }
+  body.vn-truck .layout { padding-top: 8px; }
+}
+
+
+@media (prefers-reduced-motion: reduce) { body.vn * { transition: none !important; } }
+
+/* Truck page top bar on phones: logo, menu, theme switch only */
+@media (max-width: 760px) { body.vn-truck .nav-links a { display: none !important; } }
+body.vn .lang-btn { color: var(--vn-ink) !important; border-color: var(--vn-line-2) !important; background: transparent !important; font-family: 'DM Mono', monospace !important; }
+
+/* ---------- Map: show what's open ---------- */
+/* Quiet base map so the trucks stand out: soft gray streets by day, dark gray by night */
+html[data-theme="day"] body.vn-home .leaflet-tile-pane { filter: grayscale(1) brightness(1.06) contrast(.82) sepia(.12) !important; }
+html[data-theme="night"] body.vn-home .leaflet-tile-pane { filter: invert(1) grayscale(1) brightness(.78) contrast(.88) sepia(.18) !important; }
+/* Open trucks: bold pin with a green ring */
+body.vn-home .pin { width: 40px; height: 40px; border-width: 3px; background: var(--vn-surface); }
+body.vn-home .pin.open, body.vn-home .pin.live { border-color: var(--vn-open); box-shadow: 0 0 0 5px var(--vn-open-soft), 0 6px 16px rgba(0,0,0,.35); }
+body.vn-home .pin.soon-opening { border-color: var(--vn-amber); border-style: solid; box-shadow: 0 6px 16px rgba(0,0,0,.3); }
+body.vn-home .pin.soon-closing { border-color: var(--vn-amber); }
+body.vn-home .soon-pill.opening { background: var(--vn-amber); color: #14110F; border-color: var(--vn-bg); }
+body.vn-home .pin svg { width: 24px; height: 24px; }
+/* Closed / no hours: a small quiet dot (tap still opens the card) */
+.vn-dot { position: relative; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.vn-dot::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--vn-muted); opacity: .55; box-shadow: 0 0 0 2px var(--vn-bg); transition: transform .15s, opacity .15s; }
+.vn-dot.unknown::before { opacity: .35; }
+.vn-dot:hover::before { transform: scale(1.5); opacity: 1; }
+.vn-dot .pin-label { top: 22px; }
+.vn-dot:hover .pin-label { opacity: 1; }
+/* Bubbles count only open trucks */
+body.vn-home .cluster.vn-cl { background: var(--vn-open); color: #10210F; border: 3px solid var(--vn-bg); box-shadow: 0 0 0 6px var(--vn-open-soft), 0 6px 18px rgba(0,0,0,.35); flex-direction: column; gap: 1px; }
+body.vn-home .cluster.vn-cl b { font-family: 'DM Mono', monospace !important; font-weight: 500; font-size: 15px; line-height: 1; }
+body.vn-home .cluster.vn-cl small { font-family: 'DM Mono', monospace; font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase; opacity: .8; line-height: 1; }
+body.vn-home .cluster.vn-cl.big b { font-size: 18px; }
+body.vn-home .cluster.vn-cl.soon { background: var(--vn-surface); color: var(--vn-ink); border-color: var(--vn-amber); box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+html[data-theme="day"] body.vn-home .cluster.vn-cl.has-open { color: #fff; }
+/* Home kitchens: accent house, smaller */
+/* Home kitchens: neutral house so it never reads as "opens soon" */
+body.vn-home .hk-pin { width: 32px; height: 32px; background: var(--vn-surface); border: 1.5px solid var(--vn-line-2); box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+body.vn-home .hk-pin svg { width: 15px; height: 15px; stroke: var(--vn-ink); color: var(--vn-ink); }
+body.vn-home .hk-pin .hk-n { background: var(--vn-ink); color: var(--vn-bg); border-color: var(--vn-bg); }
+/* Legend */
+.vn-legend .lg-shapes { display: none !important; }
+.vn-legend { gap: 14px !important; align-items: center; padding: 8px 12px !important; border-radius: 999px !important; }
+.vn-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.vn-legend i { width: 10px !important; height: 10px !important; margin: 0 !important; border: 0 !important; border-radius: 50%; }
+.vn-legend .vl-open { background: var(--vn-open); box-shadow: 0 0 0 3px var(--vn-open-soft); }
+.vn-legend .vl-soon { background: var(--vn-amber); }
+.vn-legend .vl-home { background: var(--vn-surface); border: 1.5px solid var(--vn-line-2) !important; }
+.vn-legend .vl-dot { width: 7px !important; height: 7px !important; background: var(--vn-muted); opacity: .6; }
+body.vn-home .leaflet-control-attribution { background: color-mix(in srgb, var(--vn-bg) 80%, transparent) !important; color: var(--vn-muted) !important; font-size: 9px; }
+body.vn-home .leaflet-control-attribution a { color: var(--vn-muted) !important; }
+@media (max-width: 760px) { body.vn-home .vn-legend { left: 50% !important; transform: translateX(-50%); bottom: 84px; top: auto !important; max-width: none !important; white-space: nowrap; } }
+
+/* Pin icons are drawn in dark brown, so pins keep a light cream center in both themes */
+body.vn-home .pin, html[data-theme="night"] body.vn-home .pin, body.vn-home .night .pin { background: #FBF4E8 !important; }
+html[data-theme="night"] body.vn-home .pin.open, html[data-theme="night"] body.vn-home .pin.live { box-shadow: 0 0 0 5px rgba(156,195,138,.22), 0 0 18px 4px rgba(156,195,138,.25), 0 6px 16px rgba(0,0,0,.5); }
+html[data-theme="night"] body.vn-home .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.closed, html[data-theme="night"] body.vn-home .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.unknown { opacity: .7; }
+
+/* ---------- Map controls: same colors in day and night ---------- */
+body.vn-home { --map-ink: #14110F; --map-chip: #1E1A17; --map-cream: #F0E4D0; --map-muted: #A89680; --map-open: #8CC47A; --map-open-ink: #10210F; --map-amber: #F2A541; }
+body.vn-home .pin.open, body.vn-home .pin.live { border-color: var(--map-open) !important; box-shadow: 0 0 0 5px rgba(140,196,122,.25), 0 6px 16px rgba(0,0,0,.4) !important; }
+body.vn-home .pin.soon-opening, body.vn-home .pin.soon-closing { border-color: var(--map-amber) !important; }
+body.vn-home .soon-pill.opening, body.vn-home .soon-pill.closing { background: var(--map-amber); color: var(--map-ink); }
+body.vn-home .cluster.vn-cl, html[data-theme="day"] body.vn-home .cluster.vn-cl.has-open { background: var(--map-open); color: var(--map-open-ink); border-color: var(--map-ink); box-shadow: 0 0 0 6px rgba(140,196,122,.25), 0 6px 18px rgba(0,0,0,.35); }
+body.vn-home .cluster.vn-cl.soon { background: var(--map-chip); color: var(--map-cream); border-color: var(--map-amber); }
+body.vn-home .pin-label { background: var(--map-ink); color: var(--map-cream); }
+body.vn-home .vn-dot::before { background: var(--map-muted); box-shadow: 0 0 0 2px rgba(20,17,15,.6); }
+body.vn-home .hk-pin { background: var(--map-chip); border-color: rgba(240,228,208,.35); }
+body.vn-home .hk-pin svg { stroke: var(--map-cream); color: var(--map-cream); }
+body.vn-home .hk-pin .hk-n { background: var(--map-cream); color: var(--map-ink); border-color: var(--map-ink); }
+body.vn-home .now-chip, html[data-theme="day"] body.vn-home .now-chip { background: var(--map-chip); color: var(--map-cream); border: 1px solid rgba(240,228,208,.14); }
+body.vn-home .now-chip em, html[data-theme="day"] body.vn-home .now-chip em { color: var(--map-open); }
+body.vn-home .now-chip .dot { background: var(--map-open); } body.vn-home .now-chip .dot::after { border-color: var(--map-open); }
+body.vn-home .leaflet-bar a, body.vn-home .locate-btn { background: var(--map-chip) !important; color: var(--map-cream) !important; border-color: rgba(240,228,208,.12) !important; }
+body.vn-home .leaflet-bar { border-color: rgba(240,228,208,.14) !important; }
+body.vn-home .vn-legend { background: rgba(30,26,23,.92) !important; color: var(--map-cream) !important; border: 1px solid rgba(240,228,208,.14) !important; }
+.vn-legend .vl-open { background: var(--map-open); box-shadow: 0 0 0 3px rgba(140,196,122,.25); }
+.vn-legend .vl-soon { background: var(--map-amber); }
+.vn-legend .vl-dot { background: var(--map-muted); }
+.vn-legend .vl-home { background: var(--map-chip); border-color: rgba(240,228,208,.45) !important; }
+
+/* List / Map button: amber in both themes, glows for a few seconds, then keeps a soft glow */
+@keyframes vnGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(242,165,65,.0), 0 0 18px 4px rgba(242,165,65,.35), 0 8px 24px rgba(0,0,0,.35); } 50% { box-shadow: 0 0 0 10px rgba(242,165,65,.18), 0 0 36px 12px rgba(242,165,65,.6), 0 8px 24px rgba(0,0,0,.35); } }
+@media (max-width: 760px) {
+  body.vn-home .view-toggle, html[data-theme="day"] body.vn-home .view-toggle {
+    background: var(--map-amber); color: var(--map-ink); border: 0; bottom: 52px; height: 50px; padding: 0 26px; font-weight: 600;
+    box-shadow: 0 0 18px 4px rgba(242,165,65,.35), 0 8px 24px rgba(0,0,0,.35); animation: vnGlow 1.4s ease-in-out 4;
+  }
+  body.vn-home .view-toggle svg { stroke: var(--map-ink); }
+  /* Legend sits under the button, map view only */
+  body.vn-home .vn-legend { bottom: 12px !important; top: auto !important; left: 50% !important; transform: translateX(-50%); font-size: 10px !important; padding: 6px 12px !important; gap: 10px !important; }
+  body.vn-home.list-view .vn-legend { display: none !important; }
+  body.vn-home .list { padding-bottom: 130px; }
+  body.vn-home .sponsor-chip { bottom: 116px; }
+}
+@media (prefers-reduced-motion: reduce) { body.vn-home .view-toggle { animation: none !important; } }
+
+/* No slide-in on first load: phones start on the list */
+body.vn-home.vn-boot .sidebar { transition: none !important; }
+
+/* Status pill on the map removed: the list header and the bright open pins already say it */
+body.vn-home .now-chip { display: none !important; }
