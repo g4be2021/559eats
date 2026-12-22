@@ -96,7 +96,7 @@
     return ((r && r.closed_dates) || []).filter((d) => d >= a && d <= b).sort();
   }
   // Christmas Eve and Christmas: most trucks don't post holiday hours, so say so
-  function holidayNote() { const d = todayISO().slice(5); return d >= '12-22' && d <= '12-25' ? 'Hours may change Dec 24 and 25. Call first.' : ''; }
+  function holidayNote() { const d = todayISO().slice(5); return d >= '12-22' && d <= '12-25' ? 'Hours may change Dec 24 and 25. Check before you go.' : ''; }
   // Where to put the pin: live spot, then where they're headed next today, then the usual spot
   function position(r) {
     const live = liveSpot(r);
