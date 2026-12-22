@@ -7,7 +7,7 @@
   --vn-line: rgba(28,21,18,.13); --vn-line-2: rgba(28,21,18,.26);
   --vn-accent: #C92A17; --vn-accent-ink: #FFFFFF; --vn-amber: #8F5600;
   --vn-open: #1E7044; --vn-open-soft: rgba(30,112,68,.12);
-  --vn-top: #FFC52E; --vn-top-muted: #4F3D17; --vn-top-hl: #B8210F; --vn-logo: #B8210F;
+  --vn-top: #FFC52E; --vn-top-muted: #4F3D17; --vn-top-hl: #A81C0B; --vn-logo: #A81C0B;
   --vn-glow: none; --vn-shadow: 0 10px 30px rgba(28,21,18,.12);
 }
 html[data-theme="night"] {
@@ -389,3 +389,7 @@ body.vn-truck .hours-row { font-size: 15px; } body.vn-truck .foods a { font-size
 }
 body.vn footer { font-size: 14px; }
 body.vn-truck .hero .vscene { opacity: .1; }
+/* Truck page: social buttons and map credit follow the theme */
+body.vn-truck .sec a[href*="tiktok.com"], body.vn-truck .sec a[href*="instagram.com"], body.vn-truck .sec a[href*="facebook.com"] { background: var(--vn-surface-2) !important; color: var(--vn-ink) !important; border-color: var(--vn-line-2) !important; }
+body.vn-truck .leaflet-control-attribution { background: var(--vn-bg) !important; color: var(--vn-muted) !important; }
+body.vn-truck .leaflet-control-attribution a { color: var(--vn-muted) !important; }
