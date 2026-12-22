@@ -298,3 +298,6 @@ body.vn-home .vn-legend { background: rgba(30,26,23,.92) !important; color: var(
 
 /* No slide-in on first load: phones start on the list */
 body.vn-home.vn-boot .sidebar { transition: none !important; }
+
+/* Status pill on the map removed: the list header and the bright open pins already say it */
+body.vn-home .now-chip { display: none !important; }
