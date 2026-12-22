@@ -388,3 +388,4 @@ body.vn-truck .hours-row { font-size: 15px; } body.vn-truck .foods a { font-size
   body.vn-truck.has-stick { padding-bottom: 84px; }
 }
 body.vn footer { font-size: 14px; }
+body.vn-truck .hero .vscene { opacity: .1; }
