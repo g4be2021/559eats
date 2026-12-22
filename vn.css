@@ -435,6 +435,5 @@ body.vn-truck .hero.has-photo .hero-info { position: static; }
   body.vn-home .holi { margin: 6px 16px 0; padding: 7px 10px; font-size: 12.5px; letter-spacing: -.01em; }
   body.vn-home .list { overflow: visible; padding: 0 16px 110px; }
   body.vn-home .card { padding: 12px 0; }
-  body.vn-home .card-status { white-space: nowrap; overflow: hidden; }
   body.vn-home.list-view .view-toggle, html[data-theme="day"] body.vn-home.list-view .view-toggle { bottom: 20px; height: 44px; padding: 0 20px; }
 }
