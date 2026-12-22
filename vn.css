@@ -409,3 +409,5 @@ body.vn-home .pop-actions .quiet { grid-column: 1 / -1; border: 0; min-height: 3
 @media (max-width: 760px) {
   body.vn-home.pop-open :is(.view-toggle, .vn-legend, .sponsor-chip, .leaflet-control-zoom, .locate-btn) { opacity: 0 !important; pointer-events: none !important; animation: none !important; transition: opacity .15s; }
 }
+@media (max-width: 760px) { body.vn-home.pop-open .locate-wrap { opacity: 0 !important; pointer-events: none !important; } }
+body.vn-home .leaflet-popup-close-button { width: 32px !important; height: 32px !important; top: 8px !important; right: 8px !important; border-radius: 50%; background: #1C1512 !important; color: #FFF6E6 !important; font: 400 20px/32px 'DM Sans', sans-serif !important; text-align: center; z-index: 5; }
