@@ -4,6 +4,15 @@
 // (no accents, ñ, ¿ or ¡). If not, the whole heading stays in English so it never renders broken.
 (function () {
   var ES = {
+"What's open": "Qué hay abierto",
+"tonight.": "esta noche.",
+"for lunch.": "para el almuerzo.",
+"this morning.": "esta mañana.",
+"right now.": "ahorita.",
+"late night.": "de noche.",
+"For trucks": "Para trucks",
+"Get directions": "Cómo llegar",
+"Birria, pupusas, a truck name...": "Birria, pupusas, nombre del truck...",
 "Always shows on the map, even zoomed out": "Siempre se ve en el mapa, aunque esté alejado",
 "Always shows, even zoomed out": "Siempre se ve, aunque esté alejado",
 "All three make your pin glow and move you up the list. Premium has a spinning gold ring, the biggest pin with your name always showing. Featured has a glowing gold halo, a star and a bigger pin. Spotlight has a thin gold halo. Every plan stays visible when the map is zoomed out, and customers still see if you are open or closed.": "Los tres hacen brillar su pin y lo suben en la lista. Premium tiene un anillo dorado que gira y el pin más grande con su nombre siempre visible. Featured tiene un halo dorado que brilla, una estrella y un pin más grande. Spotlight tiene un halo dorado delgado. Todos los planes se ven aunque el mapa esté alejado, y los clientes siguen viendo si está abierto o cerrado.",
