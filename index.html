@@ -701,9 +701,9 @@
       if (!t) return;
       document.body.classList.remove('list-view'); document.getElementById('viewToggle').innerHTML = lbl(IC.list, 'List');
       if (!m) { location.href = '/truck/' + id; return; }
-      if (homeLayer.hasLayer(m)) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 12)); m.openPopup(); }
-      else if (premiumLayer.hasLayer(m) || dimLayer.hasLayer(m)) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 14)); m.openPopup(); }
-      else cluster.zoomToShowLayer(m, () => { map.panTo(m.getLatLng()); m.openPopup(); });
+      if (homeLayer.hasLayer(m)) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 12), { animate: false }); m.openPopup(); }
+      else if (premiumLayer.hasLayer(m) || dimLayer.hasLayer(m)) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 14), { animate: false }); m.openPopup(); }
+      else cluster.zoomToShowLayer(m, () => { map.panTo(m.getLatLng(), { animate: false }); m.openPopup(); });
       select(id, true);
     }
 
@@ -841,8 +841,8 @@
           const openPts = trucks.filter((t) => t._pos && !t._home && (t._live || t._status.state === 'open')).map((t) => t._pos);
           const near = (arr, mi) => arr.filter((p) => Truck.distanceMiles([36.79, -119.75], p) < mi);
           const local = near(openPts, 10).length >= 3 ? near(openPts, 10) : near(pts, 20);
-          if (local.length) map.fitBounds(local, { padding: [40, 40], maxZoom: 13 });
-          else if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 13 });
+          if (local.length) map.fitBounds(local, { padding: [40, 40], maxZoom: 13, animate: false });
+          else if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 13, animate: false });
         }
         // Refresh open/closed status every minute without reloading
         setInterval(() => { if (!selected) render(); }, 60000);
