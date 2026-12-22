@@ -168,6 +168,8 @@
     .leaflet-popup-content-wrapper { border-radius: 14px !important; padding: 0 !important; overflow: hidden; box-shadow: 0 10px 34px rgba(0,0,0,.18) !important; }
     .leaflet-popup-content { margin: 0 !important; width: 280px !important; }
     .pop-photo { height: 130px; background: var(--orange-light) center/cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 2.6rem; position: relative; overflow: hidden; padding-top: 18px; box-sizing: border-box; }
+    .pop-photo.has-img { height: 175px; padding-top: 0; }
+    .pop-photo .ph-img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .pop-photo .vscene { position: absolute; inset: 0; width: 100%; height: 100%; }
     .pop-photo .vbadge { position: relative; border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 6px 16px rgba(0,0,0,.35); }
     .pop-body { padding: 12px 14px 14px; }
@@ -568,7 +570,7 @@
       } catch { t._photo = null; }
       if (t._photo) setPhoto(t);
     }
-    function setPhoto(t) { const el = document.getElementById('pp-' + t.id); if (el) { el.style.backgroundImage = `url("${t._photo.replace(/"/g, '%22')}")`; el.textContent = ''; el.style.paddingTop = '0'; } }
+    function setPhoto(t) { const el = document.getElementById('pp-' + t.id); if (el) { el.innerHTML = Truck.photoImg(t._photo, 340); el.classList.add('has-img'); } }
 
     let pinIdx = 0;
     function renderMarkers(list) {
@@ -652,7 +654,7 @@
       }
       el.innerHTML = list.map((t) => `
         <div class="card ${selected === t.id ? 'active' : ''} ${t._tier ? 't' + t._tier : ''}" data-id="${t.id}">
-          <div class="vn-tile ${t._live ? 'open' : t._status.state}">${t._photo ? `<img src="${esc(t._photo)}" alt="" loading="lazy">` : Truck.badge(t, 52)}${t._live ? '<span class="vn-live" title="Here now"></span>' : ''}</div>
+          <div class="vn-tile ${t._live ? 'open' : t._status.state}">${t._photo ? Truck.photoImg(t._photo, 105) : Truck.badge(t, 52)}${t._live ? '<span class="vn-live" title="Here now"></span>' : ''}</div>
           <div class="card-body">
             <div class="vn-name">${esc(t.name)}${t._tier ? `<span class="feat-tag t${t._tier}">★ ${Truck.TIERS[t._tier]}</span>` : ''}${t._order && t._order.delivers ? ` <span title="Delivers" style="color:var(--vn-muted)">${IC.bike}</span>` : ''}</div>
             <div class="vn-food">${esc([t._hit || t.cuisine_type || Truck.VENDOR_TYPES[t._vtype] || 'Food truck', t._live ? t._live.note || t.neighborhood : t.neighborhood, t._dist != null ? t._dist.toFixed(1) + ' mi' : ''].filter(Boolean).join(' · '))}</div>

@@ -314,7 +314,13 @@
       }).catch(() => {});
     } catch (e) {}
   }
-  window.Truck = { holidayNote, daysOff, tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, soon, stopsToday, extraSpots, currentStop, nextStop, upcomingStops, laAt, todayISO, plain, sameTimeSpots, orderInfo, deliveryArea, inArea, homeArea, contactLinks, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
+  // Photo at the size it is shown. Our own photos have 160/320/640 copies (scripts/photo-sizes.py); anything else loads as is.
+  function photoImg(url, size) {
+    const m = /\/img\/trucks\/([\w-]+)\.jpg$/.exec(url), s = m && '/img/trucks/s/' + m[1];
+    return `<img class="ph-img" src="${esc(url)}" ${m ? `srcset="${s}-160.webp 160w, ${s}-320.webp 320w, ${s}-640.webp 640w, ${esc(url)} 900w" sizes="${size}px" onerror="this.onerror=null;this.removeAttribute('srcset')"` : ''} alt="" loading="lazy" decoding="async">`;
+  }
+
+  window.Truck = { photoImg, holidayNote, daysOff, tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, soon, stopsToday, extraSpots, currentStop, nextStop, upcomingStops, laAt, todayISO, plain, sameTimeSpots, orderInfo, deliveryArea, inArea, homeArea, contactLinks, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
 })();
 
 // Circular badge "logo" for vendors without a photo. Same name -> same badge every time.
