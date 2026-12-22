@@ -213,8 +213,9 @@ body.vn .ec-btn { background: var(--vn-ink) !important; color: var(--vn-bg) !imp
 body.vn .lang-btn { color: var(--vn-ink) !important; border-color: var(--vn-line-2) !important; background: transparent !important; font-family: 'DM Mono', monospace !important; }
 
 /* ---------- Map: show what's open ---------- */
-body.vn-home .leaflet-tile-pane, body.vn-home .night .leaflet-tile-pane { filter: none !important; }
-html[data-theme="day"] body.vn-home .leaflet-tile-pane { filter: saturate(.85) sepia(.08) !important; }
+/* Quiet base map so the trucks stand out: soft gray streets by day, dark gray by night */
+html[data-theme="day"] body.vn-home .leaflet-tile-pane { filter: grayscale(1) brightness(1.06) contrast(.82) sepia(.12) !important; }
+html[data-theme="night"] body.vn-home .leaflet-tile-pane { filter: invert(1) grayscale(1) brightness(.78) contrast(.88) sepia(.18) !important; }
 /* Open trucks: bold pin with a green ring */
 body.vn-home .pin { width: 40px; height: 40px; border-width: 3px; background: var(--vn-surface); }
 body.vn-home .pin.open, body.vn-home .pin.live { border-color: var(--vn-open); box-shadow: 0 0 0 5px var(--vn-open-soft), 0 6px 16px rgba(0,0,0,.35); }
