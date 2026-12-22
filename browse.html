@@ -23,6 +23,7 @@
   .c.t2{box-shadow:0 0 0 2px #f5b301,0 0 22px rgba(245,179,1,.35)}
   .c.t3{box-shadow:0 0 0 3px #ffcf33,0 0 30px rgba(255,191,0,.55)}
   .ph{height:160px;background:var(--orange-light) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:3.4rem;position:relative}
+  .ph .ph-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .st{position:absolute;left:10px;top:10px;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--vn-surface,rgba(255,255,255,.95));color:var(--muted)}
   .st.open{color:var(--vn-open,#1f9d55)}.st.live{color:var(--vn-open,#1d4ed8)}
   .tb{position:absolute;right:10px;top:10px;font-size:.7rem;font-weight:800;padding:4px 9px;border-radius:999px;background:#fff4cc;color:#8a6200}
@@ -100,7 +101,7 @@ function render(){
     const ph=photos[t.id];
     const sc=t._live?'live':t._s.state==='open'?'open':'';
     return `<a class="c ${t._tier?'t'+t._tier:''}" href="/truck/${t.id}">
-      <div class="ph" ${ph?`style="background-image:url('${ph.replace(/'/g,'%27')}')"`:''}>${ph?'':Truck.badge(t,120)}
+      <div class="ph">${ph?Truck.photoImg(ph,340):Truck.badge(t,120)}
         <span class="st ${sc}">${esc(t._s.label)}</span>
         ${t._tier?`<span class="tb t${t._tier}">★ ${Truck.TIERS[t._tier]}</span>`:''}
         <button class="fav ${favs.has(t.id)?'on':''}" data-fav="${t.id}" title="Save">${favs.has(t.id)?'❤':'♡'}</button>
