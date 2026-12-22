@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
   <title>Claim your truck · 559eats</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Playfair+Display:wght@800&display=swap" rel="stylesheet">
   <style>
     :root {
       --coral: #D85A30; --coral-dark: #4A1B0C; --coral-light: #FAECE7;
@@ -43,7 +43,7 @@
     input[type="email"]:focus { border-color: var(--coral); background: var(--white); }
     .submit-btn {
       width: 100%; padding: 12px;
-      background: var(--coral); color: var(--white);
+      background: var(--coral); color:var(--vn-accent-ink,#fff);
       border: none; border-radius: var(--radius-sm);
       font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
       cursor: pointer; transition: background 0.2s;
@@ -67,15 +67,15 @@
     .back-link { text-align: center; margin-top: 1.5rem; font-size: 13px; color: var(--ink-muted); }
     .back-link a { color: var(--coral); text-decoration: none; }
 
-    .google-btn { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; padding:11px; background:#fff; color:#1f1f1f; border:1px solid #dadce0; border-radius:var(--radius-sm); font-family:'DM Sans',sans-serif; font-size:15px; font-weight:500; cursor:pointer; text-decoration:none; }
+    .google-btn { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; padding:11px; background:var(--vn-surface,#fff); color:#1f1f1f; border:1px solid #dadce0; border-radius:var(--radius-sm); font-family:'DM Sans',sans-serif; font-size:15px; font-weight:500; cursor:pointer; text-decoration:none; }
     .google-btn:hover { background:#f8f9fa; }
     .or { display:flex; align-items:center; gap:10px; color:var(--ink-faint); font-size:12px; margin:1.25rem 0; }
     .or::before, .or::after { content:''; flex:1; border-top:1px solid var(--card-border); }
-  .opt{background:#faf7f4;border:1.5px solid #e8e0da;border-radius:12px;padding:14px;margin-top:6px}.opt-h{font-weight:700;font-size:.95rem}
+  .opt{background:var(--vn-bg,#faf7f4);border:1.5px solid var(--vn-line-2,#e8e0da);border-radius:12px;padding:14px;margin-top:6px}.opt-h{font-weight:700;font-size:.95rem}
 </style>
 <link rel="preload" href="/fonts/MatchaBoom.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/brand.css">
-</head>
-<body>
+<script src="/vn.js"></script><link rel="stylesheet" href="/vn.css"></head>
+<body class="vn vn-page pg-claim">
 <a href="/" class="logo">559eats</a>
 <div class="card">
   <div id="loading" class="subtitle">Loading your claim link...</div>

@@ -301,3 +301,32 @@ body.vn-home.vn-boot .sidebar { transition: none !important; }
 
 /* Status pill on the map removed: the list header and the bright open pins already say it */
 body.vn-home .now-chip { display: none !important; }
+
+/* ---------- Every other public page ---------- */
+:root, html[data-theme="day"] { --vn-err: #B42318; }
+html[data-theme="night"] { --vn-err: #F19A8C; color-scheme: dark; }
+body.vn-page { --shadow: none; --coral: var(--vn-accent); --coral-dark: var(--vn-accent); --coral-light: var(--vn-surface-2); --ink: var(--vn-ink); --ink-muted: var(--vn-muted); --ink-faint: var(--vn-line-2); --card-border: var(--vn-line); min-height: 100vh; }
+body.vn-page h3, body.vn-page :is(.page-title, .section-title, .stat-num, .price, .tp, .d, .sv-num, .nf-code, .st-h) { font-family: 'Instrument Serif', Georgia, serif !important; font-weight: 400 !important; letter-spacing: -.01em; }
+body.vn-page h2 { font-size: clamp(1.7rem, 5vw, 2.2rem) !important; }
+body.vn-page h3 { font-size: 1.45rem; line-height: 1.1; }
+/* Page headers: same soft amber glow as the home list */
+body.vn-page .page-hero, body.vn-page .tn-hero, body.pg-landing .hero { background: var(--vn-glow), var(--vn-bg) !important; color: var(--vn-ink) !important; border-bottom: 1px solid var(--vn-line); }
+body.vn-page .page-hero h1, body.vn-page .tn-hero h1, body.pg-landing .hero h1 { color: var(--vn-ink) !important; font-size: clamp(2.7rem, 9vw, 4.2rem) !important; }
+body.vn-page .page-hero p, body.vn-page .tn-hero p, body.pg-landing .hero p { color: var(--vn-muted) !important; opacity: 1; }
+body.vn-page .eyebrow { font-family: 'DM Mono', monospace !important; font-weight: 400 !important; letter-spacing: .14em; color: var(--vn-accent) !important; }
+body.vn-page .tn-cta { background: var(--vn-accent) !important; color: var(--vn-accent-ink) !important; }
+body.vn-page .event-pill { background: transparent !important; border: 1px solid var(--vn-line-2) !important; color: var(--vn-ink) !important; }
+/* Cards: flat with a hairline */
+body.vn-page :is(.ev, .value-card, .contact-item, .contact-form, .legal, .form-card, .quote-form, .truck-card, .p, .t, .step, .why, .c:not(.t1):not(.t2):not(.t3)) { box-shadow: 0 0 0 1px var(--vn-line) !important; }
+body.vn-page :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { background-color: var(--vn-surface); color: var(--vn-ink); border-color: var(--vn-line-2); }
+body.vn-page ::placeholder { color: var(--vn-muted); opacity: 1; }
+body.vn-page .near.on, body.vn-page .chip.on { background: var(--vn-accent) !important; border-color: var(--vn-accent) !important; color: var(--vn-accent-ink) !important; }
+body.vn-page .fav.on { color: var(--vn-accent); }
+body.vn-page .tc-img { background: var(--vn-surface-2); }
+body.vn-page .story-visual { background: var(--vn-surface-2) !important; color: var(--vn-ink) !important; }
+body.vn-page .story-visual .sv-num { color: var(--vn-accent) !important; }
+body.vn-page .story-visual .sv-divider { background: var(--vn-line-2) !important; }
+body.vn-page .shop-hero { border-bottom: 1px solid rgba(240,228,208,.12); }
+body.vn-page .shop-hero h1 { font-size: clamp(2.7rem, 9vw, 4.2rem) !important; }
+body.vn-page .shop-hero h1 span { color: #F2A541; font-style: italic; }
+@media (max-width: 760px) { body.vn-page .nav-links a { display: none !important; } }

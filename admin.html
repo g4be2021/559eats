@@ -911,9 +911,9 @@
     window.allRows = all;
     all.forEach(r => restaurantMap[r.id] = r.name);
     const since = new Date(Date.now() - 6 * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
-    const vrows = (await api(`truck_views?day=gte.${since}&select=restaurant_id,page_views,map_views`)) || [];
+    const vrows = (await api(`truck_views?day=gte.${since}&select=restaurant_id,page_views,map_views,directions_taps,call_taps`)) || [];
     const views = {};
-    vrows.forEach(v => { const o = views[v.restaurant_id] || (views[v.restaurant_id] = { p: 0, m: 0 }); o.p += v.page_views; o.m += v.map_views; });
+    vrows.forEach(v => { const o = views[v.restaurant_id] || (views[v.restaurant_id] = { p: 0, m: 0, d: 0, c: 0 }); o.p += v.page_views; o.m += v.map_views; o.d += v.directions_taps || 0; o.c += v.call_taps || 0; });
     window.truckViews = views;
 
     document.getElementById('s-total').textContent = all.length;
@@ -940,6 +940,7 @@
       <td>
         <strong>${esc(r.name)}</strong>
         ${r.address?`<div class="sub-detail">${esc(r.address)}</div>`:''}
+        ${views[r.id]?`<div class="sub-detail">Last 7 days: ${views[r.id].p + views[r.id].m} views, ${views[r.id].d} directions, ${views[r.id].c} calls</div>`:''}
       </td>
       <td>${esc(r.cuisine_type)||'<span style="color:var(--ink-faint)">—</span>'}</td>
       <td>${esc(r.neighborhood)||'—'}</td>

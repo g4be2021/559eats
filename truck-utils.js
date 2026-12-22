@@ -299,7 +299,7 @@
       fetch('https://wlpugteoycouvvnhamnm.supabase.co/rest/v1/rpc/bump_truck_view', {
         method: 'POST', keepalive: true,
         headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rid: id, src: src === 'map' ? 'map' : 'page' }),
+        body: JSON.stringify({ rid: id, src: ['map', 'directions', 'call'].includes(src) ? src : 'page' }),
       }).catch(() => {});
     } catch (e) {}
   }

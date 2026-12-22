@@ -46,15 +46,18 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addSwitch); else addSwitch();
 
-  // Tap tracking (Vercel Web Analytics custom events)
+  // Tap tracking: Directions and Call are counted per truck in the 559eats database
+  // (once per truck per browser per day), and all three go to Vercel Web Analytics.
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]');
-    if (!a || !window.va) return;
+    if (!a) return;
     var h = a.getAttribute('href') || '';
-    var name = /^tel:/.test(h) ? 'call_tap' : /^sms:/.test(h) ? 'text_tap'
-      : /google\.com\/maps|maps\.google|maps\.apple\.com|^geo:/.test(h) ? 'directions_tap' : null;
-    if (!name) return;
-    var id = window.TRUCK_ID || a.getAttribute('data-truck') || (new URLSearchParams(location.search).get('truck')) || '';
-    try { window.va('event', { name: name, truck: id, page: location.pathname }); } catch (err) {}
+    var kind = /^tel:/.test(h) ? 'call' : /^sms:/.test(h) ? 'text'
+      : /google\.com\/maps|maps\.google|maps\.apple\.com|^geo:/.test(h) ? 'directions' : null;
+    if (!kind) return;
+    var row = a.closest('.hk-row'), badge = row && row.querySelector('a[href^="/truck/"]');
+    var id = window.TRUCK_ID || a.getAttribute('data-truck') || (badge && badge.getAttribute('href').slice(7)) || '';
+    try { if (window.va) window.va('event', { name: kind + '_tap', truck: id, page: location.pathname }); } catch (err) {}
+    try { if (id && kind !== 'text' && window.Truck) window.Truck.trackView(id, kind); } catch (err) {}
   }, true);
 })();
