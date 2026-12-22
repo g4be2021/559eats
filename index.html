@@ -642,6 +642,12 @@
       });
     }
 
+    // The spot is already on the line above, so the status line only says open and until when
+    function listStatus(t) {
+      const s = t._live ? t._status.label.replace(/^At .* · (?=until )/, 'Open now · ') : t._status.label;
+      return t._soon && t._soon.kind === 'closing' ? 'Closing soon · ' + s.replace(/^Open now · /, '') : s;
+    }
+
     function renderList(list) {
       const favs = Truck.favs();
       const open = list.filter((t) => t._status.state === 'open').length;
@@ -658,7 +664,7 @@
           <div class="card-body">
             <div class="vn-name">${esc(t.name)}${t._tier ? `<span class="feat-tag t${t._tier}">★ ${Truck.TIERS[t._tier]}</span>` : ''}${t._order && t._order.delivers ? ` <span title="Delivers" style="color:var(--vn-muted)">${IC.bike}</span>` : ''}</div>
             <div class="vn-food">${esc([t._hit || t.cuisine_type || Truck.VENDOR_TYPES[t._vtype] || 'Food truck', t._live ? t._live.note || t.neighborhood : t.neighborhood, t._dist != null ? t._dist.toFixed(1) + ' mi' : ''].filter(Boolean).join(' · '))}</div>
-            <div class="card-status ${t._status.state === 'open' ? 'open' : ''} ${t._soon ? 'soon' : ''}">${esc(t._soon && t._soon.kind === 'closing' ? 'Closing soon · ' + t._status.label.replace(/^Open now · /, '') : t._status.label)}</div>
+            <div class="card-status ${t._status.state === 'open' ? 'open' : ''} ${t._soon ? 'soon' : ''}">${esc(listStatus(t))}</div>
             ${t.special && Truck.future(t.special_until) ? `<div class="card-special">${IC.star}${esc(t.special)}</div>` : ''}
           </div>
           <button class="fav ${favs.has(t.id) ? 'on' : ''}" data-fav="${t.id}" title="Save" aria-label="Save ${esc(t.name)}">${IC.heart}</button>
@@ -759,7 +765,7 @@
     }
 
     let qTimer;
-    document.getElementById('q').addEventListener('input', (e) => { clearTimeout(qTimer); qTimer = setTimeout(() => { filters.q = e.target.value.trim(); render(); }, 150); });
+    document.getElementById('q').addEventListener('input', (e) => { clearTimeout(qTimer); qTimer = setTimeout(() => { filters.q = e.target.value.trim(); render(); const sb = document.querySelector('.sidebar'); if (innerWidth <= 760 && sb.scrollTop > 44) sb.scrollTop = 44; }, 150); });
 
     // Find my location: shared by the "Near me" button in the list and the arrow button on the map
     let locating = false;
