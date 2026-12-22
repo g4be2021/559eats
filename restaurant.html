@@ -40,6 +40,11 @@
   .rev{border-top:1px solid var(--border);padding:10px 0}.rev .who{font-size:.82rem;color:var(--muted)}
 
   .special{background:linear-gradient(135deg,#fff4e8,#ffe7dc);border:1.5px solid #ffd2bf;border-radius:16px;padding:16px 20px;margin-bottom:18px;color:var(--orange-dark);font-weight:600}
+  .days-off{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;border:1.5px solid currentColor;border-radius:14px;padding:12px 16px;margin-bottom:14px;color:#C92A17}
+  .days-off span{color:var(--vn-ink,inherit)}
+  html[data-theme="night"] .days-off{color:#FFC52E}
+  .tt-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+  .tt-row iframe{flex:0 0 auto;width:min(270px,72vw);aspect-ratio:9/16;border:0;border-radius:16px;background:#000;scroll-snap-align:start}
   .special small{display:block;font-weight:500;color:var(--muted);margin-top:4px}
   .live-box{border-left:4px solid #2563eb}
   #miniMap{height:220px;border-radius:12px;margin-top:10px;z-index:1}
@@ -70,7 +75,7 @@
   [hidden]{display:none!important}
   #claim{margin-bottom:18px}
   @media(max-width:860px){.layout{display:flex;flex-direction:column;gap:0}.layout>main,.layout>aside{display:contents}
-    #special{order:0}#todaySec{order:1}#schedSec{order:2}#hoursSec{order:3}#aboutSec{order:4}#menuSec{order:5}#photoSec{order:6}#infoSec{order:7}#rateSec{order:8}#claim{order:9}#nearbySec{order:10}
+    #daysOff,#special{order:0}#todaySec{order:1}#schedSec{order:2}#hoursSec{order:3}#aboutSec{order:4}#menuSec{order:5}#photoSec,#ttSec{order:6}#infoSec{order:7}#rateSec{order:8}#claim{order:9}#nearbySec{order:10}
     #claim{margin-bottom:18px}}
   .soc{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
   .soc a{flex:1 1 calc(50% - 4px);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid #e6ddd6;background:#fff;color:#2d1a14;font-weight:600;font-size:.86rem;text-decoration:none;transition:border-color .15s,box-shadow .15s,transform .15s}
@@ -121,11 +126,13 @@
 
 <div class="layout">
   <main>
+    <div id="daysOff"></div>
     <div id="special"></div>
     <div class="sec" id="todaySec" style="display:none"><h2>Where we are today</h2><div id="todayText"></div><div id="miniMap"></div></div>
     <div class="sec" id="schedSec" style="display:none"><h2>Where to find us this week</h2><div id="sched"></div></div>
     <div class="sec" id="aboutSec"><h2>About</h2><div class="muted" id="rDesc">Loading&hellip;</div></div>
     <div class="sec" id="menuSec" style="display:none"><h2>Menu</h2><div class="menu-pics" id="menuPics"></div><div id="menu"></div></div>
+    <div class="sec" id="ttSec" style="display:none"><h2>From their TikTok</h2><div class="tt-row" id="ttRow"></div></div>
     <div class="sec" id="photoSec" style="display:none"><h2>Photos</h2><div class="gallery" id="gallery"></div></div>
     <div class="sec" id="rateSec"><h2>Ratings</h2>
       <div id="rateSum" class="rate-sum"><span class="muted">No ratings yet.</span></div>
@@ -187,7 +194,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
 (async()=>{
   const id=new URLSearchParams(location.search).get('id')||window.TRUCK_ID||(location.pathname.match(/\/truck\/([0-9a-f-]{36})/)||[])[1];
   if(!id||!/^[0-9a-f-]{36}$/i.test(id)) return notFound();
-  const cols='id,name,foods,cuisine_type,neighborhood,address,latitude,longitude,phone,website,description,is_food_truck,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,menu,menu_photos,instagram,tiktok,facebook,accepts,is_featured,sponsored_until,sponsor_tier,hours_source,vendor_type,home_based,delivers,order_links,delivery_area';
+  const cols='id,name,foods,cuisine_type,neighborhood,address,latitude,longitude,phone,website,description,is_food_truck,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,closed_dates,special,special_until,tiktok_videos,menu,menu_photos,instagram,tiktok,facebook,accepts,is_featured,sponsored_until,sponsor_tier,hours_source,vendor_type,home_based,delivers,order_links,delivery_area';
   const [rows,hours,photos,stops]=await Promise.all([
     get(`restaurants?id=eq.${id}&select=${cols}&limit=1`),
     get(`hours?restaurant_id=eq.${id}&select=restaurant_id,day_of_week,open_time,close_time,is_closed`),
@@ -247,6 +254,12 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
   if(d.special&&Truck.future(d.special_until)){
     document.getElementById('special').innerHTML=`<div class="special">${esc(d.special)}<small>Today's special</small></div>`;
   }
+  // Announced days off (holidays)
+  const off=Truck.daysOff(d);
+  if(off.length){
+    const wd=off.map(x=>new Date(x+'T12:00:00Z').toLocaleDateString(document.documentElement.lang==='es'?'es-MX':'en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'}));
+    document.getElementById('daysOff').innerHTML=`<div class="days-off"><strong>Closed these days</strong><span>${wd.map(esc).join(' · ')}</span></div>`;
+  }
   if(live){
     const until=new Date(live.until).toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'});
     document.getElementById('todaySec').style.display='block';document.getElementById('todaySec').classList.add('live-box');
@@ -282,6 +295,10 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
 
   if(photos.length){document.getElementById('photoSec').style.display='block';document.getElementById('gallery').innerHTML=photos.map((p,i)=>`<img src="${esc(p.url)}" alt="${esc(d.name)} photo ${i+1}" loading="lazy" data-i="${i}">`).join('');
     document.getElementById('gallery').onclick=e=>{const img=e.target.closest('img');if(!img)return;document.getElementById('lbImg').src=img.src;document.getElementById('lightbox').style.display='flex';};}
+
+  // The vendor's own posts, in TikTok's official player (credited, and gone if they delete the post)
+  const vids=(d.tiktok_videos||[]).filter(v=>/^\d{15,22}$/.test(v)).slice(0,3);
+  if(vids.length){document.getElementById('ttSec').style.display='block';document.getElementById('ttRow').innerHTML=vids.map(v=>`<iframe src="https://www.tiktok.com/player/v1/${v}?description=1&rel=0" title="TikTok video from ${esc(d.name)}" loading="lazy" allow="fullscreen; encrypted-media" allowfullscreen></iframe>`).join('');}
 
   // weekly hours, today highlighted
   const today=Truck.nowLocal().day;
