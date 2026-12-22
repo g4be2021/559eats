@@ -211,3 +211,4 @@ body.vn .ec-btn { background: var(--vn-ink) !important; color: var(--vn-bg) !imp
 
 /* Truck page top bar on phones: logo, menu, theme switch only */
 @media (max-width: 760px) { body.vn-truck .nav-links a { display: none !important; } }
+body.vn .lang-btn { color: var(--vn-ink) !important; border-color: var(--vn-line-2) !important; background: transparent !important; font-family: 'DM Mono', monospace !important; }

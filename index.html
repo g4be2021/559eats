@@ -334,6 +334,10 @@
     const NEAR = () => lbl(IC.locate, 'Near me');
     document.getElementById('nearBtn').innerHTML = NEAR();
     document.getElementById('viewToggle').innerHTML = lbl(IC.list, 'List');
+    // Phones open on the list (what's open, closing soonest first); the map is one tap away
+    if (innerWidth <= 760 && !new URLSearchParams(location.search).get('truck')) {
+      document.body.classList.add('list-view'); document.getElementById('viewToggle').innerHTML = lbl(IC.map, 'Map');
+    }
     const { esc } = Truck;
 
     const map = L.map('map', { zoomControl: false }).setView([36.7468, -119.7726], 11);
@@ -820,10 +824,6 @@
           try { const d = JSON.parse(localStorage.getItem('559eats_demo') || 'null'); if (d && d.R) { const t = Object.assign({}, d.R, { stops: d.stops || [] }); trucks.unshift(t); hours = hours.concat(d.hours || []); demoId = t.id; Truck.trackView = () => {}; } } catch (e) {}
         }
         buildChips(); render(); labelZoom();
-        // Phones open on the list (what's open, closing soonest first); the map is one tap away
-        if (innerWidth <= 760 && !new URLSearchParams(location.search).get('truck') && !document.body.classList.contains('list-view')) {
-          document.body.classList.add('list-view'); document.getElementById('viewToggle').innerHTML = lbl(IC.map, 'Map');
-        }
         const pts = trucks.map((t) => t._pos).filter(Boolean);
         const want = new URLSearchParams(location.search).get('truck') || demoId;
         if (want && markers[want]) openTruck(want);
