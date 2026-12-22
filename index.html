@@ -383,6 +383,14 @@
     map.on('popupopen moveend', () => setTimeout(unshift, 50));
     // While a truck card is open on a phone, the other map buttons step out of the way
     map.on('popupopen', () => document.body.classList.add('pop-open'));
+    // Make sure the whole card is on screen, even if a photo or font finished loading after it opened
+    const fitCard = (popup) => {
+      const el = popup.getElement(); if (!el || !map.hasLayer(popup)) return;
+      const r = el.getBoundingClientRect(), box = document.getElementById('map').getBoundingClientRect();
+      const gap = box.top + 14 - r.top;
+      if (gap > 1) map.panBy([0, -Math.ceil(gap)], { duration: .2 });
+    };
+    map.on('popupopen', (e) => [450, 1100, 2000].forEach((ms) => setTimeout(() => fitCard(e.popup), ms)));
     map.on('popupclose', () => document.body.classList.remove('pop-open'));
     // Show truck names on every pin once zoomed in
     const labelZoom = () => document.getElementById('map').classList.toggle('show-labels', map.getZoom() >= 14);
