@@ -6,7 +6,7 @@
   <title>559eats · Owner Login</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet">
   <style>
     :root {
       --coral: #D85A30; --coral-dark: #4A1B0C; --coral-light: #FAECE7;
@@ -44,7 +44,7 @@
     input[type="email"]:focus { border-color: var(--coral); background: var(--white); }
     .submit-btn {
       width: 100%; padding: 12px;
-      background: var(--coral); color: var(--white);
+      background: var(--coral); color:var(--vn-accent-ink,#fff);
       border: none; border-radius: var(--radius-sm);
       font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
       cursor: pointer; transition: background 0.2s;
@@ -68,7 +68,7 @@
     .back-link { text-align: center; margin-top: 1.5rem; font-size: 13px; color: var(--ink-muted); }
     .back-link a { color: var(--coral); text-decoration: none; }
 
-    .google-btn { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; padding:11px; background:#fff; color:#1f1f1f; border:1px solid #dadce0; border-radius:var(--radius-sm); font-family:'DM Sans',sans-serif; font-size:15px; font-weight:500; cursor:pointer; text-decoration:none; }
+    .google-btn { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; padding:11px; background:var(--vn-surface,#fff); color:#1f1f1f; border:1px solid #dadce0; border-radius:var(--radius-sm); font-family:'DM Sans',sans-serif; font-size:15px; font-weight:500; cursor:pointer; text-decoration:none; }
     .google-btn:hover { background:#f8f9fa; }
     .or { display:flex; align-items:center; gap:10px; color:var(--ink-faint); font-size:12px; margin:1.25rem 0; }
     .or::before, .or::after { content:''; flex:1; border-top:1px solid var(--card-border); }
@@ -82,8 +82,8 @@
     gtag('config', 'G-SM0VBC86SK');
   </script>
 <link rel="preload" href="/fonts/MatchaBoom.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/brand.css">
-</head>
-<body>
+<script src="/vn.js"></script><link rel="stylesheet" href="/vn.css"></head>
+<body class="vn vn-page pg-login">
 
 <a href="index.html" class="logo">559eats</a>
 

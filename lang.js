@@ -4,6 +4,9 @@
 // (no accents, ñ, ¿ or ¡). If not, the whole heading stays in English so it never renders broken.
 (function () {
   var ES = {
+"Soon": "Pronto",
+"What are you": "¿Qué se te",
+"craving?": "antoja?",
 "Opens soon": "Abre pronto",
 "Home kitchen": "Cocina de casa",
 "What's open": "Qué hay abierto",

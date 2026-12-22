@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Get your truck on the map · 559eats</title>
   <meta name="description" content="Food trucks and stands in Fresno, Clovis and the Central Valley: find your truck on 559eats and claim it, or add it free." />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet">
   <style>
     :root { --coral:#D85A30; --coral-dark:#4A1B0C; --coral-light:#FAECE7; --cream:#FBF7F2; --ink:#1A1208; --muted:#6B5C4E; --border:rgba(26,18,8,0.1); }
     *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
     body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--ink); min-height:100vh; padding:2rem 1rem; display:flex; flex-direction:column; align-items:center; }
     .logo { font-family:'Playfair Display',serif; font-size:28px; font-weight:900; color:var(--coral); text-decoration:none; margin-bottom:1.5rem; }
-    .card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:1.75rem; width:100%; max-width:440px; }
+    .card { background:var(--vn-surface,#fff); border:1px solid var(--border); border-radius:14px; padding:1.75rem; width:100%; max-width:440px; }
     h1 { font-family:'Playfair Display',serif; font-size:26px; line-height:1.15; margin-bottom:8px; }
     .sub { font-size:14px; color:var(--muted); line-height:1.5; margin-bottom:1.25rem; }
     label { font-size:13px; font-weight:500; display:block; margin-bottom:6px; }
     input { width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:10px; font:inherit; font-size:16px; background:var(--cream); outline:none; }
-    input:focus { border-color:var(--coral); background:#fff; }
+    input:focus { border-color:var(--coral); background:var(--vn-surface,#fff); }
     #list { list-style:none; margin-top:10px; }
     #list a { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 4px; border-bottom:1px solid var(--border); text-decoration:none; color:var(--ink); min-height:48px; }
     #list a:hover { background:var(--coral-light); }
@@ -26,13 +26,13 @@
     .hint { font-size:13px; color:var(--muted); margin-top:10px; }
     .new { margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--border); }
     .new h2 { font-size:16px; margin-bottom:4px; }
-    .btn { display:block; text-align:center; text-decoration:none; margin-top:10px; padding:13px; border-radius:999px; background:var(--coral); color:#fff; font-weight:700; font-size:15px; }
+    .btn { display:block; text-align:center; text-decoration:none; margin-top:10px; padding:13px; border-radius:999px; background:var(--coral); color:var(--vn-accent-ink,#fff); font-weight:700; font-size:15px; }
     .btn:hover { background:var(--coral-dark); }
-    .btn.ghost { background:#fff; color:var(--coral); border:1.5px solid var(--coral); }
+    .btn.ghost { background:var(--vn-surface,#fff); color:var(--coral); border:1.5px solid var(--coral); }
     .foot { font-size:12px; color:var(--muted); margin-top:1.25rem; text-align:center; max-width:440px; }
   </style>
-</head>
-<body>
+<script src="/vn.js"></script><link rel="stylesheet" href="/brand.css"><link rel="stylesheet" href="/vn.css"></head>
+<body class="vn vn-page pg-join">
 <a class="logo" href="/" data-notr>559eats</a>
 <div class="card">
   <h1>Get your truck on the map</h1>

@@ -3,7 +3,7 @@
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title id="pageTitle">Food truck &middot; 559eats</title>
 <meta name="description" id="metaDesc" content="Food truck on 559eats: hours, today's location, menu and directions.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Playfair+Display:wght@800&display=swap" rel="stylesheet"><script src="/vn.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet"><script src="/vn.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/truck-utils.js"></script>
@@ -223,16 +223,21 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
 
   
   const renderActions=()=>{document.getElementById('actions').innerHTML=[
-    dir?`<a class="act primary" href="${dir.google}" target="_blank" rel="noopener">${IC.nav}<span>Directions</span></a>`:'',
+    dir?`<a class="act primary in-stick" href="${dir.google}" target="_blank" rel="noopener">${IC.nav}<span>Directions</span></a>`:'',
     home&&d.phone?`<a class="act primary" href="sms:${esc(d.phone.replace(/[^\d+]/g,''))}">${IC.msg}<span>Text to order</span></a>`:'',
     home&&!d.phone&&tt?`<a class="act primary" href="${esc(tt)}" target="_blank" rel="noopener">${IC.tiktok}<span>Order on TikTok</span></a>`:'',
     home&&!d.phone&&!tt&&ig?`<a class="act primary" href="${esc(ig)}" target="_blank" rel="noopener">${IC.cam}<span>Order on Instagram</span></a>`:'',
-    d.phone?`<a class="act" href="tel:${esc(d.phone)}">${IC.phone}<span>Call</span></a>`:'',
+    d.phone?`<a class="act in-stick" href="tel:${esc(d.phone)}">${IC.phone}<span>Call</span></a>`:'',
     ...Truck.orderInfo(d).links.map(o=>`<a class="act primary" href="${esc(o.url)}" target="_blank" rel="noopener">${IC.bag}<span>${esc(o.label)}</span></a>`),
     `<a class="act" href="/?truck=${d.id}${DEMO?'&demo=1':''}">${IC.map}<span>See on map</span></a>`,
     `<button class="act" id="shareBtn">${IC.share}<span>Share</span></button>`,
     `<button class="act ${favOn()?'fav-on':''}" id="favBtn">${IC.heart}<span>${favOn()?'Saved':'Save'}</span></button>`,
   ].join('');
+    // Phones: Directions and Call stay at the bottom of the screen
+    let st=document.querySelector('.vn-stick'); if(st) st.remove();
+    const keep=[...document.querySelectorAll('#actions .in-stick')];
+    if(keep.length){st=document.createElement('div');st.className='vn-stick';keep.forEach(b=>{const c=b.cloneNode(true);c.classList.remove('in-stick');st.appendChild(c);});document.body.appendChild(st);}
+    document.body.classList.toggle('has-stick',!!keep.length);
     document.getElementById('shareBtn').onclick=async()=>{const r=await Truck.share(d.name+' on 559eats',location.href);if(r==='copied')toast('Link copied');};
     document.getElementById('favBtn').onclick=()=>{Truck.toggleFav(d.id);renderActions();};
   };

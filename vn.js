@@ -1,5 +1,5 @@
-// Valley Nights look for 559eats.
-// 1. Sets the color theme before the page paints: cream in daylight, dark after sunset in Fresno.
+// 559eats yellow theme.
+// 1. Sets the color theme before the page paints: yellow and white in daylight, dark after sunset in Fresno.
 // 2. Counts taps on Directions, Call and Text so we can see if people actually go to the trucks.
 (function () {
   function sunTimes(d) {
@@ -27,12 +27,14 @@
   document.documentElement.setAttribute('data-theme', night ? 'night' : 'day');
   var mc = document.querySelector('meta[name="theme-color"]');
   if (!mc) { mc = document.createElement('meta'); mc.name = 'theme-color'; document.head.appendChild(mc); }
-  mc.content = night ? '#14110F' : '#F6F0E6';
+  mc.content = night ? '#171210' : '#FFC52E';
 
   window.VN = {
     setTheme: function (v) {
       try { if (v) localStorage.setItem('559eats_theme', v); else localStorage.removeItem('559eats_theme'); } catch (e) {}
-      document.documentElement.setAttribute('data-theme', v || (isNight() ? 'night' : 'day'));
+      var t = v || (isNight() ? 'night' : 'day');
+      document.documentElement.setAttribute('data-theme', t);
+      mc.content = t === 'night' ? '#171210' : '#FFC52E';
     },
   };
 
@@ -46,15 +48,18 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addSwitch); else addSwitch();
 
-  // Tap tracking (Vercel Web Analytics custom events)
+  // Tap tracking: Directions and Call are counted per truck in the 559eats database
+  // (once per truck per browser per day), and all three go to Vercel Web Analytics.
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]');
-    if (!a || !window.va) return;
+    if (!a) return;
     var h = a.getAttribute('href') || '';
-    var name = /^tel:/.test(h) ? 'call_tap' : /^sms:/.test(h) ? 'text_tap'
-      : /google\.com\/maps|maps\.google|maps\.apple\.com|^geo:/.test(h) ? 'directions_tap' : null;
-    if (!name) return;
-    var id = window.TRUCK_ID || a.getAttribute('data-truck') || (new URLSearchParams(location.search).get('truck')) || '';
-    try { window.va('event', { name: name, truck: id, page: location.pathname }); } catch (err) {}
+    var kind = /^tel:/.test(h) ? 'call' : /^sms:/.test(h) ? 'text'
+      : /google\.com\/maps|maps\.google|maps\.apple\.com|^geo:/.test(h) ? 'directions' : null;
+    if (!kind) return;
+    var row = a.closest('.hk-row'), badge = row && row.querySelector('a[href^="/truck/"]');
+    var id = window.TRUCK_ID || a.getAttribute('data-truck') || (badge && badge.getAttribute('href').slice(7)) || '';
+    try { if (window.va) window.va('event', { name: kind + '_tap', truck: id, page: location.pathname }); } catch (err) {}
+    try { if (id && kind !== 'text' && window.Truck) window.Truck.trackView(id, kind); } catch (err) {}
   }, true);
 })();

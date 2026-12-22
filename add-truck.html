@@ -5,13 +5,13 @@
 <link rel="canonical" href="https://www.559eats.com/add-truck">
 <meta property="og:type" content="website"><meta property="og:site_name" content="559eats"><meta property="og:title" content="List Your Food Truck Free · 559eats"><meta property="og:description" content="List your food truck on the 559eats map for free. Show Fresno and Clovis customers your hours, menu, photos and where you're parked today."><meta property="og:url" content="https://www.559eats.com/add-truck"><meta property="og:image" content="https://www.559eats.com/og-default.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="List your food truck on the 559eats map for free. Show Fresno and Clovis customers your hours, menu, photos and where you're parked today.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
       --orange: #E8512A; --orange-dark: #c73e18; --orange-light: #f9ede8;
       --cream: #faf7f4; --dark: #1a1310; --text: #2d2420; --muted: #7a6e6a;
-      --border: #e8e0da; --white: #fff;
+      --border: var(--vn-line-2,#e8e0da); --white: #fff;
       --card-radius: 14px; --shadow: 0 2px 12px rgba(0,0,0,.08);
     }
     html { scroll-behavior: smooth; }
@@ -28,7 +28,7 @@
     .nav-links { display: flex; align-items: center; gap: 8px; }
     .nav-links a { font-size: .9rem; font-weight: 500; color: var(--muted); text-decoration: none; padding: 6px 14px; border-radius: 999px; transition: color .2s, background .2s; }
     .nav-links a:hover { color: var(--text); background: var(--border); }
-    .nav-cta { background: var(--orange) !important; color: var(--white) !important; padding: 8px 20px !important; border-radius: 999px !important; font-weight: 600 !important; }
+    .nav-cta { background: var(--orange) !important; color:var(--vn-accent-ink,#fff) !important; padding: 8px 20px !important; border-radius: 999px !important; font-weight: 600 !important; }
     .nav-cta:hover { background: var(--orange-dark) !important; }
     .page-hero { padding: 120px 24px 60px; text-align: center; background: linear-gradient(160deg, #2d1a14 0%, #4a2218 60%, #E8512A 100%); }
     .page-hero .eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: rgba(255,255,255,.65); margin-bottom: 12px; display: block; }
@@ -60,7 +60,7 @@
   .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--orange); }
   .form-group textarea { resize:vertical; min-height:100px; }
   .form-hint { font-size:.78rem; color:var(--muted); margin-top:4px; }
-  .btn-submit { width:100%; background:var(--orange); color:#fff; border:none; padding:16px; border-radius:999px; font-size:1rem; font-weight:700; cursor:pointer; transition:background .2s,transform .15s; margin-top:8px; }
+  .btn-submit { width:100%; background:var(--orange); color:var(--vn-accent-ink,#fff); border:none; padding:16px; border-radius:999px; font-size:1rem; font-weight:700; cursor:pointer; transition:background .2s,transform .15s; margin-top:8px; }
   .btn-submit:hover { background:var(--orange-dark); transform:translateY(-1px); }
   .success-box { display:none; background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:14px; padding:28px; text-align:center; }
   .success-box .check { font-size:3rem; margin-bottom:12px; }
@@ -75,11 +75,11 @@
   .text-card h3 { font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:700; margin-bottom:10px; color:var(--text); }
   .text-card .big { font-size:1.25rem; font-weight:700; color:var(--text); margin-bottom:16px; }
   .text-card .big a { color:var(--orange-dark); text-decoration:none; }
-  .btn-text { display:inline-block; background:var(--orange); color:#fff !important; text-decoration:none; padding:14px 32px; border-radius:999px; font-weight:700; font-size:1.05rem; margin-bottom:16px; }
+  .btn-text { display:inline-block; background:var(--orange); color:var(--vn-accent-ink,#fff) !important; text-decoration:none; padding:14px 32px; border-radius:999px; font-weight:700; font-size:1.05rem; margin-bottom:16px; }
   .btn-text:hover { background:var(--orange-dark); }
   .signup-btns { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
-  .btn-call { background:#fff; color:var(--orange) !important; border:2px solid var(--orange); padding:12px 30px; }
-  .btn-call:hover { background:#fff4ef; }
+  .btn-call { background:var(--vn-surface,#fff); color:var(--orange) !important; border:2px solid var(--orange); padding:12px 30px; }
+  .btn-call:hover { background:var(--vn-surface-2,#fff4ef); }
   .text-card .call-note { font-size:.92rem; color:var(--text); max-width:520px; margin:0 auto 12px; }
   .text-card .es { font-weight:600; color:var(--text); margin-bottom:10px; }
   .text-card .fine { font-size:.78rem; color:var(--muted); max-width:520px; margin:0 auto; }
@@ -87,10 +87,10 @@
   .or::before, .or::after { content:""; flex:1; height:1px; background:var(--border); }
 </style><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
 <link rel="preload" href="/fonts/MatchaBoom.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/brand.css">
-</head>
-<body><nav id="nav">
+<script src="/vn.js"></script><link rel="stylesheet" href="/vn.css"></head>
+<body class="vn vn-page pg-add-truck"><nav id="nav">
   <a href="/" class="nav-logo">559eats</a>
-  <div class="nav-links"><a href="/">Map</a><a href="/browse">Browse</a><a href="/events">Events</a><a href="/truck-nights">Truck nights</a><a href="/shop">Shop</a><a href="/derechos" data-notr>Derechos</a><a href="/apply" class="nav-cta">List your truck</a></div></nav>
+  <div class="nav-links"><a href="/">Map</a><a href="/browse">Browse</a><a href="/events">Events</a><a href="/truck-nights">Truck nights</a><a href="/shop">Shop</a><a href="/derechos" data-notr>Derechos</a><a href="/apply">For trucks</a></div></nav>
 <div class="page-hero">
   <span class="eyebrow">Free listing</span>
   <h1>Get your spot on the map</h1>
@@ -178,5 +178,5 @@ async function submitApply(){
   }
 }
 </script>
-<script src="/mobile-nav.js" defer></script><script src="/lang.js" defer></script><script src="/chat-widget.js" defer></script>
+<script src="/mobile-nav.js" defer></script><script src="/lang.js" defer></script>
 </body></html>
