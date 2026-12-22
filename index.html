@@ -9,7 +9,7 @@
   <meta name="description" content="Live map of Fresno and Central Valley food trucks. See who's open now, where they're parked today, and get directions." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Playfair+Display:wght@800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet" />
   <script src="/vn.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
@@ -290,7 +290,7 @@
     <aside class="sidebar">
       <div class="side-head">
         <div class="vn-kicker" id="vnKicker">Fresno + Clovis food trucks</div>
-        <h1 id="vnH1">What's open <em id="vnWhen">tonight.</em></h1>
+        <h1 id="vnH1">What are you <em>craving?</em></h1>
         <div class="search">
           <div class="field"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Birria, pupusas, a truck name..." autocomplete="off" /></div>
           <button class="btn-near" id="nearBtn" title="Sort by distance from you"></button>
@@ -648,9 +648,8 @@
         <div class="card ${selected === t.id ? 'active' : ''} ${t._tier ? 't' + t._tier : ''}" data-id="${t.id}">
           <div class="vn-tile ${t._live ? 'open' : t._status.state}">${Truck.badge(t, 52)}${t._live ? '<span class="vn-live" title="Here now"></span>' : ''}</div>
           <div class="card-body">
-            <div class="vn-food">${esc(t._hit || t.cuisine_type || (Truck.VENDOR_TYPES[t._vtype] || 'Food truck'))}</div>
             <div class="vn-name">${esc(t.name)}${t._tier ? `<span class="feat-tag t${t._tier}">★ ${Truck.TIERS[t._tier]}</span>` : ''}${t._order && t._order.delivers ? ` <span title="Delivers" style="color:var(--vn-muted)">${IC.bike}</span>` : ''}</div>
-            <div class="card-meta">${esc(t._live ? t._live.note || t.neighborhood || '' : t.neighborhood || '')}${t._dist != null ? ' · ' + t._dist.toFixed(1) + ' mi' : ''}</div>
+            <div class="vn-food">${esc([t._hit || t.cuisine_type || Truck.VENDOR_TYPES[t._vtype] || 'Food truck', t._live ? t._live.note || t.neighborhood : t.neighborhood, t._dist != null ? t._dist.toFixed(1) + ' mi' : ''].filter(Boolean).join(' · '))}</div>
             <div class="card-status ${t._status.state === 'open' ? 'open' : ''} ${t._soon ? 'soon' : ''}">${esc(t._soon && t._soon.kind === 'closing' ? 'Closing soon · ' + t._status.label.replace(/^Open now · /, '') : t._status.label)}</div>
             ${t.special && Truck.future(t.special_until) ? `<div class="card-special">${IC.star}${esc(t.special)}</div>` : ''}
           </div>
@@ -729,14 +728,10 @@
       const list = visible();
       renderMarkers(list); renderHomePills(list); renderList(list); nowChip();
     }
-    // Headline follows the time of day: "What's open for lunch." / "tonight."
+    // Small date line above the headline
     function headline() {
-      const d = new Date();
-      const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hour12: false }).format(d)) % 24;
-      document.getElementById('vnWhen').textContent = h < 5 ? 'late night.' : h < 11 ? 'this morning.' : h < 15 ? 'for lunch.' : h < 17 ? 'right now.' : 'tonight.';
-      const wd = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short' }).format(d).toUpperCase();
-      const md = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'numeric', day: 'numeric' }).format(d).replace('/', '.');
-      document.getElementById('vnKicker').textContent = `${wd} ${md} · Fresno + Clovis`;
+      const day = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'long', month: 'short', day: 'numeric' }).format(new Date());
+      document.getElementById('vnKicker').textContent = `${day} · Fresno + Clovis`;
     }
     headline();
     function nowChip() {

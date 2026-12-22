@@ -1,5 +1,5 @@
-// Valley Nights look for 559eats.
-// 1. Sets the color theme before the page paints: cream in daylight, dark after sunset in Fresno.
+// 559eats yellow theme.
+// 1. Sets the color theme before the page paints: yellow and white in daylight, dark after sunset in Fresno.
 // 2. Counts taps on Directions, Call and Text so we can see if people actually go to the trucks.
 (function () {
   function sunTimes(d) {
@@ -27,12 +27,14 @@
   document.documentElement.setAttribute('data-theme', night ? 'night' : 'day');
   var mc = document.querySelector('meta[name="theme-color"]');
   if (!mc) { mc = document.createElement('meta'); mc.name = 'theme-color'; document.head.appendChild(mc); }
-  mc.content = night ? '#14110F' : '#F6F0E6';
+  mc.content = night ? '#171210' : '#FFC52E';
 
   window.VN = {
     setTheme: function (v) {
       try { if (v) localStorage.setItem('559eats_theme', v); else localStorage.removeItem('559eats_theme'); } catch (e) {}
-      document.documentElement.setAttribute('data-theme', v || (isNight() ? 'night' : 'day'));
+      var t = v || (isNight() ? 'night' : 'day');
+      document.documentElement.setAttribute('data-theme', t);
+      mc.content = t === 'night' ? '#171210' : '#FFC52E';
     },
   };
 

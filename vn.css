@@ -1,23 +1,22 @@
-/* Valley Nights design for 559eats (home map/list and truck pages).
-   Cream in daylight, dark after sunset (vn.js sets data-theme on <html>).
-   Type: Instrument Serif for headlines and food names, DM Mono for small labels, DM Sans for body.
-   The 559eats logo stays in Matcha Boom so it matches the shop and merch. */
+/* 559eats yellow theme (every public page).
+   Taco-truck yellow and chile red by day, near-black with yellow after sunset (vn.js sets data-theme on <html>).
+   Type: Bricolage Grotesque for headlines, DM Sans for everything else. The logo stays in Matcha Boom. */
 
 :root, html[data-theme="day"] {
-  --vn-bg: #F6F0E6; --vn-surface: #FFFDF8; --vn-surface-2: #EFE6D8; --vn-ink: #1E1A17; --vn-muted: #6E5F50;
-  --vn-line: rgba(30,26,23,.12); --vn-line-2: rgba(30,26,23,.22);
-  --vn-accent: #B4471E; --vn-accent-ink: #FFF8EE; --vn-amber: #E0922A;
-  --vn-open: #2F7A45; --vn-open-soft: rgba(47,122,69,.12);
-  --vn-glow: radial-gradient(120% 60% at 100% 0%, rgba(242,165,65,.18), transparent 60%);
-  --vn-shadow: 0 10px 30px rgba(60,40,20,.10);
+  --vn-bg: #FFFFFF; --vn-surface: #FFFFFF; --vn-surface-2: #F5F2EC; --vn-ink: #1C1512; --vn-muted: #6A5F57;
+  --vn-line: rgba(28,21,18,.13); --vn-line-2: rgba(28,21,18,.26);
+  --vn-accent: #C92A17; --vn-accent-ink: #FFFFFF; --vn-amber: #8F5600;
+  --vn-open: #1E7044; --vn-open-soft: rgba(30,112,68,.12);
+  --vn-top: #FFC52E; --vn-top-muted: #4F3D17; --vn-top-hl: #B8210F; --vn-logo: #B8210F;
+  --vn-glow: none; --vn-shadow: 0 10px 30px rgba(28,21,18,.12);
 }
 html[data-theme="night"] {
-  --vn-bg: #14110F; --vn-surface: #1E1A17; --vn-surface-2: #2A2420; --vn-ink: #F0E4D0; --vn-muted: #A89680;
-  --vn-line: rgba(240,228,208,.12); --vn-line-2: rgba(240,228,208,.24);
-  --vn-accent: #F2A541; --vn-accent-ink: #14110F; --vn-amber: #F2A541;
-  --vn-open: #9CC38A; --vn-open-soft: rgba(156,195,138,.14);
-  --vn-glow: radial-gradient(120% 60% at 100% 0%, rgba(242,165,65,.16), transparent 60%), radial-gradient(90% 50% at 0% 100%, rgba(180,71,30,.14), transparent 60%);
-  --vn-shadow: 0 14px 40px rgba(0,0,0,.45);
+  --vn-bg: #171210; --vn-surface: #251E1A; --vn-surface-2: #2E2621; --vn-ink: #FFF6E6; --vn-muted: #B9AA9B;
+  --vn-line: rgba(255,246,230,.14); --vn-line-2: rgba(255,246,230,.28);
+  --vn-accent: #FFC52E; --vn-accent-ink: #1C1512; --vn-amber: #FFC52E;
+  --vn-open: #8FD19E; --vn-open-soft: rgba(143,209,158,.14);
+  --vn-top: #171210; --vn-top-muted: #B9AA9B; --vn-top-hl: #FFC52E; --vn-logo: #FFC52E;
+  --vn-glow: none; --vn-shadow: 0 14px 40px rgba(0,0,0,.45);
 }
 
 /* Map the page's own color names onto the theme so everything follows it */
@@ -33,11 +32,11 @@ body.vn ::selection { background: var(--vn-amber); color: #14110F; }
 
 /* Headlines: serif (overrides the Matcha Boom rule in brand.css for these pages only) */
 body.vn h1, body.vn h2, body.vn .pop-name, body.vn .sec h2 {
-  font-family: 'Instrument Serif', Georgia, serif !important; font-weight: 400 !important; letter-spacing: -.01em; line-height: 1.02;
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif !important; font-weight: 800 !important; letter-spacing: -.03em; line-height: 1.02;
 }
-body.vn h1 em, body.vn h2 em { font-style: italic !important; color: var(--vn-accent); }
+body.vn h1 em, body.vn h2 em { font-style: normal !important; color: var(--vn-accent); }
 .vn-mono, body.vn .count, body.vn .chip, body.vn .card-meta, body.vn .card-status, body.vn .pill, body.vn .legend {
-  font-family: 'DM Mono', ui-monospace, monospace !important; letter-spacing: .02em;
+  font-family: 'DM Sans', system-ui, sans-serif !important; letter-spacing: .02em;
 }
 
 /* Top bar */
@@ -56,9 +55,9 @@ body.vn .mnav-panel a.sep { border-top-color: var(--vn-line) !important; }
 html[data-theme="night"] .vn-theme-btn .sun, html[data-theme="day"] .vn-theme-btn .moon { display: none; }
 
 /* ---------- Home: list + map ---------- */
-body.vn-home .sidebar { background: var(--vn-bg); background-image: var(--vn-glow); border-right: 1px solid var(--vn-line); }
+body.vn-home .sidebar { background: var(--vn-bg);  border-right: 1px solid var(--vn-line); }
 body.vn-home .side-head { border-bottom: 0; padding: 22px 20px 6px; }
-.vn-kicker { font-family: 'DM Mono', monospace; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--vn-muted); margin-bottom: 8px; }
+.vn-kicker { font-family: 'DM Sans', system-ui, sans-serif; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--vn-muted); margin-bottom: 8px; }
 body.vn-home .side-head h1 { font-size: 46px; margin: 0 0 10px; }
 body.vn-home .search input { background: var(--vn-surface); border-color: var(--vn-line-2); color: var(--vn-ink); border-radius: 999px; height: 48px; }
 body.vn-home .search input::placeholder { color: var(--vn-muted); }
@@ -90,7 +89,7 @@ body.vn-home .card.active .vn-tile { box-shadow: 0 0 0 2px var(--vn-accent); }
 .vn-tile .vbadge { width: 52px; height: 52px; display: block; }
 .vn-tile.closed .vbadge, .vn-tile.unknown .vbadge { filter: saturate(.25); opacity: .6; }
 .vn-tile .vn-live { position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--vn-open); box-shadow: 0 0 0 2px var(--vn-surface-2); }
-.vn-food { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 21px; line-height: 1.05; color: var(--vn-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: capitalize; }
+.vn-food { font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-style: italic; font-size: 21px; line-height: 1.05; color: var(--vn-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: capitalize; }
 .vn-name { font-weight: 600; font-size: 15.5px; line-height: 1.25; margin-top: 3px; color: var(--vn-ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 body.vn-home .card-meta { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--vn-muted); margin-top: 5px; }
 body.vn-home .card-status { font-size: 12px; margin-top: 4px; color: var(--vn-muted); font-weight: 400; display: flex; align-items: center; gap: 6px; }
@@ -102,10 +101,10 @@ body.vn-home .card-hit { color: var(--vn-accent); }
 body.vn-home .card-special { color: var(--vn-accent); }
 body.vn-home .fav { color: var(--vn-line-2); align-self: center; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; padding: 0; }
 body.vn-home .fav.on { color: var(--vn-accent); }
-body.vn-home .feat-tag { font-family: 'DM Mono', monospace; font-weight: 500; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; background: color-mix(in srgb, #f5b301 18%, transparent) !important; color: var(--vn-amber) !important; border: 1px solid color-mix(in srgb, #f5b301 45%, transparent) !important; }
+body.vn-home .feat-tag { font-family: 'DM Sans', system-ui, sans-serif; font-weight: 500; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; background: color-mix(in srgb, #f5b301 18%, transparent) !important; color: var(--vn-amber) !important; border: 1px solid color-mix(in srgb, #f5b301 45%, transparent) !important; }
 body.vn-home .card.t1, body.vn-home .card.t2, body.vn-home .card.t3 { background: none !important; border-color: var(--vn-line) !important; }
 body.vn-home .card.t3 .vn-tile, body.vn-home .card.t2 .vn-tile { box-shadow: 0 0 0 2px #f5b301; }
-body.vn-home .empty { color: var(--vn-muted); font-family: 'Instrument Serif', serif; font-size: 22px; font-style: italic; }
+body.vn-home .empty { color: var(--vn-muted); font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 22px; }
 
 /* Map pieces */
 body.vn-home .leaflet-container { background: var(--vn-bg); font-family: 'DM Sans', system-ui, sans-serif; }
@@ -115,15 +114,15 @@ body.vn-home .pin.open::after, body.vn-home .pin.live::after { border-color: var
 body.vn-home .pin.closed { border-color: var(--vn-muted); }
 body.vn-home .pin-label { background: var(--vn-ink); color: var(--vn-bg); font-family: 'DM Sans', sans-serif; border-radius: 999px; padding: 4px 10px; }
 body.vn-home .cluster { background: var(--vn-ink); color: var(--vn-bg); border-color: var(--vn-bg); }
-body.vn-home .cluster b { font-family: 'DM Mono', monospace !important; font-weight: 500; font-size: 1rem; }
+body.vn-home .cluster b { font-family: 'DM Sans', system-ui, sans-serif !important; font-weight: 500; font-size: 1rem; }
 body.vn-home .cluster.has-open { border-color: var(--vn-open); box-shadow: 0 0 0 4px var(--vn-open-soft), 0 4px 14px rgba(0,0,0,.35); }
-body.vn-home .cluster i { background: var(--vn-open); color: #14110F; border-color: var(--vn-bg); font-family: 'DM Mono', monospace !important; font-weight: 500; }
-body.vn-home .soon-pill, body.vn-home .cluster i { font-family: 'DM Mono', monospace !important; font-weight: 500; letter-spacing: 0; }
+body.vn-home .cluster i { background: var(--vn-open); color: #14110F; border-color: var(--vn-bg); font-family: 'DM Sans', system-ui, sans-serif !important; font-weight: 500; }
+body.vn-home .soon-pill, body.vn-home .cluster i { font-family: 'DM Sans', system-ui, sans-serif !important; font-weight: 500; letter-spacing: 0; }
 body.vn-home .soon-pill.closing { background: var(--vn-amber); }
-body.vn-home .hood { font-family: 'DM Mono', monospace !important; font-size: 10.5px; letter-spacing: .16em; color: color-mix(in srgb, var(--vn-ink) 55%, transparent); text-shadow: 0 0 4px var(--vn-bg), 0 0 8px var(--vn-bg); }
+body.vn-home .hood { font-family: 'DM Sans', system-ui, sans-serif !important; font-size: 10.5px; letter-spacing: .16em; color: color-mix(in srgb, var(--vn-ink) 55%, transparent); text-shadow: 0 0 4px var(--vn-bg), 0 0 8px var(--vn-bg); }
 body.vn-home .legend { background: color-mix(in srgb, var(--vn-surface) 94%, transparent); color: var(--vn-muted); border: 1px solid var(--vn-line); box-shadow: var(--vn-shadow); font-size: 10.5px; }
 body.vn-home .legend i[style*="--closed"] { border-color: var(--vn-muted) !important; }
-body.vn-home .now-chip { background: var(--vn-ink); color: var(--vn-bg); font-family: 'DM Mono', monospace; font-weight: 400; font-size: 12px; }
+body.vn-home .now-chip { background: var(--vn-ink); color: var(--vn-bg); font-family: 'DM Sans', system-ui, sans-serif; font-weight: 400; font-size: 12px; }
 body.vn-home .now-chip em { color: var(--vn-open); }
 html[data-theme="day"] body.vn-home .now-chip em { color: #A7E3B3; }
 body.vn-home .sponsor-chip { background: var(--vn-surface); color: var(--vn-ink); border-color: var(--vn-line); }
@@ -137,7 +136,7 @@ body.vn-home .leaflet-popup-tip { background: var(--vn-surface); }
 body.vn-home .leaflet-popup-close-button { color: var(--vn-muted) !important; }
 body.vn-home .pop-photo { background-color: var(--vn-surface-2); }
 body.vn-home .pop-name { font-size: 1.55rem; line-height: 1.05; }
-body.vn-home .pop-meta { font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; }
+body.vn-home .pop-meta { font-family: 'DM Sans', system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; }
 body.vn-home .pill { background: var(--vn-surface-2); color: var(--vn-muted); font-weight: 400; font-size: 11.5px; }
 body.vn-home .pill.open, body.vn-home .pill.live { background: var(--vn-open-soft); color: var(--vn-open); }
 body.vn-home .pop-special { background: var(--vn-surface-2); color: var(--vn-accent); }
@@ -149,29 +148,29 @@ body.vn-home .hk-chip { background: var(--vn-surface-2); }
 body.vn-home .hk-row { border-top-color: var(--vn-line); }
 body.vn-home .hk-ways a { background: transparent; color: var(--vn-ink); border-color: var(--vn-line-2); }
 body.vn-home .hk-ways a.primary { background: var(--vn-accent); border-color: var(--vn-accent); color: var(--vn-accent-ink); }
-body.vn-home .toast { background: var(--vn-ink); color: var(--vn-bg); font-family: 'DM Mono', monospace; }
+body.vn-home .toast { background: var(--vn-ink); color: var(--vn-bg); font-family: 'DM Sans', system-ui, sans-serif; }
 
 /* List / Map switch: two-part pill on phones */
 @media (max-width: 760px) {
   body.vn nav .nav-links li { display: none !important; }
   body.vn-home .side-head h1 { font-size: 42px; }
-  body.vn-home .view-toggle { background: var(--vn-ink); color: var(--vn-bg); padding: 0 24px; height: 52px; font-family: 'DM Mono', monospace; font-weight: 500; font-size: 13px; letter-spacing: .04em; box-shadow: var(--vn-shadow); border: 1px solid var(--vn-line); }
+  body.vn-home .view-toggle { background: var(--vn-ink); color: var(--vn-bg); padding: 0 24px; height: 52px; font-family: 'DM Sans', system-ui, sans-serif; font-weight: 500; font-size: 13px; letter-spacing: .04em; box-shadow: var(--vn-shadow); border: 1px solid var(--vn-line); }
   body.vn-home .now-chip { top: 70px; }
   body.vn-home .legend { top: auto; bottom: 86px; }
 }
 
 /* ---------- Truck page ---------- */
-body.vn-truck .hero { height: 380px; background-color: #2A1E16; background-image: var(--vn-glow), linear-gradient(160deg, #3A2A1C, #14110F); }
+body.vn-truck .hero { height: 380px; background-color: #2A1E16;  }
 body.vn-truck .hero .vscene { opacity: .35; mix-blend-mode: luminosity; }
 body.vn-truck .hero::after { background: linear-gradient(to top, var(--vn-bg) 0%, color-mix(in srgb, var(--vn-bg) 70%, transparent) 35%, transparent 75%); }
 body.vn-truck .hero-emoji { transform: translateY(-50px); }
 body.vn-truck .hero-emoji .vbadge { width: 110px; height: 110px; box-shadow: 0 10px 28px rgba(0,0,0,.4); }
 body.vn-truck .hero-info { padding: 22px 24px; }
 body.vn-truck .hero h1 { color: var(--vn-ink); text-shadow: none; font-size: clamp(2.6rem, 9vw, 4rem); }
-body.vn-truck .tag { font-family: 'DM Mono', monospace; font-weight: 400; font-size: 12px; background: var(--vn-surface-2); color: var(--vn-ink); backdrop-filter: none; }
+body.vn-truck .tag { font-family: 'DM Sans', system-ui, sans-serif; font-weight: 400; font-size: 12px; background: var(--vn-surface-2); color: var(--vn-ink); backdrop-filter: none; }
 body.vn-truck .tag.open, body.vn-truck .tag.live { background: var(--vn-open-soft); color: var(--vn-open); border: 1px solid color-mix(in srgb, var(--vn-open) 45%, transparent); }
 body.vn-truck .actions { padding-top: 8px; }
-body.vn-truck .act { background: transparent; color: var(--vn-ink); border: 1px solid var(--vn-line-2); border-radius: 999px; box-shadow: none; min-height: 48px; font-family: 'DM Mono', monospace; font-weight: 500; font-size: 13px; }
+body.vn-truck .act { background: transparent; color: var(--vn-ink); border: 1px solid var(--vn-line-2); border-radius: 999px; box-shadow: none; min-height: 48px; font-family: 'DM Sans', system-ui, sans-serif; font-weight: 500; font-size: 13px; }
 body.vn-truck .act:hover { border-color: var(--vn-ink); box-shadow: none; }
 body.vn-truck .act.primary { background: var(--vn-accent); border-color: var(--vn-accent); color: var(--vn-accent-ink); font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 16px; min-height: 56px; }
 body.vn-truck .act.primary:hover { background: var(--vn-accent); filter: brightness(1.06); }
@@ -182,12 +181,12 @@ body.vn-truck .layout { gap: 40px; }
 body.vn-truck .sec h2 { font-size: 30px; margin-bottom: 14px; }
 body.vn-truck .ico svg { stroke: var(--vn-accent); }
 body.vn-truck .muted, body.vn-truck .info-row strong, body.vn-truck .menu-desc { color: var(--vn-muted) !important; }
-body.vn-truck .hours-row { font-family: 'DM Mono', monospace; font-size: 13px; border-bottom-color: var(--vn-line); padding: 10px 0; }
+body.vn-truck .hours-row { font-family: 'DM Sans', system-ui, sans-serif; font-size: 13px; border-bottom-color: var(--vn-line); padding: 10px 0; }
 body.vn-truck .hours-row.today { color: var(--vn-accent); font-weight: 500; }
 body.vn-truck .menu-item { border-bottom-color: var(--vn-line) !important; }
-body.vn-truck .menu-price { font-family: 'DM Mono', monospace; font-weight: 500; }
+body.vn-truck .menu-price { font-family: 'DM Sans', system-ui, sans-serif; font-weight: 500; }
 body.vn-truck .special { background: var(--vn-surface-2); border: 1px solid var(--vn-line); color: var(--vn-accent); border-radius: 18px; }
-body.vn-truck .foods a { background: transparent; border-color: var(--vn-line-2); color: var(--vn-ink); font-family: 'DM Mono', monospace; font-size: 12px; }
+body.vn-truck .foods a { background: transparent; border-color: var(--vn-line-2); color: var(--vn-ink); font-family: 'DM Sans', system-ui, sans-serif; font-size: 12px; }
 body.vn-truck .claim { background: transparent !important; border: 1px dashed var(--vn-line-2) !important; color: var(--vn-muted) !important; border-radius: 16px !important; }
 body.vn-truck .claim a, body.vn-truck .nearby a, body.vn-truck .sec a:not(.act) { color: var(--vn-accent); }
 body.vn-truck .stars button { color: var(--vn-line-2); } body.vn-truck .stars button.on { color: var(--vn-amber); }
@@ -195,7 +194,7 @@ body.vn-truck .rate-form textarea, body.vn-truck .rate-form input, body.vn-truck
 body.vn-truck .rpt-link { color: var(--vn-muted) !important; }
 body.vn-truck .rev { border-top-color: var(--vn-line); }
 body.vn-truck .toast { background: var(--vn-ink); color: var(--vn-bg); }
-body.vn footer { background: var(--vn-bg) !important; border-top: 1px solid var(--vn-line); color: var(--vn-muted) !important; font-family: 'DM Mono', monospace; font-size: 12px; }
+body.vn footer { background: var(--vn-bg) !important; border-top: 1px solid var(--vn-line); color: var(--vn-muted) !important; font-family: 'DM Sans', system-ui, sans-serif; font-size: 12px; }
 body.vn footer a { color: var(--vn-ink) !important; }
 @media (max-width: 640px) {
   body.vn-truck .hero { height: 340px; }
@@ -207,7 +206,7 @@ body.vn footer a { color: var(--vn-ink) !important; }
 
 /* Truck page top bar on phones: logo, menu, theme switch only */
 @media (max-width: 760px) { body.vn-truck .nav-links a { display: none !important; } }
-body.vn .lang-btn { color: var(--vn-ink) !important; border-color: var(--vn-line-2) !important; background: transparent !important; font-family: 'DM Mono', monospace !important; }
+body.vn .lang-btn { color: var(--vn-ink) !important; border-color: var(--vn-line-2) !important; background: transparent !important; font-family: 'DM Sans', system-ui, sans-serif !important; }
 
 /* ---------- Map: show what's open ---------- */
 /* Quiet base map so the trucks stand out: soft gray streets by day, dark gray by night */
@@ -229,8 +228,8 @@ body.vn-home .pin svg { width: 24px; height: 24px; }
 .vn-dot:hover .pin-label { opacity: 1; }
 /* Bubbles count only open trucks */
 body.vn-home .cluster.vn-cl { background: var(--vn-open); color: #10210F; border: 3px solid var(--vn-bg); box-shadow: 0 0 0 6px var(--vn-open-soft), 0 6px 18px rgba(0,0,0,.35); flex-direction: column; gap: 1px; }
-body.vn-home .cluster.vn-cl b { font-family: 'DM Mono', monospace !important; font-weight: 500; font-size: 15px; line-height: 1; }
-body.vn-home .cluster.vn-cl small { font-family: 'DM Mono', monospace; font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase; opacity: .8; line-height: 1; }
+body.vn-home .cluster.vn-cl b { font-family: 'DM Sans', system-ui, sans-serif !important; font-weight: 500; font-size: 15px; line-height: 1; }
+body.vn-home .cluster.vn-cl small { font-family: 'DM Sans', system-ui, sans-serif; font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase; opacity: .8; line-height: 1; }
 body.vn-home .cluster.vn-cl.big b { font-size: 18px; }
 body.vn-home .cluster.vn-cl.soon { background: var(--vn-surface); color: var(--vn-ink); border-color: var(--vn-amber); box-shadow: 0 6px 18px rgba(0,0,0,.3); }
 html[data-theme="day"] body.vn-home .cluster.vn-cl.has-open { color: #fff; }
@@ -258,7 +257,7 @@ html[data-theme="night"] body.vn-home .pin.open, html[data-theme="night"] body.v
 html[data-theme="night"] body.vn-home .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.closed, html[data-theme="night"] body.vn-home .pin-wrap:not(.t1):not(.t2):not(.t3) .pin.unknown { opacity: .7; }
 
 /* ---------- Map controls: same colors in day and night ---------- */
-body.vn-home { --map-ink: #14110F; --map-chip: #1E1A17; --map-cream: #F0E4D0; --map-muted: #A89680; --map-open: #8CC47A; --map-open-ink: #10210F; --map-amber: #F2A541; }
+body.vn-home { --map-ink: #14110F; --map-chip: #1E1A17; --map-cream: #F0E4D0; --map-muted: #A89680; --map-open: #8CC47A; --map-open-ink: #10210F; --map-amber: #FFC52E; }
 body.vn-home .pin.open, body.vn-home .pin.live { border-color: var(--map-open) !important; box-shadow: 0 0 0 5px rgba(140,196,122,.25), 0 6px 16px rgba(0,0,0,.4) !important; }
 body.vn-home .pin.soon-opening, body.vn-home .pin.soon-closing { border-color: var(--map-amber) !important; }
 body.vn-home .soon-pill.opening, body.vn-home .soon-pill.closing { background: var(--map-amber); color: var(--map-ink); }
@@ -281,11 +280,11 @@ body.vn-home .vn-legend { background: rgba(30,26,23,.92) !important; color: var(
 .vn-legend .vl-home { background: var(--map-chip); border-color: rgba(240,228,208,.45) !important; }
 
 /* List / Map button: amber in both themes, glows for a few seconds, then keeps a soft glow */
-@keyframes vnGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(242,165,65,.0), 0 0 18px 4px rgba(242,165,65,.35), 0 8px 24px rgba(0,0,0,.35); } 50% { box-shadow: 0 0 0 10px rgba(242,165,65,.18), 0 0 36px 12px rgba(242,165,65,.6), 0 8px 24px rgba(0,0,0,.35); } }
+@keyframes vnGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,197,46,.0), 0 0 18px 4px rgba(255,197,46,.35), 0 8px 24px rgba(0,0,0,.35); } 50% { box-shadow: 0 0 0 10px rgba(255,197,46,.18), 0 0 36px 12px rgba(255,197,46,.6), 0 8px 24px rgba(0,0,0,.35); } }
 @media (max-width: 760px) {
   body.vn-home .view-toggle, html[data-theme="day"] body.vn-home .view-toggle {
     background: var(--map-amber); color: var(--map-ink); border: 0; bottom: 52px; height: 50px; padding: 0 26px; font-weight: 600;
-    box-shadow: 0 0 18px 4px rgba(242,165,65,.35), 0 8px 24px rgba(0,0,0,.35); animation: vnGlow 1.4s ease-in-out 4;
+    box-shadow: 0 0 18px 4px rgba(255,197,46,.35), 0 8px 24px rgba(0,0,0,.35); animation: vnGlow 1.4s ease-in-out 4;
   }
   body.vn-home .view-toggle svg { stroke: var(--map-ink); }
   /* Legend sits under the button, map view only */
@@ -306,14 +305,14 @@ body.vn-home .now-chip { display: none !important; }
 :root, html[data-theme="day"] { --vn-err: #B42318; }
 html[data-theme="night"] { --vn-err: #F19A8C; color-scheme: dark; }
 body.vn-page { --shadow: none; --coral: var(--vn-accent); --coral-dark: var(--vn-accent); --coral-light: var(--vn-surface-2); --ink: var(--vn-ink); --ink-muted: var(--vn-muted); --ink-faint: var(--vn-line-2); --card-border: var(--vn-line); min-height: 100vh; }
-body.vn-page h3, body.vn-page :is(.page-title, .section-title, .stat-num, .price, .tp, .d, .sv-num, .nf-code, .st-h) { font-family: 'Instrument Serif', Georgia, serif !important; font-weight: 400 !important; letter-spacing: -.01em; }
+body.vn-page h3, body.vn-page :is(.page-title, .section-title, .stat-num, .price, .tp, .d, .sv-num, .nf-code, .st-h) { font-family: 'Bricolage Grotesque', system-ui, sans-serif !important; font-weight: 800 !important; letter-spacing: -.03em; }
 body.vn-page h2 { font-size: clamp(1.7rem, 5vw, 2.2rem) !important; }
 body.vn-page h3 { font-size: 1.45rem; line-height: 1.1; }
 /* Page headers: same soft amber glow as the home list */
-body.vn-page .page-hero, body.vn-page .tn-hero, body.pg-landing .hero { background: var(--vn-glow), var(--vn-bg) !important; color: var(--vn-ink) !important; border-bottom: 1px solid var(--vn-line); }
+body.vn-page .page-hero, body.vn-page .tn-hero, body.pg-landing .hero { background: var(--vn-top) !important; color: var(--vn-ink) !important; border-bottom: 0; }
 body.vn-page .page-hero h1, body.vn-page .tn-hero h1, body.pg-landing .hero h1 { color: var(--vn-ink) !important; font-size: clamp(2.7rem, 9vw, 4.2rem) !important; }
 body.vn-page .page-hero p, body.vn-page .tn-hero p, body.pg-landing .hero p { color: var(--vn-muted) !important; opacity: 1; }
-body.vn-page .eyebrow { font-family: 'DM Mono', monospace !important; font-weight: 400 !important; letter-spacing: .14em; color: var(--vn-accent) !important; }
+body.vn-page .eyebrow { font-family: 'DM Sans', system-ui, sans-serif !important; font-weight: 400 !important; letter-spacing: .14em; color: var(--vn-accent) !important; }
 body.vn-page .tn-cta { background: var(--vn-accent) !important; color: var(--vn-accent-ink) !important; }
 body.vn-page .event-pill { background: transparent !important; border: 1px solid var(--vn-line-2) !important; color: var(--vn-ink) !important; }
 /* Cards: flat with a hairline */
@@ -328,7 +327,64 @@ body.vn-page .story-visual .sv-num { color: var(--vn-accent) !important; }
 body.vn-page .story-visual .sv-divider { background: var(--vn-line-2) !important; }
 body.vn-page .shop-hero { border-bottom: 1px solid rgba(240,228,208,.12); }
 body.vn-page .shop-hero h1 { font-size: clamp(2.7rem, 9vw, 4.2rem) !important; }
-body.vn-page .shop-hero h1 span { color: #F2A541; font-style: italic; }
+body.vn-page .shop-hero h1 span { color: #FFC52E; }
 @media (max-width: 760px) { body.vn-page .nav-links a { display: none !important; } }
 body.vn-page .google-btn { background: var(--vn-surface-2) !important; color: var(--vn-ink) !important; border-color: var(--vn-line-2) !important; }
 body.vn-page .or { color: var(--vn-muted) !important; }
+
+/* ---------- Yellow theme: top of every page ---------- */
+body.vn nav { background: var(--vn-top) !important; border-bottom-color: transparent !important; backdrop-filter: none !important; }
+html[data-theme="night"] body.vn nav { border-bottom-color: var(--vn-line) !important; }
+body.vn .nav-logo, body.vn nav .logo, body.vn .logo { color: var(--vn-logo) !important; }
+body.vn .nav-links a, body.vn nav a:not(.logo):not(.nav-logo):not(.mnav-panel a) { color: var(--vn-ink) !important; }
+body.vn .nav-links a.active { box-shadow: inset 0 -3px 0 var(--vn-ink); }
+body.vn .mnav-btn, body.vn .lang-btn, .vn-theme-btn { border: 1.5px solid var(--vn-ink) !important; }
+html[data-theme="night"] body.vn :is(.mnav-btn, .lang-btn, .vn-theme-btn) { border-color: var(--vn-line-2) !important; }
+body.vn .page-hero p, body.vn .tn-hero p, body.pg-landing .hero p { color: var(--vn-top-muted) !important; }
+body.vn-page .eyebrow { color: var(--vn-ink) !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; font-size: .95rem !important; }
+body.vn-page .page-hero h1, body.vn-page .tn-hero h1, body.pg-landing .hero h1, body.vn-page .shop-hero h1 { font-size: clamp(2.5rem, 10vw, 4.2rem) !important; line-height: .96 !important; }
+html[data-theme="night"] body.vn-page :is(.page-hero, .tn-hero, .hero) { border-bottom: 1px solid var(--vn-line) !important; }
+body.vn :is(h1, h2, h3, .pop-name) { text-transform: none; }
+
+/* Home: yellow header block, then the list */
+body.vn-home .sidebar { background: var(--vn-bg); }
+body.vn-home .side-head, body.vn-home .chips { background: var(--vn-top); --vn-muted: var(--vn-top-muted); }
+body.vn-home .chips { padding-bottom: 18px; }
+html[data-theme="night"] body.vn-home .chips { border-bottom: 1px solid var(--vn-line); }
+body.vn-home .side-head h1 { font-size: 45px; line-height: .95; }
+body.vn-home .side-head h1 em { color: var(--vn-top-hl); }
+.vn-kicker { font-size: 14px; letter-spacing: 0; text-transform: none; font-weight: 600; color: var(--vn-ink); }
+body.vn-home .side-head input { --vn-muted: #6A5F57; } html[data-theme="night"] body.vn-home .side-head input { --vn-muted: #B9AA9B; }
+body.vn-home .chip, body.vn-home .chip.hk { background: var(--vn-surface); font-weight: 600; font-size: 14px; height: 42px; border-color: var(--vn-line); }
+body.vn-home .chip.on, body.vn-home .chip.hk.on { background: var(--vn-accent); border-color: var(--vn-accent); }
+body.vn-home .count { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
+body.vn-home .vn-name { font-size: 16.5px; margin-top: 0; }
+.vn-food { font-family: 'DM Sans', system-ui, sans-serif; font-style: normal; font-weight: 400; font-size: 14.5px; line-height: 1.35; color: var(--vn-muted); margin-top: 2px; }
+.vn-food::first-letter { text-transform: uppercase; }
+.vn-food { text-transform: none; }
+body.vn-home .card-status { font-size: 14px; font-weight: 600; }
+body.vn-home .pop-meta, body.vn-home .feat-tag { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+body.vn-home .legend, body.vn-home .vn-legend { font-size: 12px !important; }
+body.vn-home .view-toggle { font-size: 16px !important; letter-spacing: 0 !important; }
+body.vn-home .cluster.vn-cl small { text-transform: none; letter-spacing: 0; font-size: 11px; opacity: 1; font-weight: 600; }
+body.vn-home .cluster.vn-cl b { font-weight: 700; }
+
+/* Truck page: yellow header with the badge and name, Directions and Call always at hand on phones */
+body.vn-truck .hero { background: var(--vn-top); }
+body.vn-truck .hero::after { background: none; }
+html[data-theme="night"] body.vn-truck .hero { background: #221A15; }
+body.vn-truck .hero .vscene { opacity: .16; }
+body.vn-truck .tag { font-size: 14px; font-weight: 600; background: #FFFFFF; color: #1C1512; }
+html[data-theme="night"] body.vn-truck .tag { background: var(--vn-surface-2); color: var(--vn-ink); }
+html[data-theme="day"] body.vn-truck .tag.open, html[data-theme="day"] body.vn-truck .tag.live { background: #1E7044; color: #FFFFFF; border-color: #1E7044; }
+body.vn-truck .act { font-size: 15px; font-weight: 600; border-width: 1.5px; }
+body.vn-truck .hours-row { font-size: 15px; } body.vn-truck .foods a { font-size: 14px; }
+.vn-stick { display: none; }
+@media (max-width: 640px) {
+  .vn-stick { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; display: flex; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--vn-bg); border-top: 1px solid var(--vn-line); }
+  body.vn-truck .vn-stick .act { flex: 0 0 104px; min-height: 54px; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  body.vn-truck .vn-stick .act.primary { flex: 1 1 auto; }
+  body.vn-truck.has-stick .actions .in-stick { display: none; }
+  body.vn-truck.has-stick { padding-bottom: 84px; }
+}
+body.vn footer { font-size: 14px; }

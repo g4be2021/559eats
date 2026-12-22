@@ -55,7 +55,7 @@ async function landingPage(req, res) {
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(L.title)} · 559eats</title><meta name="description" content="${esc(L.intro)}"><link rel="canonical" href="${url}">
 <meta property="og:title" content="${esc(L.h1)} · 559eats"><meta property="og:description" content="${esc(L.intro)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/og-default.png"><meta name="twitter:card" content="summary_large_image">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Playfair+Display:wght@800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Inter,sans-serif;background:var(--vn-bg,#faf7f4);color:var(--vn-ink,#2d2420);line-height:1.5}
 @media(max-width:760px){nav>div{display:none}nav{padding:0 14px!important}}nav{display:flex;justify-content:space-between;align-items:center;padding:0 24px;height:64px;background:var(--vn-surface,#fff);border-bottom:1px solid var(--vn-line-2,#e8e0da)}nav a{color:var(--vn-muted,#7a6e6a);text-decoration:none;margin-left:16px;font-size:.9rem}.logo{font-family:'Playfair Display',serif;font-weight:800;font-size:1.4rem;color:var(--vn-accent,#E8512A)!important;margin:0!important}
@@ -73,7 +73,7 @@ footer{background:var(--vn-bg,#1a1310);color:rgba(255,255,255,.6);text-align:cen
 ${faqHtml}
 <div class="more">More: ${others}</div></div>
 <footer><a href="/apply">List your truck</a><a href="/catering">Book a truck</a><a href="/contact">Contact</a><a href="/terms">Terms &amp; Privacy</a><a href="https://www.instagram.com/gabe.559eats/" target="_blank" rel="noopener">Instagram</a></footer>
-<script src="/chat-widget.js" defer></script></body></html>`;
+</body></html>`;
   res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=86400');
   return res.status(200).send(html);
 }
