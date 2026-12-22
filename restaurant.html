@@ -47,6 +47,7 @@
   .days-off span{color:var(--vn-ink,inherit)}
   html[data-theme="night"] .days-off{color:#FFC52E}
   .layout>*{min-width:0}
+  #ttSec.tt-top{order:0}
   .tt-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
   .tt-row iframe{flex:0 0 auto;width:min(270px,72vw);aspect-ratio:9/16;border:0;border-radius:16px;background:#000;scroll-snap-align:start}
   .special small{display:block;font-weight:500;color:var(--muted);margin-top:4px}
@@ -305,7 +306,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
 
   // The vendor's own posts, in TikTok's official player (credited, and gone if they delete the post)
   const vids=(d.tiktok_videos||[]).filter(v=>/^\d{15,22}$/.test(v)).slice(0,3);
-  if(vids.length){document.getElementById('ttSec').style.display='block';document.getElementById('ttRow').innerHTML=vids.map(v=>`<iframe src="https://www.tiktok.com/player/v1/${v}?description=1&rel=0" title="TikTok video from ${esc(d.name)}" loading="lazy" allow="fullscreen; encrypted-media" allowfullscreen></iframe>`).join('');}
+  if(vids.length){document.getElementById('ttSec').style.display='block';if(!photos.length){const tt=document.getElementById('ttSec');tt.classList.add('tt-top');document.getElementById('special').after(tt);}document.getElementById('ttRow').innerHTML=vids.map(v=>`<iframe src="https://www.tiktok.com/player/v1/${v}?description=1&rel=0" title="TikTok video from ${esc(d.name)}" loading="lazy" allow="fullscreen; encrypted-media" allowfullscreen></iframe>`).join('');}
 
   // weekly hours, today highlighted
   const today=Truck.nowLocal().day;
