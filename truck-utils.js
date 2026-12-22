@@ -29,7 +29,10 @@
     const asUtc = new Date(g.toLocaleString('en-US', { timeZone: 'UTC' }));
     return new Date(g.getTime() + (asUtc - local));
   }
+  // Days off the vendor announced ahead of time (holidays). closed_dates is a list of YYYY-MM-DD.
+  const closedOn = (r, dateStr) => !!(r && Array.isArray(r.closed_dates) && r.closed_dates.includes(dateStr));
   function stopsOn(r, dateStr, dayName) {
+    if (closedOn(r, dateStr)) return [];
     const all = (r && r.stops) || [];
     const dated = all.filter((x) => x.on_date === dateStr);
     const list = dated.length ? dated : all.filter((x) => !x.on_date && x.day_of_week === dayName);
@@ -87,6 +90,13 @@
     }
     return group.length > 1 ? group : [];
   }
+  // Announced days off, today through the next 14 days: ['2026-12-24', ...]
+  function daysOff(r) {
+    const a = todayISO(), b = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date(Date.now() + 14 * 864e5));
+    return ((r && r.closed_dates) || []).filter((d) => d >= a && d <= b).sort();
+  }
+  // Christmas Eve and Christmas: most trucks don't post holiday hours, so say so
+  function holidayNote() { const d = todayISO().slice(5); return d >= '12-22' && d <= '12-25' ? 'Hours may change Dec 24 and 25. Check before you go.' : ''; }
   // Where to put the pin: live spot, then where they're headed next today, then the usual spot
   function position(r) {
     const live = liveSpot(r);
@@ -152,6 +162,7 @@
       const until = new Date(live.until).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
       return { state: 'open', label: live.scheduled ? `At ${live.note} · until ${until}` : `Here now · until ${until}`, todayText };
     }
+    if (closedOn(r, todayISO())) return { state: 'closed', label: 'Closed today', todayText: 'Closed today' };
     const nx = nextStop(r);
     if (nx) return { state: 'closed', label: `Next: ${fmtTime(nx.start_time)} at ${nx.label}`, todayText };
     if (stopsToday(r).length) return { state: 'closed', label: 'Done for today', todayText };
@@ -186,7 +197,7 @@
       return left != null && left > 0 && left <= 45 ? { kind: 'closing', mins: Math.round(left) } : null;
     }
     if (st.state !== 'closed') return null;
-    if (r.open_override === 'closed' && future(r.open_override_until)) return null;
+    if ((r.open_override === 'closed' && future(r.open_override_until)) || closedOn(r, todayISO())) return null;
     const nx = nextStop(r);
     if (nx) { const d = toMin(nx.start_time) - m; return d > 0 && d <= 120 ? { kind: 'opening', at: fmtTime(nx.start_time) } : null; }
     if (stopsToday(r).length || r.home_based) return null;
@@ -303,7 +314,7 @@
       }).catch(() => {});
     } catch (e) {}
   }
-  window.Truck = { tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, soon, stopsToday, extraSpots, currentStop, nextStop, upcomingStops, laAt, todayISO, plain, sameTimeSpots, orderInfo, deliveryArea, inArea, homeArea, contactLinks, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
+  window.Truck = { holidayNote, daysOff, tier, TIERS, featured, DAYS, esc, nowLocal, fmtTime, liveSpot, position, status, soon, stopsToday, extraSpots, currentStop, nextStop, upcomingStops, laAt, todayISO, plain, sameTimeSpots, orderInfo, deliveryArea, inArea, homeArea, contactLinks, cuisineIcon, vendorIcon, vendorType, VENDOR_TYPES, directionsLinks, distanceMiles, favs, toggleFav, share, safeUrl, instagramUrl, future, trackView };
 })();
 
 // Circular badge "logo" for vendors without a photo. Same name -> same badge every time.

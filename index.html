@@ -90,6 +90,7 @@
     .chip.on .dot { background: #7fb0ff; } .chip.on .dot::after { border-color: #7fb0ff; }
     @keyframes dotPulse { 0% { transform: scale(.6); opacity: .7; } 100% { transform: scale(1.6); opacity: 0; } }
     .count { font-size: .78rem; color: var(--muted); padding: 10px 18px 0; letter-spacing: .1px; font-variant-numeric: tabular-nums; }
+    .holi { margin: 8px 18px 2px; padding: 9px 13px; border-radius: 12px; font-size: 14px; font-weight: 600; background: rgba(255,197,46,.2); }
     .count b { color: var(--live); font-weight: 600; }
     .list { flex: 1; overflow-y: auto; padding: 8px 10px 20px; }
     .card { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 12px; cursor: pointer; border: 1.5px solid transparent; margin-bottom: 4px; }
@@ -298,6 +299,7 @@
       </div>
       <div class="chips" id="chips"></div>
       <div class="count" id="count"></div>
+      <div class="holi" id="holi" hidden></div>
       <div class="list" id="list"><div class="empty">Loading trucks...</div></div>
     </aside>
     <div class="map-area">
@@ -641,6 +643,7 @@
     function renderList(list) {
       const favs = Truck.favs();
       const open = list.filter((t) => t._status.state === 'open').length;
+      const hn = Truck.holidayNote(), hb = document.getElementById('holi'); hb.hidden = !hn; hb.textContent = hn;
       document.getElementById('count').innerHTML = `${open ? `<b>●</b> ${open} open now · ` : ''}${list.length} truck${list.length === 1 ? '' : 's'}${me ? ' · nearest first' : open ? ' · closing soonest first' : ''}`;
       const el = document.getElementById('list');
       if (!list.length) {
@@ -812,7 +815,7 @@
 
     async function init() {
       try {
-        const cols = 'id,name,category,foods,description,cuisine_type,neighborhood,address,latitude,longitude,phone,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,special,special_until,is_featured,sponsored_until,sponsor_tier,vendor_type,home_based,delivers,tiktok,instagram,order_links,delivery_area';
+        const cols = 'id,name,category,foods,description,cuisine_type,neighborhood,address,latitude,longitude,phone,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,closed_dates,special,special_until,is_featured,sponsored_until,sponsor_tier,vendor_type,home_based,delivers,tiktok,instagram,order_links,delivery_area';
         const [r1, r2, r3, r4] = await Promise.all([
           fetch(`${SUPA}/rest/v1/restaurants?select=${cols}&is_active=eq.true&order=name.asc&limit=1000`, { headers: H }),
           fetch(`${SUPA}/rest/v1/hours?select=restaurant_id,day_of_week,open_time,close_time,is_closed&limit=10000`, { headers: H }),
