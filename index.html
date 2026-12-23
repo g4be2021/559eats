@@ -16,6 +16,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="/truck-utils.js"></script>
+  <script src="/photos.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -565,12 +566,12 @@
     async function loadPhoto(t) {
       if (t._photo !== undefined) { if (t._photo) setPhoto(t); return; }
       try {
-        const r = await fetch(`${SUPA}/rest/v1/photos?restaurant_id=eq.${t.id}&select=url&order=is_primary.desc,sort_order.asc&limit=1`, { headers: H });
-        const j = await r.json(); t._photo = (j[0] && j[0].url) || null;
+        const r = await fetch(`${SUPA}/rest/v1/photos?restaurant_id=eq.${t.id}&select=url&order=is_primary.desc,sort_order.asc&limit=8`, { headers: H });
+        const j = await r.json(); t._photos = j.map((x) => Truck.safeUrl(x.url)).filter(Boolean); t._photo = t._photos[0] || null;
       } catch { t._photo = null; }
       if (t._photo) setPhoto(t);
     }
-    function setPhoto(t) { const el = document.getElementById('pp-' + t.id); if (el) { el.innerHTML = Truck.photoImg(t._photo, 340); el.classList.add('has-img'); } }
+    function setPhoto(t) { const el = document.getElementById('pp-' + t.id); if (el) { el.classList.add('has-img'); Pics.strip(el, t._photos || [t._photo], t.name, 340); } }
 
     let pinIdx = 0;
     function renderMarkers(list) {
@@ -836,7 +837,7 @@
         if (!Array.isArray(trucks)) throw new Error('bad data');
         // First photo of each truck: shown in the list and on the map card
         const pics = r4.ok ? await r4.json() : null;
-        if (Array.isArray(pics)) { const first = {}; pics.forEach((x) => { if (!first[x.restaurant_id]) first[x.restaurant_id] = Truck.safeUrl(x.url); }); trucks.forEach((t) => { t._photo = first[t.id] || null; }); }
+        if (Array.isArray(pics)) { const all = {}; pics.forEach((x) => { const u = Truck.safeUrl(x.url); if (u) (all[x.restaurant_id] = all[x.restaurant_id] || []).push(u); }); trucks.forEach((t) => { t._photos = all[t.id] || []; t._photo = t._photos[0] || null; }); }
         // Vendor demo (/?demo=1): add the truck typed in on /admin/demo, on this device only
         let demoId = null;
         if (new URLSearchParams(location.search).has('demo')) {

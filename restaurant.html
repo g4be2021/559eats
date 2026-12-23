@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet"><script src="/vn.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="/truck-utils.js"></script>
+<script src="/truck-utils.js"></script><script src="/photos.js"></script>
 <style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}:root{--orange:#E8512A;--orange-dark:#c73e18;--orange-light:#f9ede8;--cream:#faf7f4;--dark:#1a1310;--text:#2d2420;--muted:#7a6e6a;--border:#e8e0da;--white:#fff;--shadow:0 2px 12px rgba(0,0,0,.08)}html{scroll-behavior:smooth}body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--text);line-height:1.5}nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:64px;background:rgba(250,247,244,.85);backdrop-filter:blur(16px) saturate(180%);border-bottom:1px solid rgba(232,224,218,.6);transition:background .3s,box-shadow .3s}nav.scrolled{background:rgba(250,247,244,.97);box-shadow:0 2px 20px rgba(0,0,0,.08)}.nav-logo{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:800;color:var(--orange);text-decoration:none}.nav-links{display:flex;align-items:center;gap:8px}.nav-links a{font-size:.9rem;font-weight:500;color:var(--muted);text-decoration:none;padding:6px 14px;border-radius:999px;transition:color .2s,background .2s}.nav-links a:hover{color:var(--text);background:var(--border)}.nav-cta{background:var(--orange)!important;color:var(--white)!important;padding:8px 20px!important;border-radius:999px!important;font-weight:600!important}.nav-cta:hover{background:var(--orange-dark)!important}.page-hero{padding:120px 24px 60px;text-align:center;background:linear-gradient(160deg,#2d1a14 0%,#4a2218 60%,#E8512A 100%)}.page-hero .eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:12px;display:block}.page-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.6rem);font-weight:800;color:#fff;margin-bottom:16px;line-height:1.1}.page-hero p{font-size:1.05rem;color:rgba(255,255,255,.8);max-width:520px;margin:0 auto}.container{max-width:1100px;margin:0 auto;padding:60px 24px}footer{background:var(--dark);color:rgba(255,255,255,.55);text-align:center;padding:36px 24px;font-size:.875rem}footer a{color:rgba(255,255,255,.75);text-decoration:none}footer a:hover{color:var(--orange)}.footer-links{display:flex;gap:24px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}@media(max-width:768px){nav{padding:0 16px}.nav-links a:not(.nav-cta){display:none}}
 <style>
   :root{--green:#1f9d55;--green-light:#e6f6ec}
@@ -59,8 +59,8 @@
   .menu-item:last-child{border-bottom:none}
   .menu-name{font-weight:600}.menu-desc{font-size:.84rem;color:var(--muted);margin-top:2px}.menu-price{font-weight:700;white-space:nowrap}
   .menu-pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:6px}.menu-pics img{width:100%;height:auto;border-radius:12px;border:1px solid #e6ddd6;cursor:zoom-in;display:block}
-  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
-  .gallery img{width:100%;height:120px;object-fit:cover;border-radius:10px;cursor:zoom-in}
+  .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;cursor:zoom-in;display:block}
   .info-row{display:flex;gap:12px;margin-bottom:12px;font-size:.9rem;align-items:flex-start}
   .info-row:last-child{margin-bottom:0}
   .info-row strong{display:block;font-size:.8rem;color:var(--muted);font-weight:600}
@@ -91,8 +91,6 @@
   .rpt-form textarea,.rpt-form input[type=email]{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:9px 11px;font:inherit;font-size:.88rem;resize:vertical}
   .rpt-form .act{justify-content:center}
   .rpt-done{font-size:.85rem;color:#1f9d55;font-weight:600;margin-top:8px}
-  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:3000;cursor:zoom-out}
-  .lightbox img{max-width:92vw;max-height:88vh;border-radius:10px}
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 18px;border-radius:999px;font-size:.85rem;display:none;z-index:3000}
   @media(max-width:860px){.layout{grid-template-columns:1fr}.hero{height:330px;align-items:flex-start;padding-top:64px}.hero-emoji .vbadge{width:118px;height:118px}.hero-info{padding:18px}}
 .leaflet-tile-pane{filter:saturate(.55) brightness(1.04) contrast(.95)}
@@ -123,7 +121,7 @@
 <body class="vn vn-truck">
 <nav id="nav"><a href="/" class="nav-logo">559eats</a><div class="nav-links"><a href="/">Map</a><a href="/browse">Browse</a><a href="/events">Events</a><a href="/truck-nights">Truck nights</a><a href="/shop">Shop</a><a href="/derechos" data-notr>Derechos</a><a href="/apply">For trucks</a></div></nav>
 
-<div class="hero" id="hero"><div class="hero-emoji" id="heroEmoji"></div>
+<div class="hero" id="hero"><div id="heroPics"></div><div class="hero-emoji" id="heroEmoji"></div>
   <div class="hero-info"><h1 id="rName">Loading&hellip;</h1><div class="tags" id="tags"></div></div>
 </div>
 <div class="actions" id="actions"></div>
@@ -171,7 +169,6 @@
     <div class="sec" id="nearbySec"><h2>More trucks</h2><div class="nearby" id="nearby"></div></div>
   </aside>
 </div>
-<div class="lightbox" id="lightbox" onclick="this.style.display='none'"><img id="lbImg" alt=""></div>
 <div class="toast" id="toast"></div>
 <footer><div class="footer-links"><a href="/food-trucks/fresno">Food trucks in Fresno</a><a href="/food-trucks/clovis">Food trucks in Clovis</a><a href="/food-trucks/taco-trucks-fresno">Taco trucks Fresno</a><a href="/food-trucks/birria-fresno">Birria Fresno</a><a href="/apply">List your food truck</a><a href="/">Truck map</a><a href="/contact">Contact</a><a href="/pricing">For trucks</a><a href="/terms">Terms &amp; Privacy</a><a href="/shop">Shop</a><a href="/derechos">Know your rights</a><a href="https://www.instagram.com/gabe.559eats/" target="_blank" rel="noopener">Instagram</a></div><p>559eats &middot; Celebrating local food in the Central Valley</p></footer>
 
@@ -215,7 +212,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
   const up=Truck.upcomingStops(d,7);
   if(up.length){document.getElementById('schedSec').style.display='block';document.getElementById('sched').innerHTML=up.map(g=>`<div style="margin-bottom:10px"><div style="font-weight:700">${esc(g.label)}</div>${g.stops.map(x=>{const dir=Truck.directionsLinks(x.latitude,x.longitude,x.label);return `<div class="hours-row"><span>${esc(Truck.fmtTime(x.start_time))} – ${esc(Truck.fmtTime(x.end_time))}</span><span><a href="${dir.google}" target="_blank" rel="noopener">${esc(x.label)}</a>${x.extra?' <span class="muted" style="font-size:.85rem">(2nd truck)</span>':''}</span></div>`;}).join('')}</div>`).join('');}
   document.getElementById('heroEmoji').innerHTML=Truck.badge(d,150);document.getElementById('hero').insertAdjacentHTML('afterbegin',Truck.scene(d,'hero'));
-  if(photos.length){const h=document.getElementById('hero');h.style.setProperty('--ph',`url("${photos[0].url.replace(/"/g,'%22')}")`);h.classList.add('has-photo');document.getElementById('heroEmoji').style.display='none';document.querySelector('#hero .vscene')?.remove();}
+  if(photos.length){const h=document.getElementById('hero');h.style.setProperty('--ph',`url("${photos[0].url.replace(/"/g,'%22')}")`);h.classList.add('has-photo');Pics.strip(document.getElementById('heroPics'),photos.map(p=>p.url),d.name,innerWidth>=900?660:innerWidth);document.getElementById('heroEmoji').style.display='none';document.querySelector('#hero .vscene')?.remove();}
   document.getElementById('tags').innerHTML=[
     `<span class="tag ${live?'live':st.state==='open'?'open':''}">${esc(st.label)}</span>`,
     d.cuisine_type?`<span class="tag">${esc(d.cuisine_type)}</span>`:'',
@@ -296,12 +293,12 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
 
   const menuPics=Array.isArray(d.menu_photos)?d.menu_photos.filter(Boolean):[];
   if(menuPics.length){document.getElementById('menuSec').style.display='block';const mp=document.getElementById('menuPics');mp.innerHTML=menuPics.map((u,i)=>`<img src="${esc(u)}" alt="${esc(d.name)} menu ${i+1}" loading="lazy">`).join('');
-    mp.onclick=e=>{const img=e.target.closest('img');if(!img)return;document.getElementById('lbImg').src=img.src;document.getElementById('lightbox').style.display='flex';};}
+    mp.onclick=e=>{const img=e.target.closest('img');if(!img)return;Pics.open([...mp.querySelectorAll('img')].map(x=>x.src),[...mp.querySelectorAll('img')].indexOf(img),d.name);};}
   const menu=Array.isArray(d.menu)?d.menu.filter(m=>m&&m.name):[];
   if(menu.length){document.getElementById('menuSec').style.display='block';document.getElementById('menu').innerHTML=menu.map(m=>`<div class="menu-item"><div><div class="menu-name">${esc(m.name)}</div>${m.desc?`<div class="menu-desc">${esc(m.desc)}</div>`:''}</div>${m.price?`<div class="menu-price">${esc(String(m.price).startsWith('$')?m.price:'$'+m.price)}</div>`:''}</div>`).join('');}
 
-  if(photos.length){document.getElementById('photoSec').style.display='block';document.getElementById('gallery').innerHTML=photos.map((p,i)=>`<img src="${esc(p.url)}" alt="${esc(d.name)} photo ${i+1}" loading="lazy" data-i="${i}">`).join('');
-    document.getElementById('gallery').onclick=e=>{const img=e.target.closest('img');if(!img)return;document.getElementById('lbImg').src=img.src;document.getElementById('lightbox').style.display='flex';};}
+  if(photos.length>2){document.getElementById('photoSec').style.display='block';document.getElementById('gallery').innerHTML=photos.map((p,i)=>Truck.photoImg(p.url,innerWidth>=900?320:200).replace('alt=""',`alt="${esc(d.name)} photo ${i+1}" data-i="${i}"`)).join('');
+    document.getElementById('gallery').onclick=e=>{const img=e.target.closest('img');if(!img)return;Pics.open(photos.map(p=>p.url),+img.dataset.i,d.name);};}
 
   // The vendor's own posts, in TikTok's official player (credited, and gone if they delete the post)
   const vids=(d.tiktok_videos||[]).filter(v=>/^\d{15,22}$/.test(v)).slice(0,3);
