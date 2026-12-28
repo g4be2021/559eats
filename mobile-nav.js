@@ -5,9 +5,9 @@
     ['/', 'Map'],
     ['/browse', 'Browse trucks'],
     ['/events', 'Events'],
+    ['/truck-nights', 'Truck nights'],
     ['/shop', 'Shop'],
     ['/derechos', 'Derechos'],
-    ['/catering', 'Catering'],
     ['/apply', 'List your truck (free)'],
     ['/login.html', 'Owner login'],
     ['/pricing', 'Pricing'],
@@ -50,7 +50,7 @@
       a.textContent = l[1];
       var p = l[0].replace(/\.html$/, '');
       if (p === here || (p === '/' && here === '/index')) a.className = 'cur';
-      if (i === 5) a.className += ' sep';
+      if (i === 6) a.className += ' sep';
       panel.appendChild(a);
     });
 

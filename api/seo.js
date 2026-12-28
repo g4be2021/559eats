@@ -28,7 +28,7 @@ async function landingPage(req, res) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   if (!L) return res.status(404).send('Not found');
   const all = await get('restaurants?select=id,name,cuisine_type,neighborhood,address,phone,description,is_featured,sponsored_until,sponsor_tier&is_active=eq.true&status=eq.approved&order=name.asc&limit=1000');
-  const hrs = await get('hours?select=restaurant_id&limit=10000');
+  const hrs = (await Promise.all([0, 1000, 2000, 3000].map((o) => get(`hours?select=restaurant_id&order=id&limit=1000&offset=${o}`)))).flat();
   const withHours = new Set(hrs.map((h) => h.restaurant_id));
   const tierOf = (r) => (r.is_featured && (!r.sponsored_until || new Date(r.sponsored_until) > new Date())) ? (r.sponsor_tier || 2) : 0;
   const list = all.filter(L.match).sort((a, b) => tierOf(b) - tierOf(a) || a.name.localeCompare(b.name));
@@ -80,7 +80,7 @@ ${faqHtml}
 
 async function sitemap(req, res) {
   const trucks = await get('restaurants?select=id,updated_at,created_at&is_active=eq.true&status=eq.approved&limit=5000');
-  const pages = ['/', '/browse', '/events', '/catering', '/join', '/shop', '/derechos', '/pricing', '/about', '/contact', ...Object.keys(LANDINGS).map((k) => `/food-trucks/${k}`)];
+  const pages = ['/', '/browse', '/events', '/truck-nights', '/catering', '/join', '/shop', '/derechos', '/pricing', '/about', '/contact', ...Object.keys(LANDINGS).map((k) => `/food-trucks/${k}`)];
   const urls = [
     ...pages.map((p) => `<url><loc>${SITE}${p}</loc><changefreq>daily</changefreq><priority>${p === '/' ? '1.0' : '0.6'}</priority></url>`),
     ...trucks.map((t) => {

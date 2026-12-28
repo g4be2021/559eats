@@ -27,7 +27,7 @@ async function truckFacts() {
   const cols = 'id,name,cuisine_type,neighborhood,address,phone,today_spot,today_lat,today_lng,today_until,open_override,open_override_until,closed_dates,special,special_until,is_featured,sponsored_until,sponsor_tier';
   const [t, h, e] = await Promise.all([
     fetch(`${SUPABASE_URL}/rest/v1/restaurants?select=${cols}&is_active=eq.true&status=eq.approved&order=name.asc&limit=500`, { headers: H }).then((r) => r.json()),
-    fetch(`${SUPABASE_URL}/rest/v1/hours?select=restaurant_id,day_of_week,open_time,close_time,is_closed&limit=10000`, { headers: H }).then((r) => r.json()),
+    Promise.all([0, 1000, 2000, 3000].map((o) => fetch(`${SUPABASE_URL}/rest/v1/hours?select=restaurant_id,day_of_week,open_time,close_time,is_closed&order=id&limit=1000&offset=${o}`, { headers: H }).then((r) => (r.ok ? r.json() : [])))).then((a) => a.flat()),
     fetch(`${SUPABASE_URL}/rest/v1/events?select=title,starts_at,venue,address&is_published=is.true&starts_at=gte.${new Date(Date.now() - 6 * 3600e3).toISOString()}&order=starts_at.asc&limit=10`, { headers: H }).then((r) => r.json()).catch(() => []),
   ]);
   const trucks = Array.isArray(t) ? t : [];
