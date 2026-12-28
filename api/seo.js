@@ -44,7 +44,7 @@ async function landingPage(req, res) {
   const what = L.h1.replace(/ in .*/, '').toLowerCase();
   const faq = [
     [`Where can I find ${what} in ${city} today?`, `The live map at 559eats.com shows which of the ${list.length} ${what} listed here are open right now and where each one is parked today. Owners update their own hours and location, so check the truck's status before you head out.`],
-    [`How do I book a food truck for an event in ${city}?`, `Fill out the catering form at 559eats.com/catering with your date, guest count and budget. 559eats connects you with available local trucks within 24 hours, and you book directly with the truck you choose.`],
+    [`How do I book a food truck for an event in ${city}?`, `Pick a truck on 559eats.com and contact them directly with your date, guest count and budget. Most listings show a phone number or social page.`],
     [`Is 559eats free?`, `Yes. Finding trucks is free for everyone, and food trucks can list themselves for free.`],
   ];
   const faqHtml = `<div class="faq"><h2>Common questions</h2>${faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</div>`;
@@ -65,14 +65,14 @@ ul{list-style:none}.t{background:var(--vn-surface,#fff);border-radius:14px;paddi
 .own{background:var(--vn-surface-2,#f9ede8);border-radius:14px;padding:18px;margin-top:24px;font-size:.92rem}.own a{color:var(--vn-accent,#c73e18);font-weight:700}.faq{margin-top:32px}.faq h2{font-size:1.3rem;margin-bottom:10px}.faq h3{font-size:1rem;margin:16px 0 4px}.faq p{color:var(--vn-muted,#5a4f4a);font-size:.93rem}.more{margin-top:28px;font-size:.88rem;color:var(--vn-muted,#7a6e6a)}.more a{color:var(--vn-accent,#c73e18);text-decoration:none}
 footer{background:var(--vn-bg,#1a1310);color:rgba(255,255,255,.6);text-align:center;padding:28px;font-size:.85rem}footer a{color:rgba(255,255,255,.8);margin:0 8px;text-decoration:none}</style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script><link rel="stylesheet" href="/brand.css"><script src="/truck-utils.js" defer></script><script src="/vn.js"></script><link rel="stylesheet" href="/vn.css"><script src="/mobile-nav.js" defer></script><script src="/lang.js" defer></script></head><body class="vn vn-page pg-landing">
-<nav><a class="logo" href="/">559eats</a><div><a href="/">Map</a><a href="/browse">Browse</a><a href="/events">Events</a><a href="/catering">Catering</a></div></nav>
+<nav><a class="logo" href="/">559eats</a><div><a href="/">Map</a><a href="/browse">Browse</a><a href="/events">Events</a><a href="/truck-nights">Truck nights</a></div></nav>
 <div class="hero"><h1>${esc(L.h1)}</h1><p>${esc(L.intro)}</p></div>
 <div class="wrap"><a class="cta" href="/">Open the live map</a>
 <div class="count">${list.length} truck${list.length === 1 ? '' : 's'} listed</div><ul>${items || '<li class="t">No trucks listed here yet.</li>'}</ul>
 <div class="own">Own a food truck${key.includes('clovis') ? ' in Clovis' : ' in Fresno'}? <a href="/apply">List it free</a> and post your hours, menu and today's spot.</div>
 ${faqHtml}
 <div class="more">More: ${others}</div></div>
-<footer><a href="/apply">List your truck</a><a href="/catering">Book a truck</a><a href="/contact">Contact</a><a href="/terms">Terms &amp; Privacy</a><a href="https://www.instagram.com/559eatsmap/" target="_blank" rel="noopener">Instagram</a></footer>
+<footer><a href="/apply">List your truck</a><a href="/contact">Contact</a><a href="/terms">Terms &amp; Privacy</a><a href="https://www.instagram.com/559eatsmap/" target="_blank" rel="noopener">Instagram</a></footer>
 </body></html>`;
   res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=86400');
   return res.status(200).send(html);
@@ -80,7 +80,7 @@ ${faqHtml}
 
 async function sitemap(req, res) {
   const trucks = await get('restaurants?select=id,updated_at,created_at&is_active=eq.true&status=eq.approved&limit=5000');
-  const pages = ['/', '/browse', '/events', '/truck-nights', '/catering', '/join', '/shop', '/derechos', '/pricing', '/about', '/contact', ...Object.keys(LANDINGS).map((k) => `/food-trucks/${k}`)];
+  const pages = ['/', '/browse', '/events', '/truck-nights', '/join', '/shop', '/derechos', '/pricing', '/about', '/contact', ...Object.keys(LANDINGS).map((k) => `/food-trucks/${k}`)];
   const urls = [
     ...pages.map((p) => `<url><loc>${SITE}${p}</loc><changefreq>daily</changefreq><priority>${p === '/' ? '1.0' : '0.6'}</priority></url>`),
     ...trucks.map((t) => {
