@@ -17,6 +17,13 @@
       }
     },
     {
+      "src": "/catering(\\.html)?/?",
+      "status": 302,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
       "handle": "filesystem"
     },
     {
