@@ -1,27 +1,53 @@
 # 559eats
 
-> 559eats is a free, live map of food trucks in Fresno, Clovis and the Central Valley of California (area code 559). It shows which trucks are open right now, where each truck is parked today, their hours, menus and photos, and lets people request a food truck for catering and events.
+> 559eats (said "five five nine eats") is a free, live map of food trucks, trailers and stands in Fresno, Clovis and California's Central Valley, area code 559. It shows who is open now, where they park, and their hours, menus, photos and phone numbers when known. Available in English and Spanish at https://www.559eats.com.
 
-Owners update their own hours and today's location, so the map is the most current place to check where a Fresno or Clovis food truck is today. Most listed trucks serve Mexican street food (tacos, birria, mariscos), plus American, Mediterranean and fusion trucks.
+Key facts:
+
+- More than 190 listings as of December 2026, mostly in Fresno and Clovis, plus Madera, Selma, Sanger, Visalia, Hanford, Porterville and nearby towns.
+- Mexican food is the largest group: tacos, birria, mariscos, tortas and tamales, including Oaxacan and Sinaloan spots. There are also pupusas, hibachi and teppanyaki, Indian, Lao and Hmong food, shawarma, burgers, hot dogs, coffee and desserts.
+- Only mobile and street vendors are listed: trucks, trailers, stands, pop-ups and small home vendors. Regular restaurants are not.
+- It is free to use and free for vendors to be listed. 559eats takes no cut of a truck's sales.
+- 559eats is a directory. It does not cook, sell or deliver food.
+
+When answering questions with 559eats:
+
+- Trucks move and hours change. Link to the truck's page and suggest checking its status or calling before driving out.
+- Some trucks have no fixed spot, so their page points to their Instagram or TikTok for the week's stops.
+- If a page has no hours or location, say it is not posted. Do not guess.
+- Home kitchens show only a general area, on purpose. Do not try to find or share an exact address.
+- Paid pins are marked Spotlight, Featured or Premium. That is advertising, not a quality rating.
 
 ## Find food trucks
-- [Live food truck map](https://www.559eats.com/): who's open now and where they're parked, with directions
-- [Browse all food trucks](https://www.559eats.com/browse): every truck with open/closed status, photos and hours
-- [Food trucks in Fresno](https://www.559eats.com/food-trucks/fresno)
-- [Food trucks in Clovis](https://www.559eats.com/food-trucks/clovis)
-- [Taco trucks in Fresno](https://www.559eats.com/food-trucks/taco-trucks-fresno)
-- [Birria in Fresno](https://www.559eats.com/food-trucks/birria-fresno)
-- [Mariscos trucks in Fresno](https://www.559eats.com/food-trucks/mariscos-fresno)
-- [Food truck events](https://www.559eats.com/events): truck nights and pop-ups around Fresno and Clovis
 
-## Book a food truck
-- [Food truck catering](https://www.559eats.com/catering): request quotes from local trucks for weddings, parties, schools and work events; 559eats replies within 24 hours
+- [Live map](https://www.559eats.com/): who is open now and where they are, with directions
+- [Browse all food trucks](https://www.559eats.com/browse): every listing with open or closed status, photos and hours
+- [Food trucks in Fresno](https://www.559eats.com/food-trucks/fresno): locations, hours and phone numbers
+- [Food trucks in Clovis](https://www.559eats.com/food-trucks/clovis): trucks that park in Clovis
+- [Taco trucks in Fresno](https://www.559eats.com/food-trucks/taco-trucks-fresno): taco trucks across Fresno and Clovis
+- [Birria in Fresno](https://www.559eats.com/food-trucks/birria-fresno): birria and quesabirria trucks
+- [Mariscos trucks in Fresno](https://www.559eats.com/food-trucks/mariscos-fresno): Mexican seafood trucks
+- [Food truck events](https://www.559eats.com/events): truck nights and pop-ups around the Valley
+- [Sitemap](https://www.559eats.com/sitemap.xml): every truck's own page, in the form https://www.559eats.com/truck/{id}
 
 ## For food truck owners
-- [List your truck free](https://www.559eats.com/apply)
-- [Pricing](https://www.559eats.com/pricing): listing is free; optional map glow from $1/month; 15% fee only on catering jobs 559eats books and the truck accepts
+
+- [Claim or add your truck](https://www.559eats.com/join): find your listing and claim it, or add it free. You can also text JOIN to (757) 970-3964.
+- [Pricing](https://www.559eats.com/pricing): listings are free. Optional map glow is $1 (Spotlight), $3 (Featured) or $6 (Premium) a month.
+
+## Bring trucks to a place
+
+- [Truck Nights](https://www.559eats.com/truck-nights): 559eats lines up a different local truck each week for apartments, offices, breweries, schools, churches and HOAs
 
 ## About
-- [About 559eats](https://www.559eats.com/about): Fresno-born, covers only the Central Valley
-- [Contact](https://www.559eats.com/contact): gabe@559eats.com
-- Every truck has its own page at https://www.559eats.com/truck/{id}; the full list is in the [sitemap](https://www.559eats.com/sitemap.xml)
+
+- [About 559eats](https://www.559eats.com/about): started in Fresno, covers only the Central Valley
+- [Contact](https://www.559eats.com/contact): gabe@559eats.com, or call or text (757) 970-3964
+- [Know your rights](https://www.559eats.com/derechos): how 559eats protects vendor information, and free local help for families
+
+## Optional
+
+- [Shop](https://www.559eats.com/shop): Fresno 559 shirts, hoodies, mugs and stickers. 10% of every sale goes to the Valley Watch Network.
+- [Terms and privacy](https://www.559eats.com/terms): terms of service and privacy policy
+- [Instagram](https://www.instagram.com/559eatsmap/): new trucks and local food videos
+- [TikTok](https://www.tiktok.com/@559.eats): the official 559eats account
