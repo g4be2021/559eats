@@ -1211,11 +1211,22 @@
       b.setAttribute('lang', lang === 'es' ? 'en' : 'es');
     });
   }
+  // Truck descriptions in Spanish (desc-es.json: English text -> Spanish). Loaded only on truck
+  // pages in Spanish. If a description is edited, its key no longer matches and the English shows.
+  var descAsked = false;
+  function loadDesc() {
+    if (descAsked || !document.getElementById('rDesc')) return;
+    descAsked = true;
+    fetch('/desc-es.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) {
+      Object.keys(d).forEach(function (k) { ES[k] = d[k]; });
+      if (lang === 'es') translate(document.body);
+    }).catch(function () { descAsked = false; });
+  }
   function setLang(l, save) {
     lang = l;
     document.documentElement.lang = l;
     if (save) { try { localStorage.setItem(KEY, l); } catch (e) {} }
-    if (l === 'es') { keptEnglish = []; translate(document.body); watch(); }
+    if (l === 'es') { keptEnglish = []; loadDesc(); translate(document.body); watch(); }
     else { if (observer) { observer.disconnect(); observer = null; } restore(); }
     label();
     window.__559eatsKeptEnglish = keptEnglish;
